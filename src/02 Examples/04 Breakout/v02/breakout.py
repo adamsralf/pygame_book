@@ -7,10 +7,10 @@ import config as cfg
 
 
 class Brick(pygame.sprite.Sprite):
+
     def __init__(self, position: tuple[int, int]):
         super().__init__()
-        filename = cfg.get_image(f"brick{position[1]:02d}00.png")
-        self.image : pygame.Surface = pygame.image.load(filename).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath(f"brick{position[1]:02d}00.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.left = cfg.BRICK["dist"]["x"] 
@@ -20,9 +20,10 @@ class Brick(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+
     def __init__(self):
         super().__init__()
-        self.image : pygame.Surface = pygame.image.load(cfg.get_image("Paddle.png")).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath("paddle.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.bottom = cfg.WINDOW.bottom - cfg.STATUSHEIGHT
@@ -45,6 +46,7 @@ class Paddle(pygame.sprite.Sprite):
 
 
 class Game:
+    
     def __init__(self):
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size)

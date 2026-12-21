@@ -2,9 +2,8 @@ from random import randint, uniform
 from time import time
 from typing import Any, ClassVar
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Asteroid(pygame.sprite.Sprite):
@@ -190,7 +189,6 @@ class Game:
             elif event.type == pygame.KEYUP:
                 if event.key == pygame.K_UP:
                     spaceship.update(action="unthrust")
-                
 
     def update(self) -> None:
         self.asteroid.update()

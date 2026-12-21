@@ -1,19 +1,26 @@
-import os
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
-from pygame.constants import (K_DOWN, K_ESCAPE, K_LEFT, K_RIGHT, K_SPACE, K_UP,
-                              KEYDOWN, QUIT)
+from pygame.constants import (
+    K_DOWN,
+    K_ESCAPE,
+    K_LEFT,
+    K_RIGHT,
+    K_SPACE,
+    K_UP,
+    KEYDOWN,
+    QUIT,
+)
+
+import config as cfg
 
 
 class Ground(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        fullfilename = cfg.get_image("tankbrigade_part64.png")
-        tile = pygame.image.load(fullfilename).convert()
+        tile = pygame.image.load(cfg.imagepath("tankbrigade_part64.png")).convert()
         rect = tile.get_rect()
         self.image = pygame.Surface(cfg.WINDOW.size)
         for row in range(cfg.WINDOW.width // rect.width):
@@ -27,10 +34,11 @@ class Tank(pygame.sprite.Sprite):
     def __init__(self) -> None:
         super().__init__()
         self.image_filename = (209, 190, 202, 214, 226, 238, 250, 262)
-        self.images: dict[str, list[pygame.Surface]] = {"up": [], "down": [], "left": [], "right": []}
+        self.images: dict[str, list[pygame.Surface]] = {"up": [], "down": [], 
+                                                        "left": [], "right": []}
         for number in self.image_filename:
-            fullfilename = cfg.get_image(f"tankbrigade_part{number}.png")
-            picture = pygame.image.load(fullfilename).convert()
+            fn = cfg.imagepath(f"tankbrigade_part{number}.png")
+            picture = pygame.image.load(fn).convert()
             picture.set_colorkey("black")
             self.images["up"].append(picture)
             self.images["down"].append(pygame.transform.rotate(picture, 180))
@@ -39,7 +47,7 @@ class Tank(pygame.sprite.Sprite):
         self.direction = "right"
         self.imageindex = 0
         self.image = self.images[self.direction][self.imageindex]
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.left, self.rect.top = 3 * self.rect.width, 2 * self.rect.height
         self.sound_drive = pygame.mixer.Sound(cfg.get_sound("tank_drive1.wav"))  # §\label{srcSound0201}§
         self.channel = pygame.mixer.find_channel()  # Find a free sound channel§\label{srcSound0204}§
@@ -49,7 +57,7 @@ class Tank(pygame.sprite.Sprite):
         self.speed = 50
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "go" in kwargs.keys():
+        if "go" in kwargs:
             if kwargs["go"]:
                 self.update_imageindex()
                 self.image = self.images[self.direction][self.imageindex]
@@ -70,7 +78,7 @@ class Tank(pygame.sprite.Sprite):
                     if self.rect.right >= cfg.WINDOW.right:
                         self.turn("left")
                 self.stereo()
-        if "turn" in kwargs.keys():
+        if "turn" in kwargs:
             self.turn(kwargs["turn"])
 
     def stereo(self) -> None:
@@ -89,7 +97,6 @@ class Tank(pygame.sprite.Sprite):
 
 
 class Bullet(pygame.sprite.Sprite):
-
     SOUND_FIRE = None                               # Only one shared sound is needed§\label{srcSound0206}§
 
     def __init__(self, tank: Tank) -> None:
@@ -102,22 +109,22 @@ class Bullet(pygame.sprite.Sprite):
             "up": pygame.Vector2(0, -bulletspeed),
             "down": pygame.Vector2(0, bulletspeed),
         }
-        fullfilename = os.path.join(cfg.PATH["image"], f"tankbrigade_part{number[tank.direction]}.png")
-        self.image = pygame.image.load(fullfilename).convert()
+        fn = cfg.imagepath(f"tankbrigade_part{number[tank.direction]}.png")
+        self.image = pygame.image.load(fn).convert()
         self.image.set_colorkey("black")
-        self.rect = self.image.get_rect()
+        self.rect : pygame.Rect = self.image.get_rect()
         self.direction = tank.direction
         self.rect.center = tank.rect.center
         self.speed = directions[tank.direction]
 
-        if Bullet.SOUND_FIRE == None:               # §\label{srcSound0207}§
-            Bullet.SOUND_FIRE = pygame.mixer.Sound(cfg.get_sound("tank_fire1.wav"))
+        if type(self).SOUND_FIRE == None:               # §\label{srcSound0207}§
+            type(self).SOUND_FIRE = pygame.mixer.Sound(cfg.get_sound("tank_fire1.wav"))
         volume_right = self.rect.centerx / cfg.WINDOW.width
         volume_left = 1 - volume_right
         self.channel: pygame.mixer.Channel = pygame.mixer.find_channel()
         if self.channel:
             self.channel.set_volume(volume_left, volume_right)
-            self.channel.play(Bullet.SOUND_FIRE)
+            self.channel.play(type(self).SOUND_FIRE)
 
     def update(self, *args: Any, **kwargs: Any) -> None:
         self.rect.move_ip(self.speed * cfg.DELTATIME)
@@ -129,7 +136,8 @@ class Game:
 
     def __init__(self) -> None:
         pygame.init()
-        self.window = pygame.Window(size=cfg.WINDOW.size, title="Steroe Panning Sound Example")
+        self.window = pygame.Window(size=cfg.WINDOW.size, 
+                                    title="Steroe Panning Sound Example")
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
 
@@ -184,13 +192,6 @@ class Game:
             time_previous = time_current
         pygame.quit()
 
-
-def main():
-    Game().run()
-
-
-if __name__ == "__main__":
-    main()
 
 def main():
     Game().run()

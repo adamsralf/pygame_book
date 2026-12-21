@@ -1,7 +1,7 @@
 % !TeX spellcheck = en_US
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Handling Keyboard Input}\index{Tastatur}\label{secTastatur}
+\section{Handling Keyboard Input}\index{Keyboard input}\label{secTastatur}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Introduction}\label{KeyboardByEvent}
 \begin{diskbox}
@@ -14,51 +14,51 @@
 %		\myfigure{invader07.png}{0.8}{Keyboard}{picInvader07}%
 %	\end{center}%
 %\end{wrapfigure}%
-I~do not intend to cover the keyboard exhaustively here, but merely to illustrate the basic principle. The movement of the spaceship is controlled by keyboard events. Every time I~press a arrow key -- left, right, up, down -- the spaceship moves in the corresponding direction. If I~release the arrow key, the spaceship stops. The game can now also be exited using the Escape key (\Gls{boss}).
+I~do not intend to cover the keyboard exhaustively here, but merely to illustrate the basic principle. The movement of the spaceship is controlled by keyboard events. Every time I~press an arrow key -- left, right, up, down -- the spaceship moves in the corresponding direction. If I~release the arrow key, the spaceship stops. The game can now also be exited using the Escape key (\Gls{boss}).
 
 As a first step, a dictionary\index{Dictionary} of possible directions is created in \texttt{config.py}. 
-\begin{hintbox}[Vector2]
-	These directions are managed as \texttt{Vector2} objects \pygindex{math!Vector2}, since they are easier to use for mathematical operations.
-\end{hintbox}
 
 \lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v01/config.py}{1}{99}{python}{Control Direction by Keys (1), \texttt{config.py}}{srcTastatur00aa} 
 
+Next, we prepare the \texttt{Defender} class or modify it slightly (\srcref[vref]{srcTastatur00a}). The sprite is no longer placed at the bottom but centered (\zeiref{srcTastatur0001}), and the spaceship should now also be able to move vertically. 
 
-Next, we prepare the \texttt{Defender} class or modify it slightly (\srcref[vref]{srcTastatur00a}). The sprite is no longer placed at the bottom but centered (\zeiref{srcTastatur0001}), and the spaceship should now also be able to move vertically. For this, we either need two separate variables or a \texttt{Vector2} object. I~choose a \texttt{Vector2} object, where the first component represents the horizontal direction vector and the second the vertical direction. Each direction vector is set according to the semantics introduced earlier. 
+\begin{hintbox}[Vector2]
+	These directions are managed as \texttt{Vector2} objects \pygindex{math!Vector2}, since they are easier to use for mathematical operations. For more see \secref[vref]{secVector}.
+\end{hintbox}
+
+For this, we either need two separate variables or a \texttt{Vector2} object. I~choose a \texttt{Vector2} object, where the first component represents the horizontal direction vector and the second the vertical direction. Each direction vector is set according to the semantics introduced earlier. 
 
 
-I~would like to draw special attention to \zeiref{srcTastatur0008}. The methods \texttt{clamp\_ip()}\randnotiz{clamp\_ip()\newline clamp()}\pygindex{rect!Rect!clamp\_ip()|underline}\pygindex{rect!FRect!clamp\_ip()|underline} as well as \texttt{clamp()}\pygindex{rect!Rect!clamp()|underline}\pygindex{rect!FRect!clamp()|underline} provide a very convenient shortcut in programming. Both methods check whether the inner rectangle has crossed the boundary of the outer rectangle on any side and, if necessary, move it back to the edge of the outer rectangle.
+I~would like to draw special attention to \zeiref{srcTastatur0008}. The methods \texttt{clamp\_ip()}\randnotiz{clamp\_ip()\newline clamp()}\pygindex{Rect!clamp\_ip()|underline}\pygindex{FRect!clamp\_ip()|underline} as well as \texttt{clamp()}\pygindex{Rect!clamp()|underline}\pygindex{FRect!clamp()|underline} provide a very convenient shortcut in programming. Both methods check whether the inner rectangle has crossed the boundary of the outer rectangle on any side and, if necessary, move it back to the edge of the outer rectangle.
 
 Here is an equivalent check without using \texttt{clamp()}, shown only for the left edge of the outer rectangle:
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	if inner_rect.right < outer_rect.left:
-		inner_rect.right = outer_rect.left + 1
-\end{lstlisting}
+%\lstset{firstnumber=1}
+\begin{codebox}
+if inner_rect.left < outer_rect.left:
+    inner_rect.left = outer_rect.left + 1
+\end{codebox}
 
 The method \texttt{clamp()} performs this kind of check for all sides of the inner rectangle. Using \texttt{clamp()} or \texttt{clamp\_ip()}, you can therefore ensure that a sprite never leaves a defined play area.
 
 The difference between the two methods is that \texttt{clamp()} does not modify the values of the inner rectangle but instead returns a new, adjusted rectangle, whereas \texttt{clamp\_ip()} modifies the values of the inner rectangle directly.
 
-\lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v01/keyboard.py}{8}{25}{python}{Control Direction by Keys (2), Class \texttt{Defender}}{srcTastatur00a} 
+\lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v01/keyboard.py}{9}{26}{python}{Control Direction by Keys (2), Class \texttt{Defender}}{srcTastatur00a} 
 
-Let us now turn to the actual handling of keyboard input: Pressing a key can trigger the event types\index{event}\pygindex{Event} \texttt{pygame.KEYDOWN}\pygindex{KEYDOWN|underline} or \texttt{pygame.KEYUP}\pygindex{KEYUP|underline}\randnotiz{KEYDOWN\\KEYUP}. In our example (\zeiref{srcTastatur0003}), we are interested in which key is \emph{pressed}, so we use \texttt{KEYDOWN}. After that, we can determine which key was pressed via \texttt{pygame.event.key}\pygindex{event!key}\randnotiz{key}. For this purpose, Pygame provides a set of predefined constants in \texttt{pygame.key}\pygindex{key} (see \tabref[vref]{tabKey} and \tabref[vref]{tabKeyMod}).
+Let us now turn to the actual handling of keyboard input: Pressing a key can trigger the event types\index{event|underline}\pygindex{event!Event} \texttt{pygame.KEYDOWN}\pygindex{KEYDOWN|underline} or \texttt{pygame.KEYUP}\pygindex{KEYUP|underline}\randnotiz{KEYDOWN\\KEYUP}. In our example (\zeiref{srcTastatur0003}), we are interested in which key is \emph{pressed}, so we use \texttt{KEYDOWN}. After that, we can determine which key was pressed via \texttt{pygame.event.key}\pygindex{event!Event!key}\randnotiz{key}. For this purpose, Pygame provides a set of predefined constants in \texttt{pygame.key}\pygindex{key} (see \tabref[vref]{tabKey} and \tabref[vref]{tabKeyMod}).
 
 
 \lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v01/keyboard.py}{54}{72}{python}{Control Direction by Keys (3)), \texttt{Game}.\texttt{watch\_for\_events()}}{srcTastatur00d}
 
-Let us start with the boss key. In \zeiref{srcTastatur0004}, the constant \texttt{K\_ESCAPE}\pygindex{K\_ESCAPE}\randnotiz{K\_ESCAPE} is used to check whether the pressed key is the \keys{\esc}. As with clicking the window’s close button, the flag of the main program loop is then simply set to \false. Try it out!
+Let us start with the boss key. In \zeiref{srcTastatur0004}, the constant \texttt{K\_ESCAPE}\pygindex{K\_ESCAPE|underline}\randnotiz{K\_ESCAPE} is used to check whether the pressed key is the \keys{\esc}. As with clicking the window’s close button, the flag of the main program loop is then simply set to \false. Try it out!
 
-After that, the four arrow keys are handled starting at \zeiref{srcTastatur0005}\,ff. Using \randnotiz{K\_LEFT K\_RIGHT K\_UP K\_DOWN}\texttt{K\_LEFT}, \texttt{K\_RIGHT}, \texttt{K\_UP}, and \texttt{K\_DOWN}\pygindex{K\_LEFT}\pygindex{K\_RIGHT}\pygindex{K\_UP}\pygindex{K\_DOWN}, the corresponding arrow key is checked and the appropriate message is sent to the defender.
-
-If one of the arrow keys is released (\texttt{pygame.KEYUP}\pygindex{KEYUP} in \zeiref{srcTastatur0006}), the spaceship is stopped.
+After that, the four arrow keys are handled starting at \zeiref{srcTastatur0005}\,ff. Using \randnotiz{K\_LEFT K\_RIGHT K\_UP K\_DOWN}\texttt{K\_LEFT}, \texttt{K\_RIGHT}, \texttt{K\_UP}, and \texttt{K\_DOWN}\pygindex{K\_LEFT|underline}\pygindex{K\_RIGHT|underline}\pygindex{K\_UP|underline}\pygindex{K\_DOWN|underline}, the corresponding arrow key is checked and the appropriate message is sent to the defender. If one of the arrow keys is released (\texttt{pygame.KEYUP}\pygindex{KEYUP} in \zeiref{srcTastatur0006}), the spaceship is stopped.
 
 This should be sufficient for now. The keyboard is only one possible way to control a game. Mouse input, game controllers, and joysticks are also supported in Pygame.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{More Input}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Example: Shift and Related Keys}
+\subsubsection{Example: Shift and Related Keys}\index{Keyboard input!modifier keys}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/06%20Keyboard/keyboard/v02}
 \end{diskbox}
@@ -69,13 +69,12 @@ I~will now extend the example so that pressing a movement key together with the 
 
 To do this, we first adapt the \texttt{update()} method of the \texttt{Defender}. As you can see, the signals to speed up or slow down can now be handled as well. It is also possible to reset the speed to its normal value. The concrete values are more or less arbitrary, but they are chosen so that the difference in speed is easy to perceive.
 
-\newpage
 \lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v02/keyboard.py}{20}{33}{python}{Control Direction by Keys (4)), \texttt{Defender}.\texttt{update()}}{srcTastatur01a}
 
 Now we adapt \texttt{watch\_for\_events()}. To be able to detect simultaneous key presses, a slightly different mechanism must be used. Internally, a \texttt{modifier} bit
-\randnotiz{event.mod}\index{event.mod} is set. This bitmask must be checked using the \gls{binaryand}. In our example, this is done in \zeiref{srcTastatur0102} using \texttt{KMOD\_LSHIFT}\randnotiz{KMOD\_LSHIFT KMOD\_RSHIFT}\pygindex{KMOD\_LSHIFT} and in \zeiref{srcTastatur0103} using \texttt{KMOD\_RSHIFT}\pygindex{KMOD\_RSHIFT}.
+\randnotiz{event.mod}\index{event.mod} is set. This bitmask must be checked using the \gls{binaryand}. In our example, this is done in \zeiref{srcTastatur0102} using \texttt{KMOD\_LSHIFT}\randnotiz{KMOD\_LSHIFT KMOD\_RSHIFT}\pygindex{KMOD\_LSHIFT|underline} and in \zeiref{srcTastatur0103} using \texttt{KMOD\_RSHIFT}\pygindex{KMOD\_RSHIFT|underline}.
 
-\lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v02/keyboard.py}{61}{87}{python}{Control Direction by Keys (5)), \texttt{Game}.\texttt{watch\_for\_events()}}{srcTastatur01b}
+\lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v02/keyboard.py}{61}{86}{python}{Control Direction by Keys (5)), \texttt{Game}.\texttt{watch\_for\_events()}}{srcTastatur01b}
 
 \begin{hintbox}[Querying modifier keys]
 	You cannot check the modifier keys directly. Instead, you have to use a binary AND operation to determine whether the corresponding bit is set in a mask or not.
@@ -83,21 +82,20 @@ Now we adapt \texttt{watch\_for\_events()}. To be able to detect simultaneous ke
 
 In this way, the state of multiple modifier keys can be encoded and queried within a single integer. For example, if you want to check whether the keys \keys{\shift} and \keys{\Alt} are pressed at the same time, you can do so as follows:
 
-\lstset{firstnumber=69}
-\begin{lstlisting}
-	if (event.mod & pygame.KMOD_SHIFT) and (event.mod & pygame.KMOD_ALT):
-		...
-\end{lstlisting}
+%\lstset{firstnumber=69}
+\begin{codebox}
+if (event.mod & pygame.KMOD_SHIFT) and (event.mod & pygame.KMOD_ALT):
+    ...
+\end{codebox}
 
 Or
+%\lstset{firstnumber=69}
+\begin{codebox}
+if (event.mod & (pygame.KMOD_SHIFT event.mod & pygame.KMOD_ALT)):
+    ...
+\end{codebox}
 
-\lstset{firstnumber=69}
-\begin{lstlisting}
-	if (event.mod & (pygame.KMOD_SHIFT event.mod | pygame.KMOD_ALT)):
-	    ...
-\end{lstlisting}
-
-As a complement, it should also be noted that \texttt{KMOD\_NONE}\pygindex{KMOD\_NONE} can be used to check whether no modifier key is pressed at all\randnotiz{KMOD\-\_NONE} (see \zeiref{srcTastatur0101}).
+As a complement, it should also be noted that \texttt{KMOD\_NONE}\pygindex{KMOD\_NONE|underline} can be used to check whether no modifier key is pressed at all\randnotiz{KMOD\-\_NONE} (see \zeiref{srcTastatur0101}).
  
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -116,13 +114,12 @@ When a keyboard event is triggered, the event also carries a handle to the windo
 
 Alternatively, one can use the \texttt{id}\randnotiz{Window.id}\pygindex{Window!id} attribute. This value is also unique for each window and reflects the order in which the windows were created.
 
-\newpage
 \lstsource{SRC/00 Introduction/06 Keyboard/keyboard/v03/keyboard.py}{4}{43}{python}{In which window was the key pressed?}{srcKeyboard03}
 
 Running the program produces the following console output when the corresponding keys are pressed:
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
+%\lstset{firstnumber=1}
+\begin{codebox}
 ID 1: Main Window (Key Pressed: 'a')
 ID 1: Main Window (Key Pressed: 's')
 ID 1: Main Window (Key Pressed: '5')
@@ -131,7 +128,7 @@ ID 2: Side Window (Key Pressed: 'm')
 ID 2: Side Window (Key Pressed: 'space')
 ID 2: Side Window (Key Pressed: '3')
 ID 2: Side Window (Key Pressed: '4')	
-\end{lstlisting}
+\end{codebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
@@ -146,7 +143,7 @@ Just as a small exercise, let us write a simple program that visualizes a key pr
  
 \lstsource{SRC/00 Introduction/06 Keyboard/typewriter/config.py}{0}{99}{python}{Typewriter, \texttt{config.py}}{srcTypewriter00Config}
 
-The constructor of \texttt{KeySprite} receives its label (i.e., its meaning), its value according to \tabref[vref]{tabKey}, and its position. Based on this data, the sprite, the text label, its position, and its size are computed and processed.
+\texttt{\_\_init\_\_()} in \texttt{KeySprite} receives its label (i.e., its meaning), its value according to \tabref[vref]{tabKey}, and its position. Based on this data, the sprite, the text label, its position, and its size are computed and processed.
 
 A \emph{normal} key has exactly the width and height defined in \texttt{config.py} by the dictionary \texttt{KEY}. Therefore, in \zeiref{keyboard0201} the width is multiplied by the factor~1, and no additional spacing is needed.
 
@@ -161,11 +158,11 @@ The attribute \texttt{pressed} is a flag that stores whether the key is currentl
 
 In \texttt{update()}, the key is filled either gray or red. From a performance point of view, this is not ideal; strictly speaking, we would only need to redraw the key when the state of \texttt{pressed} changes, but let us keep it simple here for now.
 
-\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{8}{42}{python}{Typewriter, Class \texttt{KeySprite}}{srckeyboard02a}
+\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{8}{43}{python}{Typewriter, Class \texttt{KeySprite}}{srckeyboard02a}
 
-The constructor and the \texttt{run()} method of \texttt{Game} should be self-explanatory. In the dictionary \texttt{keyboard}, all keys are stored using the identifiers defined in \tabref[vref]{tabKey} as dictionary keys.
+\texttt{\_\_init\_\_()} and the \texttt{run()} method of \texttt{Game} should be self-explanatory. In the dictionary \texttt{keyboard}, all keys are stored using the identifiers defined in \tabref[vref]{tabKey} as dictionary keys.
 
-\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{45}{64}{python}{Typewriter, \texttt{Game.init()} and \texttt{Game.run()}}{srckeyboard02b}
+\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{46}{65}{python}{Typewriter, \texttt{Game.init()} and \texttt{Game.run()}}{srckeyboard02b}
 
 The creation of this dictionary takes place in the method \texttt{generate\_sprites()}. First, I~define the starting position of the first key. It is placed in the upper-left corner and starts with twice the vertical key spacing -- a purely arbitrary choice, but one that results in a visually pleasing layout.
 
@@ -175,30 +172,30 @@ For each key, a corresponding sprite is created. The new horizontal position \te
 
 Finally, the generated dictionary is returned. Alternatively, it could have been stored directly as a class attribute; however, the approach chosen here keeps the method self-contained.
 
-\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{120}{133}{python}{Typewriter, \texttt{Game.generate\_sprites()}}{srckeyboard02c}
+\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{121}{134}{python}{Typewriter, \texttt{Game.generate\_sprites()}}{srckeyboard02c}
 
 The tricky part is the method \texttt{label2key()}. Its task is to determine the corresponding \texttt{Pygame} key code, as listed in \tabref[vref]{tabKey}, based on a given key label. For many keys, such as \keys{T}, we can directly use \texttt{pygame.key.key\_code()} in \zeiref{keyboard0205}\randnotiz{key\_code()}\pygindex{key!key\_code()}.
 
 For all other keys, we construct our own mapping tables. The underlying logic is more about Python than about Pygame itself and is therefore left to the interested reader to explore. 
  
-\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{85}{118}{python}{Typewriter, \texttt{Game.label2key()}}{srckeyboard02d}
+\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{86}{119}{python}{Typewriter, \texttt{Game.label2key()}}{srckeyboard02d}
 
 The implementations of the methods \texttt{update()} and \texttt{draw()} are straightforward and require no further explanation.
 
 \newpage
-\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{77}{83}{python}{Typewriter, \texttt{Game.update()} and \texttt{Game.draw()}}{srckeyboard02e}
+\lstsource{SRC/00 Introduction/06 Keyboard/typewriter/typewriter.py}{78}{84}{python}{Typewriter, \texttt{Game.update()} and \texttt{Game.draw()}}{srckeyboard02e}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Not by Event, but by Function}\label{secKeyPressed}
+\subsubsection{Not by Event, but by Function}\label{secKeyPressed}\index{Keyboard input!polling}
 \begin{hintbox}[Another way to find out which key was pressed or released]
 \begin{itemize}
 	\item \texttt{pygame.key.get\_pressed()}\pygindex{key!get\_pressed()}
 	\item \texttt{pygame.key.get\_just\_pressed()}\pygindex{key!get\_just\_pressed()}
-	\item \texttt{pygame.key.get\_just\_released()}\pygindex{key!get\_just\_released()}
+	\item \texttt{pygame.key.get\_just\_released()}\pygindex{key!get\_just\_released()|underline}
 \end{itemize}
 \end{hintbox}
-These functions each return a dictionary containing all available keys, where every entry is associated with a Boolean flag:
+These functions each return a \texttt{ScancodeWrapper} object which can be used as some kind of a \emph{read-only dictionary} containing all available keys, where every entry is associated with a Boolean flag:
 
 \begin{itemize}
 	\item the value is \true{} if the key is currently pressed (or was released, depending on the function),
@@ -209,20 +206,18 @@ These functions each return a dictionary containing all available keys, where ev
 The \gls{infix} \emph{just} therefore refers to the time span within two frames.
 
 So, if you want to check whether \keys{K} is currently pressed, you can simply write something like:
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	if pygame.key.get_pressed()[pygame.K_k]:
-	   ...
-\end{lstlisting}
+%\lstset{firstnumber=1}
+\begin{codebox}
+if pygame.key.get_pressed()[pygame.K_k]:
+   ...
+\end{codebox}
 
 Often you will see constructions like this:
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	while pygame.key.get_pressed()[pygame.K_LEFT]:
-	   ...
-\end{lstlisting}
+%\lstset{firstnumber=1}
+\begin{codebox}
+while pygame.key.get_pressed()[pygame.K_LEFT]:
+   ...
+\end{codebox}
 
 With this approach, actions inside the loop can react immediately to a key being held down -- for example, \emph{walking to the right}. 
 
@@ -232,12 +227,12 @@ With this approach, actions inside the loop can react immediately to a key being
 
 \newpage
 In that case, it is better to query the keyboard once per frame:
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	keys = pygame.key.get_pressed()
-	if keys[pygame.K_LEFT]:
-	   ...
-\end{lstlisting}
+%\lstset{firstnumber=1}
+\begin{codebox}
+keys = pygame.key.get_pressed()
+if keys[pygame.K_LEFT]:
+   ...
+\end{codebox}
 
 This can be quite useful, but I~have never really grown comfortable with this style of logic. Handling events as described above (see \secref[vref]{KeyboardByEvent}) does not trap me in loops and also feels ``cleaner'' to me, even though I~cannot fully justify that feeling.
 
@@ -254,19 +249,19 @@ One important note from the documentation: with this function, you cannot determ
 \begin{pygbox}
 \begin{itemize}
   \item \texttt{pygame.rect.FRect.clamp()}:
-  \pygindex{rect!FRect!clamp()}\\
+  \pygindex{FRect!clamp()}\\
    \url{https://pyga.me/docs/ref/rect.html#pygame.FRect.clamp}
 
   \item \texttt{pygame.rect.FRect.clamp\_ip()}:
-  \pygindex{rect!FRect!clamp\_ip()}\\
+  \pygindex{FRect!clamp\_ip()}\\
   \url{https://pyga.me/docs/ref/rect.html#pygame.FRect.clamp_ip}
 
   \item \texttt{pygame.rect.Rect.clamp()}:
-  \pygindex{rect!Rect!clamp()}\\
+  \pygindex{Rect!clamp()}\\
   \url{https://pyga.me/docs/ref/rect.html#pygame.Rect.clamp}
 
 	\item \texttt{pygame.rect.Rect.clamp\_ip()}:
-	\pygindex{rect!Rect!clamp\_ip()}\\
+	\pygindex{Rect!clamp\_ip()}\\
 	\url{https://pyga.me/docs/ref/rect.html#pygame.Rect.clamp_ip}
 
 	\item \texttt{pygame.key}:
@@ -282,7 +277,7 @@ One important note from the documentation: with this function, you cannot determ
 	\url{https://pyga.me/docs/ref/key.html#pygame.key.get_just_pressed}
 
 	\item \texttt{pygame.key.get\_just\_released()}:
-	\pygindex{KEY!get\_just\_released()}\\ 
+	\pygindex{key!get\_just\_released()}\\ 
 	\url{https://pyga.me/docs/ref/key.html#pygame.key.get_just_released}
 
 	\item \texttt{pygame.key.key\_code()}:
@@ -499,7 +494,7 @@ One important note from the documentation: with this function, you cannot determ
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Homework}
 \begin{enumerate}
-	\item Place a ball bitmap with a non-uniform shape in the center of the window. The ball starts with a radius of \SI{100}{px}.	Pressing \keys{{+}}\randnotiz{scale()}\pygindex{transform!scale()} increases the size of the ball, and pressing \keys{-} decreases it. If the ball touches the border of the window, its size must not be	reduced any further. The minimum radius is \SI{10}{px}.
+	\item Place a ball bitmap with a non-uniform shape in the center of the window. The ball starts with a radius of \SI{100}{px}.	Pressing \keys{{+}}\randnotiz{scale()}\pygindex{transform!scale()} increases the size of the ball, and pressing \keys{-} decreases it. If the ball touches the border of the window, its size must not bereduced any further. The minimum radius is \SI{10}{px}.
 	
 	\item Use the arrow keys to move the ball inside the window. The ball must not leave the window.
 	

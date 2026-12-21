@@ -8,10 +8,10 @@ import config as cfg
 
 
 class Brick(pygame.sprite.Sprite):
+
     def __init__(self, position: tuple[int, int]):
         super().__init__()
-        filename = cfg.get_image(f"brick{position[1]:02d}00.png")
-        self.image : pygame.Surface = pygame.image.load(filename).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath(f"brick{position[1]:02d}00.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.left = cfg.BRICK["dist"]["x"] 
@@ -32,9 +32,10 @@ class Brick(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+
     def __init__(self):
         super().__init__()
-        self.image : pygame.Surface = pygame.image.load(cfg.get_image("bar.png")).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath("paddle.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.bottom = cfg.WINDOW.bottom - cfg.STATUSHEIGHT
@@ -57,10 +58,11 @@ class Paddle(pygame.sprite.Sprite):
 
     
 class Ball(pygame.sprite.Sprite):
+
     def __init__(self, paddle: Paddle):
         super().__init__()
         self.paddle = paddle
-        self.image : pygame.Surface = pygame.image.load(cfg.get_image("ball.png")).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath("ball.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (cfg.BALLSIZE, cfg.BALLSIZE))
         self.rect : pygame.FRect = self.image.get_frect()
         self.speed = 500                # px/s
@@ -81,7 +83,7 @@ class Ball(pygame.sprite.Sprite):
                         self.speedxy.y *= -1
                     self.rect.clamp_ip(cfg.WINDOW)
                     self.bounce_paddle()
-                else:                                   # ball is not moving
+                else:                                     # ball is not moving
                     self.reset()
             elif kwargs["action"] == "reset":
                 self.reset()
@@ -104,11 +106,9 @@ class Ball(pygame.sprite.Sprite):
             return
         if not self.rect.colliderect(self.paddle.rect): # ball is not colliding with the bar§\label{breakout0604}§
             return
-
         self.rect.bottom = self.paddle.rect.top         # move the ball above the bar§\label{breakout0601}§
         offset = (self.rect.centerx - self.paddle.rect.centerx) / (self.paddle.rect.width / 2)
         offset = pygame.math.clamp(offset, -1.0, 1.0)   # Limit the offset to [-1, 1]§\label{breakout0605}§
-
         speed = self.speed * (1 + abs(offset) * 0.75)   # new speed of the ball §\label{breakout0602}§ 
         angle = math.radians(offset * 60)               # angle of the ball in radians§\label{breakout0606}§
         self.speedxy.x = speed * math.sin(angle)
@@ -132,10 +132,11 @@ class Ball(pygame.sprite.Sprite):
 
 
 class Status(pygame.sprite.Sprite):
+
     def __init__(self):
         super().__init__()
         self.image : pygame.Surface = pygame.surface.Surface((cfg.WINDOW.width, cfg.STATUSHEIGHT))
-        self.image_ball : pygame.Surface = pygame.image.load(cfg.get_image("ball.png")).convert_alpha()
+        self.image_ball : pygame.Surface = pygame.image.load(cfg.imagepath("ball.png")).convert_alpha()
         self.image_ball = pygame.transform.scale_by(self.image_ball, 0.125)
         self.rect : pygame.Rect = self.image.get_rect()
         self.rect.bottom = cfg.WINDOW.bottom
@@ -153,7 +154,6 @@ class Status(pygame.sprite.Sprite):
     def render(self) -> None:
         self.image.fill("black")
         font = pygame.font.Font(None, 36)
-
         balls_text = font.render("Balls: ", True, "white")
         balls_rect = balls_text.get_rect()
         balls_rect.centery = self.image.get_rect().centery
@@ -164,13 +164,11 @@ class Status(pygame.sprite.Sprite):
             ball_rect.centery = self.image.get_rect().centery
             ball_rect.left = balls_rect.right + 10 + i * (ball_rect.width + 5)
             self.image.blit(self.image_ball, ball_rect)
-
         points_text = font.render(f"Points: {self.points}", True, "white")
         points_rect = points_text.get_rect()
         points_rect.centery = self.image.get_rect().centery
         points_rect.centerx = self.image.get_rect().centerx
         self.image.blit(points_text, points_rect)
-
         level_text = font.render(f"Level: {self.level}", True, "white")
         level_rect = level_text.get_rect()
         level_rect.centery = self.image.get_rect().centery
@@ -179,6 +177,7 @@ class Status(pygame.sprite.Sprite):
 
 
 class Game:
+
     def __init__(self):
         pygame.init()
         cfg.POINTS = 0  
@@ -187,7 +186,6 @@ class Game:
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
         self.running = True
-
         self.bricks = pygame.sprite.Group()
         for row in range(cfg.BRICK["rows"]):        
             for col in range(cfg.BRICK["cols"]):

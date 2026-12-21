@@ -1,9 +1,18 @@
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
-from pygame.constants import K_ESCAPE, K_KP_MINUS, K_KP_PLUS, KEYDOWN, QUIT
+from pygame.constants import (
+    K_ESCAPE,
+    K_KP_MINUS,
+    K_KP_PLUS,
+    K_MINUS,
+    K_PLUS,
+    KEYDOWN,
+    QUIT,
+)
+
+import config as cfg
 
 
 class Animation:
@@ -19,16 +28,18 @@ class Animation:
                 bitmap = pygame.image.load(cfg.imagepath(filename)).convert()
                 bitmap.set_colorkey(colorkey)       # Enable transparency§\label{srcAnimation0101}§
             self.images.append(bitmap)
-        self.imageindex = -1
+        self.imageindex = 0
+        self.last_frame_timer: Timer | None = None
 
     def next(self) -> pygame.Surface:
         if self.timer.is_next_stop_reached():
-            self.imageindex += 1
-            if self.imageindex >= len(self.images):
-                if self.endless:
-                    self.imageindex = 0
-                else:
-                    self.imageindex = len(self.images) - 1
+            if self.imageindex < len(self.images) - 1:
+                self.imageindex += 1
+                if self.imageindex == len(self.images) - 1:
+                    self.last_frame_timer = Timer(self.timer.duration, with_start=False)
+            elif self.endless:
+                self.imageindex = 0
+                self.last_frame_timer = None
         return self.images[self.imageindex]
 
     def is_ended(self) -> bool:
@@ -47,28 +58,27 @@ class Timer:
             self.next = pygame.time.get_ticks() + self.duration
 
     def is_next_stop_reached(self) -> bool:
-        if pygame.time.get_ticks() > self.next:
+        if pygame.time.get_ticks() >= self.next:
             self.next = pygame.time.get_ticks() + self.duration
             return True
         return False
 
     def change_duration(self, delta: int = 10):
         self.duration += delta
-        if self.duration < 0:
-            self.duration = 0
+        self.duration = max(self.duration, 0)
 
 
 class Cat(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        self.animation = Animation([f"cat{i}.bmp" for i in range(6)], True, 100, (0, 0, 0))  # §\label{srcAnimation0102}§
+        self.animation = Animation([f"cat{i}.bmp" for i in range(6)], True, 100, (0, 0, 0))#§\label{srcAnimation0102}§
         self.image: pygame.Surface = self.animation.next()
         self.rect: pygame.Rect = self.image.get_rect()
         self.rect.center = cfg.WINDOW.center
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "animation_delta" in kwargs.keys():
+        if "animation_delta" in kwargs:
             self.change_animation_time(kwargs["animation_delta"])
         self.image = self.animation.next()
         # implement game logic here
@@ -109,9 +119,9 @@ class CatAnimation:
             elif event.type == KEYDOWN:
                 if event.key == K_ESCAPE:
                     self.running = False
-                elif event.key == K_KP_PLUS:
+                elif event.key in (K_KP_PLUS, K_PLUS):
                     self.cat.sprite.update(animation_delta=-10)
-                elif event.key == K_KP_MINUS:
+                elif event.key in (K_KP_MINUS, K_MINUS):
                     self.cat.sprite.update(animation_delta=10)
 
     def update(self) -> None:

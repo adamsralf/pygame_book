@@ -1,6 +1,7 @@
 from time import time
 
 import pygame
+
 import config as cfg
 from objects import Mob, Player, Tile
 from windows import WindowBirdEyeView, WindowPlain
@@ -52,7 +53,6 @@ class Game:
                     self.player.update(move="right")
                 elif event.key == pygame.K_s:
                     self.save()
-
             elif event.type == pygame.KEYUP:
                 if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
                     self.player.update(move="stop")
@@ -64,7 +64,6 @@ class Game:
     def draw(self) -> None:
         self.window_plain.draw()
         self.window_plain.window.title = f"Plain Window (size={self.window_plain.rect.size}, fps={self.clock.get_fps():.0f})"
-        
         self.window_birdeye.draw([{"rect":self.window_plain.rect, "color":"blue"}] )#§\label{camerav0401}§
     
     def create_tiles(self) -> None:

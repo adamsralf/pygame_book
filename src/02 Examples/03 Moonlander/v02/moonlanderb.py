@@ -1,11 +1,13 @@
 from random import randint
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Sky:
+
     def __init__(self, screen:pygame.Surface) -> None:
         top = 0 
         left = 0
@@ -17,13 +19,14 @@ class Sky:
     def draw(self) -> None:
         pygame.draw.rect(self.screen, "black", self.rect)
 
+
 class Moon:
+
     def __init__(self, screen: pygame.Surface, layer_count:int=5, peaks: int=35):
         self.screen = screen
         top = cfg.WINDOW.height - cfg.HORIZONT
         self.rect = pygame.Rect(0, top, 
                                      cfg.WINDOW.width, cfg.HORIZONT) # Landing area
-
         self._layers = []
         dist = self.rect.width // peaks        # Distance between height differences§\label{moonlander02b01}§ 
         for layer_index in range(layer_count): # Build mountain
@@ -48,7 +51,9 @@ class Moon:
                 layer["peaks"]
             )
 
+
 class Earth:
+
     def __init__(self, screen:pygame.Surface) -> None:
         self.radius = 80
         left = cfg.WINDOW.right - 2*self.radius - 30
@@ -58,17 +63,17 @@ class Earth:
         self.rect = pygame.Rect(left, top, width, height)
         self.screen = screen
 
-
     def draw(self) -> None:
         pygame.draw.circle(self.screen, "blue", self.rect.center, self.radius)
 
+
 class Game:
+
     def __init__(self) -> None:
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title="MyMoonlander", position=pygame.WINDOWPOS_CENTERED)
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
-
 
     def run(self) -> None:
         self.restart()
@@ -107,6 +112,7 @@ class Game:
         self.moon = Moon(self.screen)
         self.earth = Earth(self.screen)
         self.running = True
+
 
 def main():
     Game().run()

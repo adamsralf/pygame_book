@@ -4,6 +4,7 @@ import config as cfg
 
 
 class TextSprite(pygame.sprite.Sprite):
+
     def __init__(self, fontname: str, fontsize: int = 24, fontcolor: list[int] = [255, 255, 255], text: str = "") -> None:
         super().__init__()
         self.image = None
@@ -19,7 +20,7 @@ class TextSprite(pygame.sprite.Sprite):
 
     def render(self) -> None:
         self.image = self.font.render(self.text, True, self.fontcolor)
-        self.rect = self.image.get_rect()
+        self.rect : pygame.Rect = self.image.get_rect()
 
     def fontsize_update(self, step: int = 1) -> None:
         self.fontsize += step
@@ -34,6 +35,7 @@ class TextSprite(pygame.sprite.Sprite):
 
 
 class BigImage(pygame.sprite.Sprite):
+
     def __init__(self):
         super().__init__()
         self.offset = pygame.Rect(cfg.WINDOW)
@@ -60,24 +62,21 @@ def main():
     window = pygame.Window(size=cfg.WINDOW.size, title="List of all Installed Fonts", position=(10, 50))
     screen = window.get_surface()
     clock = pygame.time.Clock()
-
     fonts = pygame.font.get_fonts()  # All installed Fonts§\label{srcTextoutputFontlist02}§
-
     list_of_fontsprites = pygame.sprite.Group()
     height = 0
     width = 0
     for name in sorted(fonts):
         try:
-            t = TextSprite(name, 24, "black")
+            t = TextSprite(name, 24, [0, 0, 0])
             t.rect.top = height
             height += t.rect.height
-            width = t.rect.width if t.rect.width > width else width
+            width = max(width, t.rect.width)
             list_of_fontsprites.add(t)
         except OSError as err:
             print(f"OS error {err}")
         except pygame.error as perr:
             print(f"Pygame error: {perr} with font {name}")
-
     bigimage = pygame.sprite.GroupSingle(BigImage())
     bigimage.sprite.create_image(width, height)
     list_of_fontsprites.draw(bigimage.sprite.image_total)  # §\label{srcTextoutputFontlist04}§
@@ -91,10 +90,9 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
                 if event.key == pygame.K_UP:
-                    bigimage.update(-cfg.WINDOW.height // 2)
+                    bigimage.update(-cfg.WINDOW.height // 3)
                 if event.key == pygame.K_DOWN:
-                    bigimage.update(cfg.WINDOW.height // 2)
-
+                    bigimage.update(cfg.WINDOW.height // 3)
         bigimage.draw(screen)
         window.flip()
         clock.tick(cfg.FPS)

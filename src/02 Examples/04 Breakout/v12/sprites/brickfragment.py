@@ -1,4 +1,3 @@
-## BEGIN Änderung: eigenständiges BrickFragment-Sprite nach dem TrailBall-Muster
 import random
 from typing import Any
 

@@ -2,9 +2,8 @@ from random import randint, uniform
 from time import time
 from typing import Any, ClassVar
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Asteroid(pygame.sprite.Sprite):
@@ -79,10 +78,7 @@ class Particle(pygame.sprite.Sprite):
         if self.remaining <= 0:
             return
         progress = 1 - self.remaining / self.lifetime   
-        color = tuple(
-            int(start + (end - start) * progress)       
-            for start, end in zip(self.start_color, self.end_color)
-        )
+        color = pygame.Color(self.start_color).lerp(pygame.Color(self.end_color), progress)
         self.image.fill((0, 0, 0, 0))                   
         pygame.draw.circle(self.image, color, (3, 3), 3)
         self.image.set_alpha(int(255 * self.remaining / self.lifetime))
@@ -186,9 +182,8 @@ class Spaceship(pygame.sprite.Sprite):
             particle_position = pygame.Vector2(self.rect.center) - direction * 15    
             particle_speed = self.speed - direction.rotate(uniform(-30, 30)) * uniform(100, 180) 
             self.particles.add(Particle(particle_position, particle_speed))
-        self.speed += direction * self.thrust * cfg.DELTATIME              
-        if self.speed.length_squared() > cfg.MAX_SPEED ** 2:    # Limit spaceship speed
-            self.speed.scale_to_length(cfg.MAX_SPEED)           # Preserve the flight direction
+        self.speed += direction * self.thrust * cfg.DELTATIME
+        self.speed.clamp_magnitude_ip(cfg.MAX_SPEED)            # Limit spaceship speed
 
     def stop(self) -> None:
         speed = self.speed.length()                         
@@ -292,7 +287,7 @@ class Game:
                     spaceship.update(action="stop")
                 elif event.key == pygame.K_f:           
                     spaceship.update(action = "fire")
-            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:  # §\label{asteroid0601}§
+            elif event.type==pygame.MOUSEBUTTONDOWN and event.button==pygame.BUTTON_RIGHT: #§\label{asteroid0601}§
                 self.select_asteroid(event.pos)  
             elif event.type == pygame.KEYUP:
                 if event.key == pygame.K_UP:

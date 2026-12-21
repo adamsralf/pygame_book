@@ -2,11 +2,13 @@ from random import randint
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Timer:
+
     def __init__(self, duration: int, with_start: bool = True) -> None:
         self.duration = duration
         if with_start:
@@ -15,27 +17,27 @@ class Timer:
             self._next = pygame.time.get_ticks() + self.duration
 
     def is_next_stop_reached(self) -> bool:
-        if pygame.time.get_ticks() > self._next:
+        if pygame.time.get_ticks() >= self._next:
             self._next = pygame.time.get_ticks() + self.duration
             return True
         return False
 
 
 class Background(pygame.sprite.Sprite):
+
     def __init__(self) -> None:
         super().__init__()
-        imagename = cfg.get_image("aquarium.png")
-        self.image: pygame.Surface = pygame.image.load(imagename).convert()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("aquarium.png")).convert()
         self.image = pygame.transform.scale(self.image, cfg.WINDOW.size)
         self.rect = self.image.get_rect()
 
 
 class Bubble(pygame.sprite.Sprite):
+
     def __init__(self) -> None:
         super().__init__()
         self.radius = cfg.RADIUS["min"]
-        imagename = cfg.get_image("bubble1.png")
-        self.image: pygame.Surface = pygame.image.load(imagename).convert_alpha()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("bubble1.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (cfg.RADIUS["min"], cfg.RADIUS["min"]))
         self.rect: pygame.Rect = self.image.get_rect()
 
@@ -50,6 +52,7 @@ class Bubble(pygame.sprite.Sprite):
 
 
 class Game:
+    
     def __init__(self) -> None:
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title=cfg.CAPTION)

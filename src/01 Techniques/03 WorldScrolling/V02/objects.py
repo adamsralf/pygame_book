@@ -1,11 +1,13 @@
 from random import choice, randint
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Tile(pygame.sprite.Sprite):
+
     def __init__(self, position: tuple[float, float]) -> None:
         super().__init__()
         self.image = pygame.Surface(cfg.TILESIZE_WORLD)
@@ -31,11 +33,9 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         self.image : pygame.Surface = pygame.Surface(cfg.TILESIZE_WORLD)
         self.image.set_colorkey((0, 0, 0))
-
         self.radius = int(cfg.TILESIZE_WORLD.x // 2)
         pygame.draw.circle(self.image, "red", (self.radius, self.radius), self.radius)
         self.rect : pygame.FRect = self.image.get_frect(center=position)
-
         self.speed = 400.0  # pixels per second
         self.directions = {
             "left": pygame.Vector2(-1, 0),
@@ -75,7 +75,7 @@ class Mob(pygame.sprite.Sprite):
                          color, 
                          ((pad,pad), (cfg.TILESIZE_WORLD.x - 2*pad, 
                                       cfg.TILESIZE_WORLD.y - 2*pad)))
-        self.rect = self.image.get_frect()
+        self.rect : pygame.FRect = self.image.get_frect()
         self.rect.topleft = position
         self.direction = pygame.Vector2(choice((-1, 1)), choice((-1,1)))
         self.speed = randint(100, 500) # px/sec

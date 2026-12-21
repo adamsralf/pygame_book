@@ -222,6 +222,7 @@ __marimo__/
 *.log
 *.out
 *.toc
+*.listing
 *.lof
 *.lot
 *.lol
@@ -250,6 +251,8 @@ __marimo__/
 *.gls
 *.ist
 *.thm
+*.upa
+*.upb
 
 # LaTeX build directories
 _build/
@@ -269,3 +272,6 @@ Thumbs.db
 *.swo
 *.bak
 *.tmp
+
+output/
+tmp/

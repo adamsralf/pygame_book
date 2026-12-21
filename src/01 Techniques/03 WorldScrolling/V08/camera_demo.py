@@ -1,10 +1,10 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 from objects import Mob, Player, Tile
-from windows import (WindowBirdEyeView, WindowCenteredCamera, WindowPagewise,
-                     WindowPlain)
+from windows import WindowBirdEyeView, WindowCenteredCamera, WindowPagewise, WindowPlain
 
 
 class Game:
@@ -55,7 +55,6 @@ class Game:
                     self.player.update(move="right")
                 elif event.key == pygame.K_s:
                     self.save()
-
             elif event.type == pygame.KEYUP:
                 if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
                     self.player.update(move="stop")
@@ -69,14 +68,11 @@ class Game:
     def draw(self) -> None:
         self.window_plain.draw()
         self.window_plain.window.title = f"Plain Window (size={self.window_plain.rect.size}, fps={self.clock.get_fps():.0f})"
-
         self.window_pagewise.draw()                                                     #§\label{camerav0804}§
         xy = int(self.window_pagewise.offset.x), int(self.window_pagewise.offset.y)
         self.window_pagewise.window.title = f"Pagewise Window (offset={xy})"
-
         self.window_centered.draw()
         self.window_centered.window.title = f"Centered Window (offset={self.window_centered.offset})"
-
         inner = self.window_pagewise.camera2world(self.window_pagewise.inner_rect)      #§\label{camerav0805}§
         self.window_birdeye.draw([{"rect":self.window_plain.rect, "color":"blue"},
                                   {"rect":self.window_pagewise.rect, "color":"red"},    #§\label{camerav0802}§

@@ -2,13 +2,13 @@ from random import choice
 from time import time
 from typing import Any
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Background(pygame.sprite.Sprite):
-    def __init__(self, *groups: tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.image = pygame.Surface(cfg.WINDOW.size).convert()
         self.rect = self.image.get_rect()
@@ -26,12 +26,13 @@ class Background(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+
     BORDERDISTANCE = {"horizontal": 50, "vertical": 10}
     DIRECTION = {"up": -1, "down": 1, "halt": 0}
 
-    def __init__(self, player: str, *groups: tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, player: str, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
-        self.rect = pygame.FRect(0, 0, 15, cfg.WINDOW.height // 10)
+        self.rect : pygame.FRect = pygame.FRect(0, 0, 15, cfg.WINDOW.height // 10)
         self.rect.centery = cfg.WINDOW.centery
         self.player = player
         if self.player == "left":
@@ -47,7 +48,7 @@ class Paddle(pygame.sprite.Sprite):
         if "action" in kwargs:
             if kwargs["action"] == "move":
                 self.move()
-            elif kwargs["action"] in Paddle.DIRECTION.keys():
+            elif kwargs["action"] in Paddle.DIRECTION:
                 self.direction = Paddle.DIRECTION[kwargs["action"]]
         return super().update(*args, **kwargs)
 
@@ -61,14 +62,15 @@ class Paddle(pygame.sprite.Sprite):
 
 
 class Ball(pygame.sprite.Sprite):
-    def __init__(self, *groups: tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
-        self.rect = pygame.FRect(0, 0, 20, 20)
+        self.rect : pygame.FRect = pygame.FRect(0, 0, 20, 20)
         self.image = pygame.Surface(self.rect.size).convert()
         self.image.set_colorkey("black")
         pygame.draw.circle(self.image, "white", self.rect.center, self.rect.width // 2)
         self.speed = cfg.WINDOW.width // 3
-        self.speedxy = pygame.Vector2()
+        self.speedxy : pygame.Vector2 = pygame.Vector2()
         self.service()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
@@ -113,12 +115,10 @@ class Ball(pygame.sprite.Sprite):
 
 class Score(pygame.sprite.Sprite):
 
-    def __init__(self, *groups: tuple[pygame.sprite.Group]):
+    def __init__(self, *groups: pygame.sprite.AbstractGroup):
         super().__init__(*groups)
         self.font = pygame.font.SysFont(None, 30)
-        self.score = {1: 0, 2: 0}                   # Not in Settings anymore!§\label{srcPong0405}§
-        self.image: pygame.Surface = None
-        self.rect: pygame.Rect = None
+        self.score = {1: 0, 2: 0}                   # Not in config anymore!§\label{srcPong0405}§
         self.render()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
@@ -128,11 +128,12 @@ class Score(pygame.sprite.Sprite):
         return super().update(*args, **kwargs)
 
     def render(self):
-        self.image = self.font.render(f"{self.score[1]} : {self.score[2]}", True, "white")
-        self.rect = self.image.get_rect(centerx=cfg.WINDOW.centerx, top=15)
+        self.image : pygame.Surface = self.font.render(f"{self.score[1]} : {self.score[2]}", True, "white")
+        self.rect : pygame.Rect = self.image.get_rect(centerx=cfg.WINDOW.centerx, top=15)
 
 
 class Game:
+
     def __init__(self):
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title="My Kind of Pong", position=pygame.WINDOWPOS_CENTERED)
@@ -187,7 +188,7 @@ class Game:
                     self.paddle["right"].update(action="halt")
                 elif event.key == pygame.K_w or event.key == pygame.K_s:
                     self.paddle["left"].update(action="halt")
-            elif event.type == cfg.MyEvents.POINT_FOR:  # User event§\label{srcPong0404}§
+            elif event.type == cfg.MyEvents.POINT_FOR:              # User event§\label{srcPong0404}§
                 self.score.update(player=event.player)
 
 

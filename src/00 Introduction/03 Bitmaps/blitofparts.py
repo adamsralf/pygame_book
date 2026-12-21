@@ -1,5 +1,7 @@
 import pygame
 
+import config as cfg
+
 
 def main():
     pygame.init()
@@ -7,7 +9,7 @@ def main():
     screen = window.get_surface()
     clock = pygame.time.Clock()
 
-    image = pygame.image.load("images/forest_tiles.png")
+    image = pygame.image.load(cfg.imagepath("forest_tiles.png"))
     x, y = 0, 0
 
     running = True

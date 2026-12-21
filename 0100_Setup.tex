@@ -15,7 +15,7 @@ I will not provide a detailed step-by-step installation guide for Python here. F
 
 The exact procedure differs depending on whether you are working on Windows, Linux, macOS, Android, or even with Docker images.
 
-For the current edition of this book, I used Python~{3.12.150} on Windows~{10.0.26200}. Python was installed using the official Python stand alone installer.
+For the current edition of this book, I used Pygame-ce~{2.5.6} and Python~{3.14} on Windows~{10.0.26200}. Python was installed using the official Python stand alone installer.
 
 \begin{warningbox}[Python options]
 	\begin{itemize}
@@ -29,7 +29,7 @@ For the current edition of this book, I used Python~{3.12.150} on Windows~{10.0.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
-\subsubsection{Pygame Community Edition}\index{Installation!Pygame-ce}
+\subsubsection{Pygame Community Edition}\index{Installation!Pygame-ce}\index{Pygame-ce}
 \begin{diskbox}
 	\begin{itemize}
 		\item  \url{https://pyga.me/}
@@ -40,39 +40,44 @@ For the current edition of this book, I used Python~{3.12.150} on Windows~{10.0.
 
 The installation itself is very simple. Before we continue, however, we should make sure that the original Pygame (not Pygame-ce) is not already installed:
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-§\textcolor{blue}{\texttt{pip uninstall pygame}}§
+\begin{codebox}
+(*@\textcolor{blue}{pip uninstall pygame}@*)
 WARNING: Skipping pygame as it is not installed.
-\end{lstlisting}
+\end{codebox}
 
-If you receive this response, everything is fine. Otherwise, you will be asked whether all Pygame files should be removed, which you can safely confirm with Yes.
+If you receive this response, everything is fine. Otherwise, you will be asked whether all Pygame files should be removed, which you can safely confirm with \emph{Yes}.
 
 After that, install Pygame-ce using:
-\lstset{firstnumber=1}
-%\begin{minted}{text}
-\begin{lstlisting}
-§\textcolor{blue}{\texttt{pip install pygame-ce}}§
+\begin{codebox}
+(*@\textcolor{blue}{pip install pygame-ce}@*)
 Collecting pygame-ce
 Using cached pygame_ce-2.5.6-cp312-cp312-win_amd64.whl.metadata (12 kB)
 Using cached pygame_ce-2.5.6-cp312-cp312-win_amd64.whl (10.4 MB)
 Installing collected packages: pygame-ce
 Successfully installed pygame-ce-2.5.6
-\end{lstlisting}
-%\end{minted}
+\end{codebox}
 
-And that’s it -- everything is in place :-)
+And that’s it -- everything is in place :-), but you might also see the following output:
+\begin{codebox}
+(*@\textcolor{blue}{pip install pygame-ce}@*)
+Requirement already satisfied: pygame-ce in .\AppData\Local\Programs\Python\Python314\Lib\site-packages (2.5.6)
+\end{codebox}
 
-You might also see the following output:
-\lstset{firstnumber=1}
-%\begin{minted}{text}
-\begin{lstlisting}
-§\textcolor{blue}{\texttt{pip install pygame-ce}}§
-Requirement already satisfied: pygame-ce in .\AppData\Local\Programs\Python\Python312\Lib\site-packages (2.5.6)
-\end{lstlisting}
-%\end{minted}
+In this case, everything is fine as well. You should only check the version number. If it is not the desired or the most recent one, simply uninstall Pygame-ce and then install it again, or as recommended:
+\begin{codebox}
+(*@\textcolor{blue}{python -m pip install --upgrade pygame-ce}@*)
+Requirement already satisfied: pygame-ce in c:[...]\appdata\local\programs\python\python314\lib\site-packages (2.5.6)
+Collecting pygame-ce
+Downloading pygame_ce-2.5.8-cp314-cp314-win_amd64.whl.metadata (11 kB)
+Downloading pygame_ce-2.5.8-cp314-cp314-win_amd64.whl (9.8 MB)
+Installing collected packages: pygame-ce
+Attempting uninstall: pygame-ce
+Found existing installation: pygame-ce 2.5.6
+Uninstalling pygame-ce-2.5.6:
+Successfully uninstalled pygame-ce-2.5.6
+Successfully installed pygame-ce-2.5.8
+\end{codebox}
 
-In this case, everything is fine as well. You should only check the version number. If it is not the desired or the most recent one, simply uninstall Pygame-ce and then install it again.
 
 After Python and Pygame have been installed, you should run a quick installation check. To do so, download a minimal program and try to start it.
 
@@ -82,28 +87,48 @@ If everything is configured correctly, you should see a window like the one in \
 
 \myebild{pygame_test.png}{1.0}{Pygame installation test}{picPygameTest00}
 
-\begin{hintbox}[Error reason number~1]
-	This is by far the most common problem I see with my students: The editor in Visual Studio Code, the word \texttt{pygame} is underlined in the line \texttt{import pygame}, accompanied by an error message claiming that the module cannot be found.
+\begin{warningbox}[Error reason number~1]
+	The editor in Visual Studio Code, \texttt{import pygame} is underlined, accompanied by an error message claiming that the module cannot be found. 	In the vast majority of cases, this has nothing to do with Pygame itself. The real reason is almost always that multiple Python installations exist on the system.
 
-	In the vast majority of cases, this has nothing to do with Pygame itself. The real reason is almost always that multiple Python installations exist on the system.
+	Pygame is installed into one specific Python installation, usually in the subdirectory:
 
-	Pygame is installed into one specific Python installation, usually in the subdirectory
-
-	\verb+.\AppData\Local\Programs\Python\Python+\emph{xyz}\verb+\Lib\site-packages+
+	\verb+[...]\AppData\Local\Programs\Python\Python+\emph{xyz}\verb+\Lib\site-packages+
 
 	If the development environment happens to use a different Python interpreter, it will simply not find the Pygame files -- even though they are actually installed.
+\end{warningbox}
+
+
+\begin{hintbox}[Use a virtual environment when multiple Python versions are installed]
+	If you have more than one Python installation, a plain \texttt{pip} command may install or remove packages for a different interpreter than the one you use to run your game. To keep your project’s dependencies tied to a specific interpreter, create a virtual environment in a \texttt{.venv} folder inside your project.
+
+	On Windows, run these commands from the project folder. Replace 3.14 with the installed Python version you want to use, and replace \texttt{start.py} with the name of your game script.
+
+	Using \verb+.\.venv\Scripts\python.exe+ for both commands ensures that Pygame-ce is installed in the same environment that runs your game. If you run your game from an editor, select \verb+.venv\Scripts\python.exe+ as the project’s Python interpreter.
 \end{hintbox}
 
 
+\begin{codebox}
+(*@\textcolor{blue}{py -3.14 -m venv .venv}@*)
+(*@\textcolor{blue}{.$\backslash$.venv$\backslash$Scripts$\backslash$python.exe -m pip install pygame-ce}@*)
+(*@\textcolor{blue}{.$\backslash$.venv$\backslash$Scripts$\backslash$python.exe start.py}@*)
+	
+Collecting pygame-ce
+Using cached pygame_ce-2.5.8-cp314-cp314-win_amd64.whl.metadata (11 kB)
+Using cached pygame_ce-2.5.8-cp314-cp314-win_amd64.whl (9.8 MB)
+Installing collected packages: pygame-ce
+Successfully installed pygame-ce-2.5.8
+\end{codebox}
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{A Recommended Project Structure}\index{project structure}\label{secProjStruct}
+\subsection{A Recommended Project Structure}\index{Project structure}\label{secProjStruct}
 
 At the beginning, it is tempting to put everything into a single file called \texttt{main.py}.
 This works -- for about five minutes.
 
-As soon as your game grows beyond a few hundred lines, structure becomes important. A good directory layout makes your code easier to understand, easier to extend, and much easier to debug.
+As soon as your game grows beyond a few hundred lines, \emph{structure} becomes important. A good directory layout makes your code easier to understand, easier to extend, and much easier to debug.
 
-
+\newpage
 \begin{wrapfigure}[27]{r}{6.0cm}
 %	\vspace{-1.0em}
 \definecolor{pygblue}{RGB}{220,235,250}
@@ -237,10 +262,10 @@ Do not worry if this feels like overkill right now. It will make sense very soon
 \end{itemize}
 
 
-Not every project needs this directory -- but many projects end up needing it sooner or later. In this book i.\,e. I skip the level \texttt{assets/}.
+Not every project needs this directory -- but many projects end up needing it sooner or later.
 
 \begin{warningbox}[A note on file paths]
-	One important habit: Always use relative paths, and always load assets relative to your project directory. Hard-coded absolute paths like \verb+C:\Users\...+ or \verb+/home/... +	will break as soon as you move the project to another computer. We will look at clean and safe ways to handle paths later in the book (see \srcref[vref]{srcTextbitmaps00a}).
+	One important habit: Always use relative paths, and always load assets relative to your project directory. Hard-coded absolute paths like \verb+C:\Users\...+ or \verb+/home/... +	will break as soon as you move the project to another computer. We will look at clean and safe ways to handle paths later in the book (see \srcref[vref]{src03Config01}).
 \end{warningbox}
 
 

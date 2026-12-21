@@ -1,7 +1,7 @@
 % !TeX spellcheck = en_US
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Endless Scrolling Background}\label{secEndlessScrolling}\index{Endless Background}
+\section{Endless Scrolling Background}\label{secEndlessScrolling}\index{Endless Background}\index{Scrolling!endless background}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{What Do I Want?}
@@ -21,6 +21,7 @@ In some games, the background seems to go on forever. There are several ways to 
 
 In the following sections, we will only consider the second approach.
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{A Simple Showcase}
 
 \begin{diskbox}
@@ -87,7 +88,7 @@ The \texttt{Landscape} class is probably more elaborate than necessary for this 
 
 \lstsource{src/01 Techniques/04 Endless Background/v01/endless.py}{71}{89}{python}{Endless Background (\reqref{reqEndlessStart}) -- Class \texttt{Landscape}}{srcEndless02}
 
-Now we come to the heart of the application: the \texttt{EndlessBackground} class. The constructor receives two parameters: the player object \texttt{player} and the background tile \texttt{bgimage}. Since both the player and the background start in the center, the \texttt{offset} is initialized to~$(0,0)$ as well.
+Now we come to the heart of the application: the \texttt{EndlessBackground} class. \texttt{\_\_init\_\_()} receives two parameters: the player object \texttt{player} and the background tile \texttt{bgimage}. Since both the player and the background start in the center, the \texttt{offset} is initialized to~$(0,0)$ as well.
 
 Because the background can change its position as the player moves, it is rendered onto its own surface. For this purpose, \texttt{image} is created with the same dimensions as the game window.
 
@@ -130,8 +131,12 @@ When you start the application, a window similar to the one shown in \abbref[vre
 
 \Abbref[vref]{picPlayerRight01} can be interpreted in exactly the same way. In this case, the background tile moves to the left, creating the impression that the player is walking to the right.
 
+\begin{youtubebox}[Endless background: simple showcase, \texttt{v01/endless.py}]
+	\url{https://youtu.be/Ad3TOejDxKA?si=kO9NfCSzhnwaLJ_y&t=8}
+\end{youtubebox}
 
-\subsection{An Endless Strip}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{An Endless Strip}\index{Endless background!strip}
 
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/04%20Endless%20Background/v02}
@@ -151,13 +156,25 @@ Let us start with \zeiref{srcEndless0202}. As soon as the background tile ($tile
 
 To achieve this, the position of $tile_1$ is first copied. This prevents any changes made to the position of $tile_2$ from affecting the original position of $tile_1$. In the next line, the right edge of $tile_2$ is aligned with the left edge of $tile_1$. The tile is then drawn again at this new position.
 
-Starting at \zeiref{srcEndless0203}, the same idea is applied to the right edge of the screen.
-
 This leaves \zeiref{srcEndless0201}: why is the modulo operation applied to the left position of $tile_1$? Whenever the left edge of $tile_1$ moves beyond the right edge of the tile width -- in other words, when \texttt{pos\_tile1.left} exceeds \texttt{bgimage.rect.width} -- the modulo operation effectively subtracts the tile width until the position falls back into the valid range.
 
-For example, assume the tile width is \SI{80}{px} and the left position is~82. Then
+The modulo operation keeps the drawing position within one tile width. For a tile width of \SI{80}{px}, the resulting position is at least~0 and smaller than~80. For example:
 
-\[82 \bmod 80 = 2.\]
+\[
+82 \bmod 80 = 2,
+\qquad
+80 \bmod 80 = 0,
+\qquad
+-1 \bmod 80 = 79.
+\]
+
+Only positions that are already in the range from~0 up to, but not including,~80 remain unchanged. Negative positions are wrapped into this range as well.
+
+That last example is particularly useful. Suppose the background moves one pixel to the left. Its drawing position becomes~$-1$, which the modulo operation turns into~79. This may look like a sudden jump, but remember that we are drawing a repeating pattern. A copy placed one tile width to the left starts at $79 - 80 = -1$, exactly where we need it.
+
+Modulo therefore handles movement in both directions. After wrapping, the first tile's left position is never negative. Whenever it is greater than~0, we fill the gap on its left with another copy of the same image. We do not need a separate case for each direction of movement.
+
+We only wrap the position used for drawing the background. The player's world position and the camera offset can continue to change normally.
 
 As a result, the new left position of $tile_1$ becomes~2. The tile, which has effectively moved off the screen to the right, now reappears on the left side. Any position smaller than~80 remains unchanged by the modulo operation.
 
@@ -165,7 +182,7 @@ Without this line, $tile_1$ would continue moving endlessly to the right. What w
 
 In \abbref[vref]{picPlayerLeft02}, you can see the additional tile attached on the left side. Likewise, \abbref{picPlayerRight02} shows the corresponding situation on the right side. You can now move arbitrarily far to the left or right without ever seeing a gray area. If you also press \keys{F} to hide the tile border, the result is the illusion of a single endless strip.
 
-\lstsource{src/01 Techniques/04 Endless Background/v02/endless.py}{18}{36}{python}{Endless Background (\reqref{reqEndlessHorizontal}) -- \texttt{EndlessBackground.update()}}{srcEndless05}
+\lstsource{src/01 Techniques/04 Endless Background/v02/endless.py}{18}{32}{python}{Endless Background (\reqref{reqEndlessHorizontal}) -- \texttt{EndlessBackground.update()}}{srcEndless05}
 
 \begin{figure}[hbtp]%
 	\centering%
@@ -182,8 +199,12 @@ In \abbref[vref]{picPlayerLeft02}, you can see the additional tile attached on t
 	\end{minipage}%
 \end{figure}%
 
+\begin{youtubebox}[Endless background: strip, \texttt{v02/endless.py}]
+	\url{https://youtu.be/Ad3TOejDxKA?si=jtbbvaYDpB1SGCN2&t=32}
+\end{youtubebox}
 
-\subsection{An Endless Plane}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{An Endless Plane}\index{Endless background!plane}
 
 \begin{diskbox}
 	\begin{itemize}
@@ -202,39 +223,89 @@ Before we can implement this movement, a few changes are required in both \textt
 
 Let us start with \texttt{Game}. Beginning at \zeiref{srcEndless0308}, the two additional keyboard events are captured and forwarded to the \texttt{Player} object.
 
-\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{148}{169}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Game.watch\_for\_events()}}{srcEndless06}
+\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{141}{162}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Game.watch\_for\_events()}}{srcEndless06}
 
-The constructor of \texttt{Player} also needs to be extended so that it can create the bitmaps for moving up and down. Starting at \zeiref{srcEndless0305}, two additional \texttt{Surface} objects are created for this purpose. A little further down (\zeiref{srcEndless0306}), these surfaces are filled with the appropriate graphics representing upward and downward movement.
+\texttt{\_\_init\_\_()} in \texttt{Player} also needs to be extended so that it can create the bitmaps for moving up and down. Starting at \zeiref{srcEndless0305}, two additional \texttt{Surface} objects are created for this purpose. A little further down (\zeiref{srcEndless0306}), these surfaces are filled with the appropriate graphics representing upward and downward movement.
 
-\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{58}{82}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Player.\_\_init\_\_()}}{srcEndless07}
+\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{51}{74}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Player.\_\_init\_\_()}}{srcEndless07}
 
 The next step is to extend \texttt{update()} so that it can also handle vertical movement. To achieve this, the vertical velocity is assigned starting at \zeiref{srcEndless0307}. Depending on the command received, the player either moves up, moves down, or remains stationary in the vertical direction.
 
-\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{84}{98}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Player.update()}}{srcEndless08}
+\lstsource{src/01 Techniques/04 Endless Background/v03/endless.py}{76}{90}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Player.update()}}{srcEndless08}
 
 If we now explore the world a little, everything seems to work perfectly at first. Eventually, however, you may end up with a screen like the one shown in \abbref{picPlayerStop03}. Out of nowhere, the gray background reappears -- this time in the corners.
+
+\begin{youtubebox}[Endless background: plane (1), \texttt{v03/endless.py}]
+	\url{https://youtu.be/Ad3TOejDxKA?si=LjnDbPBvIDMBVIZU&t=81}
+\end{youtubebox}
 
 \begin{warningbox}
 	When scrolling in two dimensions, not only the horizontal and vertical neighboring tiles must be drawn. The diagonal tiles are required as well, otherwise empty corners become visible while moving diagonally.
 \end{warningbox}
 
-After fixing this problem, the player can wander endlessly in any direction without ever leaving the visible game world.
+\lstsource{src/01 Techniques/04 Endless Background/v04/endless.py}{18}{32}{python}{Endless Background (\reqref{reqEndlessPlane1}) -- \texttt{Player.update()}}{srcEndless09}
 
-\begin{figure}[hbtp]%
-	\centering%
-	\begin{minipage}[b]{6.5cm}%
-		\centering%
-		\includegraphics[scale=0.5]{player_stop_03.png}%
-		\caption{Player -- a gap}\label{picPlayerStop03}%
-	\end{minipage}%
-	\hfil%
-	\begin{minipage}[b]{6.5cm}%
-		\centering%
-		\includegraphics[scale=0.5]{player_stop_04.png}%
-		\caption{Player -- no gap}\label{picPlayerStop04}%
-	\end{minipage}%
-\end{figure}%
+For scrolling in two dimensions, we apply the same wrapping rule to both coordinates. We then draw the tile at four positions: the wrapped position, one tile width to its left, one tile height above it, and the diagonal position to the upper left.
 
+The two nested loops simply combine these two horizontal and two vertical positions. This also fills the corner that was missing in the previous version. Since our tile is as large as the window, four copies are sufficient to cover the entire drawing area.
+
+Let us put some numbers into the code. In v04, both the background tile and the window are $400\times400$ pixels. Suppose that \texttt{world2camera()} returns the drawing position $(-250,500)$. The two modulo operations give us:
+
+\[
+\texttt{left} = -250 \bmod 400 = 150,
+\qquad
+\texttt{top} = 500 \bmod 400 = 100.
+\]
+
+For the horizontal coordinate, adding one tile width to $-250$ gives us~150. For the vertical coordinate, subtracting one tile height from~500 gives us~100. In both cases, the resulting coordinate lies between~0 and~399. We have only changed which copy of the repeating image we use as our starting point.
+
+The loops now have two vertical and two horizontal positions to work with:
+
+\begin{codebox}
+for y in (100, -300):
+    for x in (150, -250):
+        self.image.blit(tile, (x, y))
+\end{codebox}
+
+The outer loop selects a vertical position. For each of these positions, the inner loop tries both horizontal positions. This gives us four drawing operations, in the following order:
+
+\begin{center}
+	\begin{tabular}{rrrrl}
+		\toprule
+		Draw & $x$ & $y$ & Visible size & Visible part of the window \\
+		\midrule
+		1 & 150  & 100  & $250\times300$ & Lower right \\
+		2 & -250 & 100  & $150\times300$ & Lower left \\
+		3 & 150  & -300 & $250\times100$ & Upper right \\
+		4 & -250 & -300 & $150\times100$ & Upper left \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+For example (see \abbref[vref]{picEndlessV05Positions}), the first copy starts at $(150,100)$ and extends to the right boundary at~550 and the bottom boundary at~500. The window ends at~400 in both directions, so only a $250\times300$ pixel portion is visible. The second copy fills the remaining space to its left. The third and fourth copies fill the strip above them, including the upper-left corner. Parts outside the drawing surface are clipped automatically.
+
+The four visible areas add up to the entire window:
+\[
+250\cdot300 + 150\cdot300 + 250\cdot100 + 150\cdot100
+= 160000 = 400\cdot400.
+\]
+
+\newpage
+This is also why we can omit 
+\begin{codebox}
+self.image.fill("Grey")
+\end{codebox}
+in this version: the opaque background copies overwrite every pixel in every frame. In an earlier, incomplete version, filling with grey is still a useful debugging aid. It makes uncovered areas visible instead of leaving pixels from the previous frame on the screen.
+
+\begin{hintbox}
+	This example is simplified because the tile is the same size as the playing area. If the tiles are smaller, more copies must be drawn to cover the entire area.
+\end{hintbox}
+
+After fixing this problem with a surprisingly simple and short solution, the player can wander endlessly in any direction without ever leaving the visible game world.
+
+\begin{youtubebox}[Endless background: plane (2), \texttt{v04/endless.py}]
+	\url{https://youtu.be/Ad3TOejDxKA?si=fAw05f5eD5witN1U&t=107}
+\end{youtubebox}
 
 \begin{hintbox}[Endless vs. Tile map + camera]
 \begin{longtable}{rl}
@@ -262,3 +333,75 @@ After fixing this problem, the player can wander endlessly in any direction with
 	Platformer level & Tile map + camera \\
 	\end{longtable}
 \end{hintbox}
+
+\clearpage
+\begin{figure}[htbp]
+	\centering
+	\definecolor{endlessmain}{HTML}{DBEAFE}
+	\definecolor{endlessleft}{HTML}{FFEDD5}
+	\definecolor{endlessabove}{HTML}{DCFCE7}
+	\definecolor{endlessdiagonal}{HTML}{F3E8FF}
+	
+	\begin{minipage}[t]{0.49\linewidth}
+		\centering
+		\textbf{All four drawing positions}\par\smallskip
+		\begin{tikzpicture}[x=0.0065cm,y=-0.0065cm,font=\scriptsize]
+			\fill[endlessdiagonal] (-250,-300) rectangle (150,100);
+			\fill[endlessabove] (150,-300) rectangle (550,100);
+			\fill[endlessleft] (-250,100) rectangle (150,500);
+			\fill[endlessmain] (150,100) rectangle (550,500);
+			\draw[gray] (-250,-300) rectangle (550,500);
+			\draw[gray] (150,-300) -- (150,500);
+			\draw[gray] (-250,100) -- (550,100);
+			\node[align=center] at (-50,-100) {Draw 4\\$(-250,-300)$};
+			\node[align=center] at (350,-100) {Draw 3\\$(150,-300)$};
+			\node[align=center] at (-120,300) {Draw 2\\$(-250,100)$};
+			\node[align=center] at (350,450) {Draw 1\\$(150,100)$};
+			\draw[very thick] (0,0) rectangle (400,400);
+			\node[above,fill=white,inner sep=2pt] at (200,0) {Window};
+			\node[below] at (-250,500) {$-250$};
+			\node[below] at (150,500) {$150$};
+			\node[below] at (550,500) {$550$};
+		\end{tikzpicture}
+	\end{minipage}\hfill
+	\begin{minipage}[t]{0.49\linewidth}
+		\centering
+		\textbf{Visible window (enlarged)}\par\smallskip
+		\begin{tikzpicture}[x=0.012cm,y=-0.012cm,font=\scriptsize]
+			\fill[endlessdiagonal] (0,0) rectangle (150,100);
+			\fill[endlessabove] (150,0) rectangle (400,100);
+			\fill[endlessleft] (0,100) rectangle (150,400);
+			\fill[endlessmain] (150,100) rectangle (400,400);
+			\draw[very thick] (0,0) rectangle (400,400);
+			\draw[gray] (150,0) -- (150,400);
+			\draw[gray] (0,100) -- (400,100);
+			\node at (75,50) {Draw 4};
+			\node at (275,50) {Draw 3};
+			\node at (75,250) {Draw 2};
+			\node at (275,250) {Draw 1};
+			\node[above left] at (0,0) {$(0,0)$};
+			\node[above] at (150,0) {$150$};
+			\node[above] at (400,0) {$400$};
+			\node[left] at (0,100) {$100$};
+			\node[left] at (0,400) {$400$};
+		\end{tikzpicture}
+	\end{minipage}
+	\caption[Endless background: the corners]{Endless background: Coordinates specify its top-left corner. The colors distinguish drawing operations.}
+	\label{picEndlessV05Positions}
+\end{figure}
+
+
+\begin{figure}[hbtp]%
+	\centering%
+	\begin{minipage}[b]{6.5cm}%
+		\centering%
+		\includegraphics[scale=0.5]{player_stop_03.png}%
+		\caption{Player -- a gap}\label{picPlayerStop03}%
+	\end{minipage}%
+	\hfil%
+	\begin{minipage}[b]{6.5cm}%
+		\centering%
+		\includegraphics[scale=0.5]{player_stop_04.png}%
+		\caption{Player -- no gap}\label{picPlayerStop04}%
+	\end{minipage}%
+\end{figure}%

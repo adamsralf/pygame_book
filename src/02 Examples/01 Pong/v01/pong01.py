@@ -1,12 +1,12 @@
 from time import time
-from typing import Tuple
 
 import config as cfg
 import pygame
 
 
 class Background(pygame.sprite.Sprite):
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.image = pygame.Surface(cfg.WINDOW.size).convert()
         self.rect = self.image.get_rect()
@@ -24,9 +24,12 @@ class Background(pygame.sprite.Sprite):
 
 
 class Game:
+    
     def __init__(self):
         pygame.init()
-        self.window = pygame.Window(size=cfg.WINDOW.size, title="My Kind of Pong", position=pygame.WINDOWPOS_CENTERED)
+        self.window = pygame.Window(size=cfg.WINDOW.size, 
+                                    title="My Kind of Pong", 
+                                    position=pygame.WINDOWPOS_CENTERED)
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
         self.background = pygame.sprite.GroupSingle(Background())

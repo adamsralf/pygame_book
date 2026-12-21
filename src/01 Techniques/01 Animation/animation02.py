@@ -2,9 +2,10 @@ import random
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
 from pygame.constants import K_ESCAPE, KEYDOWN, QUIT
+
+import config as cfg
 
 
 class Timer:
@@ -17,15 +18,14 @@ class Timer:
             self.next = pygame.time.get_ticks() + self.duration
 
     def is_next_stop_reached(self) -> bool:
-        if pygame.time.get_ticks() > self.next:
+        if pygame.time.get_ticks() >= self.next:
             self.next = pygame.time.get_ticks() + self.duration
             return True
         return False
 
     def change_duration(self, delta: int = 10):
         self.duration += delta
-        if self.duration < 0:
-            self.duration = 0
+        self.duration = max(self.duration, 0)
 
 
 class Animation:
@@ -41,17 +41,20 @@ class Animation:
                 bitmap = pygame.image.load(cfg.imagepath(filename)).convert()
                 bitmap.set_colorkey(colorkey)
             self.images.append(bitmap)
-        self.imageindex = -1
+        self.imageindex = 0
+        self.last_frame_timer: Timer | None = None
 
     def next(self) -> pygame.Surface:
         if self.timer.is_next_stop_reached():
-            self.imageindex += 1
-            if self.imageindex >= len(self.images):
-                if self.endless:
-                    self.imageindex = 0
-                else:
-                    self.imageindex = len(self.images) - 1
+            if self.imageindex < len(self.images) - 1:
+                self.imageindex += 1
+                if self.imageindex == len(self.images) - 1:
+                    self.last_frame_timer = Timer(self.timer.duration, with_start=False)
+            elif self.endless:
+                self.imageindex = 0
+                self.last_frame_timer = None
         return self.images[self.imageindex]
+
 
     def is_ended(self) -> bool:
         if self.endless:
@@ -64,12 +67,12 @@ class Rock(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
         rocknb = random.randint(6, 9)               # Rock image number§\label{srcAnimation0201}§
-        self.image = pygame.image.load(cfg.imagepath(f"felsen{rocknb}.png")).convert_alpha()
-        self.rect = self.image.get_rect()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath(f"felsen{rocknb}.png")).convert_alpha()
+        self.rect : pygame.Rect = self.image.get_rect()
         self.rect.centerx = random.randint(self.rect.width, cfg.WINDOW.width - self.rect.width)
         self.rect.centery = random.randint(self.rect.height, cfg.WINDOW.height - self.rect.height)
-        self.anim = Animation([f"explosion0{i}.png" for i in range(1, 5)], False, 50)  # §\label{srcAnimation0202}§
-        self.timer_lifetime = Timer(random.randint(100, 2000), False)  # Lifetime timer§\label{srcAnimation0203}§
+        self.anim : Animation = Animation([f"explosion0{i}.png" for i in range(1, 5)], False, 50)  # §\label{srcAnimation0202}§
+        self.timer_lifetime : Timer = Timer(random.randint(100, 2000), False)  # Lifetime timer§\label{srcAnimation0203}§
         self.bumm = False
 
     def update(self, *args: Any, **kwargs: Any) -> None:
@@ -84,7 +87,7 @@ class Rock(pygame.sprite.Sprite):
             self.kill()
 
 
-class ExplosionAnimation(object):
+class ExplosionAnimation:
 
     def __init__(self) -> None:
         pygame.init()

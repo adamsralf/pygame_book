@@ -1,72 +1,36 @@
 from time import time
 from typing import Any
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class EndlessBackground(pygame.sprite.Sprite):
+
     def __init__(self, player:pygame.sprite.Sprite, bgimage: pygame.sprite.Sprite) -> None:
         super().__init__()
         self.player = player
-        self.bgimage = bgimage
+        self.bgimage : pygame.sprite.Sprite = bgimage
         self.offset = pygame.Vector2(0, 0) 
-        self.image = pygame.Surface(cfg.WINDOW.size)
-        self.rect = self.image.get_frect()
+        self.image : pygame.Surface = pygame.Surface(cfg.WINDOW.size)
+        self.rect : pygame.FRect = self.image.get_frect()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
         super().update(args, kwargs)
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "toggle_frame":
                 self.bgimage.update(action="toggle_frame")
             elif kwargs["action"] == "scroll":
                 self.scroll()
-                pos_tile1 = cfg.world2camera(self.bgimage.rect, self.offset)
-                pos_tile1.left = pos_tile1.left % self.bgimage.rect.width   
-                pos_tile1.top = pos_tile1.top % self.bgimage.rect.height    # §\label{srcEndless0301}§
-                self.image.fill("Grey")
-                self.image.blit(self.bgimage.image, pos_tile1)
-                if pos_tile1.left > 0:                                      
-                    pos_tile2 = pos_tile1.copy()
-                    pos_tile2.right = pos_tile1.left
-                    self.image.blit(self.bgimage.image, pos_tile2)
-                if pos_tile1.left < 0:                                    
-                    pos_tile2 = pos_tile1.copy()
-                    pos_tile2.left = pos_tile1.right
-                    self.image.blit(self.bgimage.image, pos_tile2)
-                if pos_tile1.top > 0:                                       # §\label{srcEndless0302}§
-                    pos_tile2 = pos_tile1.copy()
-                    pos_tile2.bottom = pos_tile1.top
-                    self.image.blit(self.bgimage.image, pos_tile2)
-                if pos_tile1.bottom < self.image.get_height():            # §\label{srcEndless0303}§
-                    pos_tile2 = pos_tile1.copy()
-                    pos_tile2.top = pos_tile1.bottom
-                    self.image.blit(self.bgimage.image, pos_tile2)
-                if pos_tile1.left > 0 and pos_tile1.top > 0:
-                    pos_tile3 = pos_tile1.copy()
-                    pos_tile3.right = pos_tile1.left
-                    pos_tile3.bottom = pos_tile1.top
-                    self.image.blit(self.bgimage.image, pos_tile3)
-                if pos_tile1.right < self.image.get_width() and pos_tile1.top > 0:
-                    pos_tile3 = pos_tile1.copy()
-                    pos_tile3.left = pos_tile1.right
-                    pos_tile3.bottom = pos_tile1.top
-                    self.image.blit(self.bgimage.image, pos_tile3)
-                # Unten-Links
-                if pos_tile1.left > 0 and pos_tile1.bottom < self.image.get_height():
-                    pos_tile3 = pos_tile1.copy()
-                    pos_tile3.right = pos_tile1.left
-                    pos_tile3.top = pos_tile1.bottom
-                    self.image.blit(self.bgimage.image, pos_tile3)
-                # Unten-Rechts
-                if pos_tile1.right < self.image.get_width() and pos_tile1.bottom < self.image.get_height():
-                    pos_tile3 = pos_tile1.copy()
-                    pos_tile3.left = pos_tile1.right
-                    pos_tile3.top = pos_tile1.bottom
-                    self.image.blit(self.bgimage.image, pos_tile3)
-
-    
+                tile = self.bgimage.image
+                width, height = tile.get_size()
+                position = cfg.world2camera(self.bgimage.rect, self.offset)
+                left = round(position.left) % width
+                top = round(position.top) % height
+                for y in (top, top - height):
+                    for x in (left, left - width):
+                        self.image.blit(tile, (x, y))
+            
     def save(self, filename: str) -> None:
         pygame.image.save(self.image, filename)
 
@@ -103,9 +67,9 @@ class Player(pygame.sprite.Sprite):
         pygame.draw.polygon(self.images["bottom"], "Red", [(w4, w2), (w2, w), (w - w4, w2)])
         self.speed = pygame.Vector2(0, 0)
 
-    def update(self, *args: any, **kwargs: any) -> None:
+    def update(self, *args: Any, **kwargs: Any) -> None:
         super().update(*args, **kwargs)
-        if "move" in kwargs.keys():
+        if "move" in kwargs:
             if kwargs["move"] == "left":
                 self.speed.x = -200
             elif kwargs["move"] == "right":
@@ -123,19 +87,19 @@ class Player(pygame.sprite.Sprite):
 class Landscape(pygame.sprite.Sprite):
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load(cfg.get_image("backgroundtile.png")).convert()
+        self.image = pygame.image.load(cfg.imagepath("backgroundtile.png")).convert()
         self.rect = self.image.get_rect()
         self.frame = True
         pygame.draw.rect(self.image, "Blue", self.rect, 2)
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        super().update(args, kwargs)
+        super().update(*args, **kwargs)
         if action := kwargs.get("action", None):
             if action == "toggle_frame":
                 self.toggle_frame()
 
     def toggle_frame(self) -> None:
-        self.image = pygame.image.load(cfg.get_image("backgroundtile.png")).convert()
+        self.image = pygame.image.load(cfg.imagepath("backgroundtile.png")).convert()
         self.frame = not self.frame
         if self.frame:
             pygame.draw.rect(self.image, "Blue", self.rect, 2)

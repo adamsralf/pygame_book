@@ -5,6 +5,7 @@ from scenes.state import State
 
 
 class PauseState(State):
+    
     def watch_for_events(self, events: list[pygame.event.Event]) -> None:
         for event in events:
             if event.type == pygame.KEYDOWN:

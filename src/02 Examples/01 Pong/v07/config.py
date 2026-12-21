@@ -2,12 +2,12 @@ import os
 
 import pygame
 
-WINDOW = pygame.Rect(0, 0, 1000, 600)
-FPS = 60
-DELTATIME = 1.0 / FPS
-KI = {"left": False, "right": False}    
-SOUNDFLAG = True                                # Sound flag§\label{srcPong0701}§
-PATH = {}
+WINDOW : pygame.Rect = pygame.Rect(0, 0, 1000, 600)
+FPS : int = 60
+DELTATIME : float = 1.0 / FPS
+AI : dict[str, bool] = {"left": False, "right": False}
+SOUNDFLAG : bool = True                                # Sound flag§\label{srcPong0701}§
+PATH : dict[str, str] = {}
 PATH["file"] = os.path.dirname(os.path.abspath(__file__))
 PATH["sound"] = os.path.join(PATH["file"], "sounds")
 

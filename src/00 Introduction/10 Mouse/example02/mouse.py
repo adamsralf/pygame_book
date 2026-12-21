@@ -3,12 +3,8 @@ import pygame
 
 def main():
     pygame.init()
-    window_first = pygame.Window(size=(300, 50), 
-        title="Main Window",
-        position=(500, 50))  
-    window_second = pygame.Window(size=(300, 50), 
-        title="Side Window",
-        position=(820, 50))  
+    window_first = pygame.Window(size=(300, 50), title="Main Window", position=(500, 50))  
+    window_second = pygame.Window(size=(300, 50), title="Side Window", position=(820, 50))  
     screen_first = window_first.get_surface()
     screen_second = window_second.get_surface()
     clock = pygame.time.Clock()

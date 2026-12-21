@@ -1,14 +1,15 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Background(pygame.sprite.Sprite):
+    
     def __init__(self) -> None:
         super().__init__()
-        imagename = cfg.get_image("aquarium.png")
-        self.image: pygame.Surface = pygame.image.load(imagename).convert()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("aquarium.png")).convert()
         self.image = pygame.transform.scale(self.image, cfg.WINDOW.size)
         self.rect: pygame.Rect = self.image.get_rect()
 

@@ -7,7 +7,7 @@
 \end{diskbox}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Class \texttt{Rect}/\texttt{FRect}}\label{secRect}
- In the summary of the previous chapter, we noted that when displaying bitmaps we need the \emph{upper-left corner} as the position value, and we need the \emph{height} and \emph{width}, for example for distance calculations. These values can be conveniently encoded in a rectangle. For this purpose, Pygame provides the classes \texttt{pygame.rect.Rect}\pygindex{rect!Rect|underline}\randnotiz{Rect} (integers only) and \texttt{pygame.rect.FRect}\pygindex{rect!FRect|underline}\randnotiz{FRect} (floating-point numbers). In \abbref[vref]{picRect01}, you can find what I~consider to be the most important attributes of this class.
+ In the summary of the previous chapter, we noted that when displaying bitmaps we need the \emph{upper-left corner} as the position value, and we need the \emph{height} and \emph{width}, for example for distance calculations. These values can be conveniently encoded in a rectangle. For this purpose, Pygame provides the classes \texttt{pygame.Rect}\pygindex{Rect|underline}\randnotiz{Rect} (integers only) and \texttt{pygame.FRect}\pygindex{FRect}\randnotiz{FRect} (floating-point numbers). In \abbref[vref]{picRect01}, you can find what I~consider to be the most important attributes of this class.
 
 \begin{figure}[H]
 \begin{tikzpicture}
@@ -94,31 +94,31 @@
 \caption{Elements of a \texttt{Rect}-/\texttt{FRect}-object}\label{picRect01}
 \end{figure}
 
-\pygindex{rect!Rect!centerx}%
-\pygindex{rect!Rect!right}%
-\pygindex{rect!Rect!left|underline}%
-\pygindex{rect!Rect!centery}%
-\pygindex{rect!Rect!bottom}%
-\pygindex{rect!Rect!top|underline}%
-\pygindex{rect!Rect!topleft}%
-\pygindex{rect!Rect!bottomright}%
-\pygindex{rect!Rect!center|underline}%
-\pygindex{rect!Rect!width|underline}%
-\pygindex{rect!Rect!height|underline}%
-\pygindex{rect!Rect!size|underline}%
+\pygindex{Rect!centerx}%
+\pygindex{Rect!right}%
+\pygindex{Rect!left|underline}%
+\pygindex{Rect!centery}%
+\pygindex{Rect!bottom}%
+\pygindex{Rect!top|underline}%
+\pygindex{Rect!topleft}%
+\pygindex{Rect!bottomright}%
+\pygindex{Rect!center|underline}%
+\pygindex{Rect!width|underline}%
+\pygindex{Rect!height|underline}%
+\pygindex{Rect!size|underline}%
 
-\pygindex{rect!FRect!centerx}%
-\pygindex{rect!FRect!right}%
-\pygindex{rect!FRect!left|underline}%
-\pygindex{rect!FRect!centery}%
-\pygindex{rect!FRect!bottom}%
-\pygindex{rect!FRect!top|underline}%
-\pygindex{rect!FRect!topleft}%
-\pygindex{rect!FRect!bottomright}%
-\pygindex{rect!FRect!center|underline}%
-\pygindex{rect!FRect!width|underline}%
-\pygindex{rect!FRect!height|underline}%
-\pygindex{rect!FRect!size|underline}%
+\pygindex{FRect!centerx}%
+\pygindex{FRect!right}%
+\pygindex{FRect!left|underline}%
+\pygindex{FRect!centery}%
+\pygindex{FRect!bottom}%
+\pygindex{FRect!top|underline}%
+\pygindex{FRect!topleft}%
+\pygindex{FRect!bottomright}%
+\pygindex{FRect!center|underline}%
+\pygindex{FRect!width|underline}%
+\pygindex{FRect!height|underline}%
+\pygindex{FRect!size|underline}%
 
 In the figure, line segments are shown in normal font, while points are shown in \textit{italic font}. The segments are one-dimensional, and the points are two-dimensional $(x, y)$. The coordinate~$x$ represents the horizontal distance from the origin of the coordinate system or the upper-left corner of the rectangle, and~$y$ represents the vertical distance. The meaning of the individual labels should be self-explanatory.
 
@@ -134,7 +134,7 @@ As a result, the screen information can be accessed conveniently and without per
 
 \lstsource{SRC/00 Introduction/04 Moving/invader05.py}{6}{36}{python}{Moving Bitmaps, Version 1.0}{srcInvader05}
 
-For \texttt{Surface} objects, we can conveniently create a \texttt{Rect} object using \texttt{pygame.Surface\-.get\-\_rect()}\pygindex{Surface!get\_rect()}\randnotiz{get\_rect()} (\zeiref{srcInvader0501}). Positioning can now be handled much more easily via the attributes. For example, the center no longer needs to be part of a calculation; instead, I~can directly set the horizontal center to half the window width (\zeiref{srcInvader0502}). Likewise, the vertical coordinate no longer has to be considered from the top edge; instead, I~can specify the distance of the bottom edge from the screen edge in a much more intuitive way (\zeiref{srcInvader0503}). And as a final bonus, the \texttt{Rect} object can even be passed directly as a parameter to the \texttt{blit()} function\randnotiz{blit()}\pygindex{Surface!blit()} (\zeiref{srcInvader0504}).
+For \texttt{Surface} objects, we can conveniently create a \texttt{Rect} object using \texttt{pygame.Surface\-.get\-\_rect()}\pygindex{Surface!get\_rect()|underline}\randnotiz{get\_rect()} (\zeiref{srcInvader0501}). Positioning can now be handled much more easily via the attributes. For example, the center no longer needs to be part of a calculation; instead, I~can directly set the horizontal center to half the window width (\zeiref{srcInvader0502}). Likewise, the vertical coordinate no longer has to be considered from the top edge; instead, I~can specify the distance of the bottom edge from the screen edge in a much more intuitive way (\zeiref{srcInvader0503}). And as a final bonus, the \texttt{Rect} object can even be passed directly as a parameter to the \texttt{blit()} function\randnotiz{blit()}\pygindex{Surface!blit()} (\zeiref{srcInvader0504}).
 
 \myebild{invader05.png}{0.8}{Moving bitmaps, version 1.0}{picInvader05}
 
@@ -146,10 +146,14 @@ nothing to do with movement yet.
 
  Movement in games is animated by changing positions. If the spaceship is supposed to move to the right, the horizontal coordinate of the ship therefore has to increase. Which horizontal coordinate you use for this -- \texttt{left}, \texttt{right}, or \texttt{centerx} -- can be chosen depending on your game logic. In our example, this does not matter, so I~will use \texttt{left}.
 
-\lstset{firstnumber=26}
-\begin{lstlisting}
+%\lstset{firstnumber=26}
+\begin{codebox}
 defender_rect.left += 1
-\end{lstlisting}
+\end{codebox}
+
+\begin{youtubebox}[Simple movement to the right, \texttt{invader05a.py}]
+	\url{https://youtu.be/Y7QgatCd0Ao?si=8DOHqOXezmD51XAF&t=8},
+\end{youtubebox}
 
 This small addition alone now causes our spaceship to move to the right. 
 \begin{hintbox}[The \texttt{+1} encodes two pieces of information:]
@@ -170,15 +174,18 @@ Both values can now be used in \zeiref{srcInvader0507} to calculate the new hori
 
 If you run the program, the defender will leave the screen after a while and disappear beyond the right edge, never to be seen again. Let us now use our rectangle for a first simple collision check. I~want the spaceship to \emph{bounce} off the edges and reverse its direction.
 
+\newpage
 \lstsource{SRC/00 Introduction/04 Moving/invader05c.py}{27}{32}{python}{Move Bitmaps, Version 1.3}{srcInvader05c}
 
-I~hope you can recognize the idea behind the code. After calculating the new horizontal position, \zeiref{srcInvader0508} checks whether the new right edge of the bitmap has reached or exceeded the right edge of the screen. If this is the case, the sign of the direction variable is simply reversed\index{Direction change}\randnotiz{Direction change}! The same logic works analogously when the left edge of the screen is reached.
+I~hope you can recognize the idea behind the code. After calculating the new horizontal position, \zeiref{srcInvader0508} checks whether the new right edge of the bitmap has reached or exceeded the right edge of the screen. If this is the case, the sign of the direction variable is simply reversed\index{Direction change}\randnotiz{Direction change}! The same logic works analogously when the left edge of the screen is reached. Try combining this with vertical movement as well.
 
-Try combining this with vertical movement as well.
+\begin{youtubebox}[Bouncing of screen edges, \texttt{invader05c.py}]
+	\url{https://youtu.be/Y7QgatCd0Ao?si=Co5sJn4VvqeWmZyj&t=31}
+\end{youtubebox}
 
 There is still one problem: In \zeiref{srcInvader0507}, the new position is assigned to the \texttt{Rect} object even though it may already extend beyond the edge. With a speed of \texttt{1} or \texttt{2}, this may not be very noticeable, but if we set the speed to the width of the spaceship, the problem becomes obvious (temporarily set \texttt{cfg.FPS = 5} so that you can see it clearly). The spaceship ends up leaving the screen halfway. 
  
-So we should check the new position first and only then assign it to the \texttt{Rect} object \texttt{defender\_rect}. In this context, let us introduce a very useful method of the \texttt{Rect} class: \texttt{pygame.rect.Rect.move()}\pygindex{rect!Rect!move()|underline}\randnotiz{move()}. 
+So we should check the new position first and only then assign it to the \texttt{Rect} object \texttt{defender\_rect}. In this context, let us introduce a very useful method of the \texttt{Rect} class: \texttt{pygame.Rect.move()}\pygindex{Rect!move()|underline}\randnotiz{move()}. 
  
 \lstsource{SRC/00 Introduction/04 Moving/invader05d.py}{27}{35}{python}{Move Bitmaps, Version 1.4}{srcInvader05d}
 
@@ -186,6 +193,9 @@ The new function appears for the first time in \zeiref{srcInvader0510}. It takes
 
 The subsequent collision checks are then performed using the \texttt{newpos} rectangle. If a collision occurs, the direction values are changed as before. Likewise, the left edge of the bitmap is aligned with the left edge of the screen, and the right edge is aligned with the right edge. After that, \texttt{newpos} becomes the new rectangle for the defender (\zeiref{srcInvader0511}).
 
+\begin{youtubebox}[Faster and more accurate, \texttt{invader05d.py}]
+	\url{https://youtu.be/Y7QgatCd0Ao?si=Co5sJn4VvqeWmZyj&t=49}
+\end{youtubebox}
 
 \begin{figure}[H]
 	\begin{center}
@@ -205,10 +215,10 @@ The subsequent collision checks are then performed using the \texttt{newpos} rec
 \end{figure}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newpage
+
 \subsection{More Input}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Normalizing Speeds (\emph{delta time})}\index{deltatime}\label{secDeltatime}
+\subsubsection{Normalizing Speeds (\emph{delta time}, $\Delta t$)}\index{Delta time}\index{$\Delta t$}\label{secDeltatime}\index{Frame-rate-independent movement}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/04%20Moving/dt}
 \end{diskbox}
@@ -218,7 +228,7 @@ At the moment, the movement does not depend only on
 \texttt{cfg.FPS}.
 To illustrate this dependency, I~modified the previous source code for a small experiment (see \srcref{srcInvaderConfig05e} and \srcref[vref]{srcInvader05e}).
 
-\lstsource{SRC/00 Introduction/04 Moving/dt/e/config.py}{1}{99}{python}{Movement without normalization: \texttt{config.py}}{srcInvaderConfig05e}
+\lstsource{SRC/00 Introduction/04 Moving/dt/e/config.py}{6}{6}{python}{Movement without normalization: \texttt{config.py}}{srcInvaderConfig05e}
 
 In \zeiref{srcInvader05e01}, you can see the different frame rates with which the experiment was carried out. In the line above, the window dimensions are set so that the window is tall and narrow, and in the line below the absolute number of milliseconds is specified during which the spaceship moves upward.
 
@@ -295,7 +305,7 @@ The last column shows the calculated distance in pixels that the moving object h
 
 What we therefore need is a mechanism that removes the influence of the frame rate again. This factor has to be constructed in such a way that, when multiplied by the frame rate, it always yields~1 as a result. In that case, the frame rate would effectively act like a multiplication by~1 in the overall product and would therefore no longer have any influence.
 
-The obvious approach is to take the inverse of the frame rate, that is $\frac{1}{fps}$. This correction value is called \emph{delta time (dt)}\index{deltatime}\randnotiz{deltatime}. The calculation would then look, for example, as shown in \tabref[vref]{tabFpsBewegung02}. The second and third columns cancel each other out, so that the distance remains the same -- independent of the chosen frame rate.
+The obvious approach is to take the inverse of the frame rate, that is $\frac{1}{fps}$. This correction value is called \emph{delta time (dt)}\index{Delta time}\randnotiz{deltatime}. The calculation would then look, for example, as shown in \tabref[vref]{tabFpsBewegung02}. The second and third columns cancel each other out, so that the distance remains the same -- independent of the chosen frame rate.
 
 That is exactly what we tried to achieve.
 
@@ -370,15 +380,13 @@ In \tabref[vref]{tabFpsBewegung03}, I~calculated the expected final position (\t
 
 Although \tabref{tabFpsBewegung03} may look complicated, the implementation is surprisingly simple. First, the adjustment in \texttt{config.py}. In \zeiref{srcInvader05f01}, the correction factor is defined -- as discussed above -- as the inverse of the frame rate. 
 
-\newpage
-\lstsource{SRC/00 Introduction/04 Moving/dt/f/config.py}{1}{99}{python}{Movement with normalization and  $dt=1/fps$: \texttt{config.py}}{srcInvaderConfig05f}
+\lstsource{SRC/00 Introduction/04 Moving/dt/f/config.py}{6}{8}{python}{Movement with normalization and  $dt=1/fps$: \texttt{config.py}}{srcInvaderConfig05f}
 
 The speed is adjusted from~2 to~600 in \zeiref{srcInvader05f02}, and in \zeiref{srcInvader05f03} the correction factor \texttt{DELTATIME} is included as a factor in the calculation. That’s it; in \abbref[vref]{fpsbewegung01} we can admire the \emph{perfect} result on one of my slower computers.
 
-\lstsource{SRC/00 Introduction/04 Moving/dt/f/invader05f.py}{6}{44}{python}{Movement with normalization and  $dt=1/fps$}{srcInvader05f}
+\lstsource{SRC/00 Introduction/04 Moving/dt/f/invader05f.py}{6}{45}{python}{Movement with normalization and  $dt=1/fps$}{srcInvader05f}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newpage
 \subsubsection{Optimizing Normalized Speed}
 
 \begin{warningbox}[Two issues cause the error shown] in \abbref[vref]{fpsbewegung01}:
@@ -390,13 +398,17 @@ The speed is adjusted from~2 to~600 in \zeiref{srcInvader05f02}, and in \zeiref{
 \end{warningbox}
 
 
-We cannot solve the first problem without a significant loss of performance, so we will not consider it any further. The second problem, however, can be addressed. Instead of a fixed delta time, we need a value that is based on the actual duration of a frame. The method \texttt{pygame.clock.tick()}\pygindex{clock!tick()}\randnotiz{tick()} in \zeiref{srcInvader05g01} provides a good estimate of the frame time. Luckily, this feature is already built in and can therefore be used directly (see \srcref[vref]{srcInvader05g}). The result in \abbref[vref]{fpsbewegung02} is better, but still not satisfying~{:-(}. In \abbref[vref]{picFehlerInvers}, you can see that the red line more or less dances around the green one, and no clear trend is visible.
+We cannot solve the first problem without a significant loss of performance, so we will not consider it any further. The second problem, however, can be addressed. Instead of a fixed delta time, we need a value that is based on the actual duration of a frame. 
+
+The method \texttt{pygame.time.Clock.tick()}\pygindex{time!Clock!tick()}\randnotiz{tick()} in \zeiref{srcInvader05g01} provides a good estimate of the frame time. Luckily, this feature is already built in and can therefore be used directly (see \srcref[vref]{srcInvader05g}). The result in \abbref[vref]{fpsbewegung02} is better, but still not satisfying~{:-(}. 
+
+In \abbref[vref]{picFehlerInvers}, you can see that the red line more or less dances around the green one, and no clear trend is visible.
 
 \myebild{error_invers.pdf}{1.0}{Position error of $1/fps$ and \texttt{pygame.clock.tick()}}{picFehlerInvers}
 
-\lstsource{SRC/00 Introduction/04 Moving/dt/g/invader05g.py}{46}{49}{python}{Normalized Movement with \texttt{pygame.clock.tick()}}{srcInvader05g}
+\lstsource{SRC/00 Introduction/04 Moving/dt/g/invader05g.py}{40}{40}{python}{Normalized Movement with \texttt{pygame.clock.tick()}}{srcInvader05g}
 
-The cause is a problem that we should have fixed immediately. In the assignment in \zeiref{srcInvader05f03} in \srcref[vref]{srcInvader05f}, the right-hand side is a floating-point value\index{float}, while the left-hand side is an \gls{int}\index{int}\randnotiz{Float for logic, Int for rendering}. As a result, the decimal places are truncated in every loop iteration. For example, if the spaceship were supposed to move by \SI{5.8}{px} in each frame, the following values would occur:
+The cause is a problem that we should have fixed immediately. In the assignment in \zeiref{srcInvader05f03} in \srcref[vref]{srcInvader05f}, the right-hand side is a floating-point value\index{float}, while the left-hand side is an \gls{int}\index{int}. As a result, the decimal places are truncated in every loop iteration. For example, if the spaceship were supposed to move by \SI{5.8}{px} in each frame, the following values would occur:
 
 \begin{longtable}{lrrrrrrrrr}
 	\caption{Error propagation}\label{tabFpsBewegung04} \\
@@ -425,26 +437,32 @@ The cause is a problem that we should have fixed immediately. In the assignment 
 	Error         & 0.8 &  1.3 &  2.4 &  3.2 &  4.0 &  4.8 &  5.6 &  6.4 &  7.2 \\
 \end{longtable} 
 
-Recently, Pygame introduced a variant of \texttt{Rect}, namely \texttt{FRect}\pygindex{rect!FRect|underline}\randnotiz{FRect}. In this class, all values are stored as \texttt{float}s, so fractional parts are no longer truncated. Alternatively, we would have to	store the position values independently of the \texttt{Rect} object in an additional float variable in order to preserve the fractional parts, for example in a \texttt{pygame.math.Vector2}\pygindex{math!Vector2} object.
+Recently, Pygame introduced a variant of \texttt{Rect}, namely \texttt{FRect}\pygindex{FRect|underline}\randnotiz{FRect}. In this class, all values are stored as \texttt{float}s, so fractional parts are no longer truncated. Alternatively, we would have to	store the position values independently of the \texttt{Rect} object in an additional float variable in order to preserve the fractional parts, for example in a \texttt{pygame.math.Vector2}\pygindex{math!Vector2} object.
  
 \newpage 
-\lstsource{SRC/00 Introduction/04 Moving/dt/h/invader05h.py}{11}{49}{python}{Normalized Movement with Positions in Float}{srcInvader05h}
+\lstsource{SRC/00 Introduction/04 Moving/dt/h/invader05h.py}{6}{43}{python}{Normalized Movement with Positions in Float}{srcInvader05h}
 
 In \abbref[vref]{fpsbewegung03}, we can see that the result has already improved significantly. The deviation from the optimal value~\SI{315}{px} has also been reduced dramatically. The difference is visualized in \abbref[vref]{picFehlerFloat}.
 
 \myebild{error_float.pdf}{1.0}{Position error of Rect and FRect}{picFehlerFloat}
 
-However, there is yet another source of error: \texttt{pygame.clock.tick()}\pygindex{clock!tick()} does not provide enough decimal precision. Over long runtimes, the missing fractional parts accumulate and again lead to noticeable errors. There are better Python functions for measuring elapsed time.
+However, there is yet another source of error: \texttt{pygame.clock.tick()}\pygindex{time!Clock!tick()} does not provide enough decimal precision. Over long runtimes, the missing fractional parts accumulate and again lead to noticeable errors. There are better Python functions for measuring elapsed time.
 
-\zeiref{srcInvader05i01} of \srcref[vref]{srcInvader05i}, \texttt{time.time()}\randnotiz{time()}\index{time!time()|underline} is used to return the number of seconds since January~1,~1970 as a floating-point number. The fractional part represents fractions of a second. This measurement is more precise than the one provided by \texttt{pygame.clock.tick()} and, depending on the time-measurement capabilities of the computer architecture and the operating system, can provide more decimal places—up to the nanosecond range.
+\Zeiref{srcInvader05i01} of \srcref[vref]{srcInvader05i}, \texttt{time.time()}\randnotiz{time()}\index{time!time()|underline} is used to return the number of seconds since January~1,~1970 as a floating-point number. The fractional part represents fractions of a second. This measurement is more precise than the one provided by \texttt{pygame.clock.tick()} and, depending on the time-measurement capabilities of the computer architecture and the operating system, can provide more decimal places—up to the nanosecond range.
 
-In \zeiref{srcInvader05i02}, the current time is measured after one frame has elapsed, and in the following line the elapsed time is computed. This value represents the actual \emph{delta time}\index{deltatime} of the frame, now with higher precision. Afterwards, in \zeiref{srcInvader05i04}, the new start time of the next frame is stored so that the elapsed time can be computed again after the next frame.
+In \zeiref{srcInvader05i02}, the current time is measured after one frame has elapsed, and in the following line the elapsed time is computed. This value represents the actual \emph{delta time}\index{Delta time|underline} of the frame, now with higher precision. Afterwards, in \zeiref{srcInvader05i04}, the new start time of the next frame is stored so that the elapsed time can be computed again after the next frame.
 
-\abbref[vref]{fpsbewegung04} shows that the target positions are reached almost perfectly for all frame rates. However, comparing the position errors in \abbref[vref]{picFehlerFunktion} does not allow for a clear evaluation. I~suspect that experiments with significantly longer runtimes would make a difference visible. We must -- and can -- live with the remaining error.
+\Abbref[vref]{fpsbewegung04} shows that the target positions are reached almost perfectly for all frame rates. However, comparing the position errors in \abbref[vref]{picFehlerFunktion} does not allow for a clear evaluation. I~suspect that experiments with significantly longer runtimes would make a difference visible. We must -- and can -- live with the remaining error.
 
 \myebild{error_function.pdf}{1.0}{Position error with different time functions}{picFehlerFunktion}
 
-\newpage 
+\lstsource{SRC/00 Introduction/04 Moving/dt/i/invader05i.py}{7}{48}{python}{Movement with normalization and \texttt{time.time()}}{srcInvader05i}
+
+\begin{youtubebox}[Using $\Delta t$, \texttt{dt/i/invader05i.py}]
+	\url{https://youtu.be/Y7QgatCd0Ao?si=bqHOvH0dd3RaFVqt&t=62}
+\end{youtubebox}
+
+\newpage
 \begin{figure}[p] 
 	\begin{center}
 		\begin{tikzpicture}
@@ -459,7 +477,6 @@ In \zeiref{srcInvader05i02}, the current time is measured after one frame has el
 		\caption[Movement with normalization and $dt=1/fps$]{Movement with normalization and $dt=1/fps$ using constant speed but different fps (from left to right: 10, 30, 60, 120, 240, 300, 600)}\label{fpsbewegung01}
 	\end{center}
 \end{figure}
-
 
 \begin{figure}[p] 
 	\begin{center}
@@ -476,7 +493,7 @@ In \zeiref{srcInvader05i02}, the current time is measured after one frame has el
 	\end{center}
 \end{figure}
 
-\newpage
+\clearpage
 \begin{figure}[p] 
 	\begin{center}
 		\begin{tikzpicture}
@@ -506,11 +523,9 @@ In \zeiref{srcInvader05i02}, the current time is measured after one frame has el
 		\caption[Movement with normalization and \texttt{time.time()}]{Movement with normalization and \texttt{time.time()} using constant speed but different fps (from left to right: 10, 30, 60, 120, 240, 300, 600), version 3}\label{fpsbewegung04}%
 	\end{center}
 \end{figure}
-\newpage
+\clearpage
 
-\lstsource{SRC/00 Introduction/04 Moving/dt/i/invader05i.py}{7}{48}{python}{Movement with normalization and \texttt{time.time()}}{srcInvader05i}
-
-
+%\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{What was new?}
 \begin{hintbox}
@@ -526,20 +541,20 @@ In \zeiref{srcInvader05i02}, the current time is measured after one frame has el
 \begin{pygbox}
 \begin{itemize}
 
-	\item \texttt{pygame.rect.FRect}:
-	\pygindex{rect!FRect}\\
+	\item \texttt{pygame.FRect}:
+	\pygindex{FRect}\\
 	\url{https://pyga.me/docs/ref/rect.html}
 	
-	\item \texttt{pygame.rect.FRect.move()}:
-    \pygindex{rect!FRect!move()}\\
+	\item \texttt{pygame.FRect.move()}:
+    \pygindex{FRect!move()}\\
     \url{https://pyga.me/docs/ref/rect.html#pygame.Rect.move}
 
-	\item \texttt{pygame.rect.Rect}:
-    \pygindex{rect!Rect}\\
+	\item \texttt{pygame.Rect}:
+    \pygindex{Rect}\\
     \url{https://pyga.me/docs/ref/rect.html}
 
-   \item \texttt{pygame.rect.Rect.move()}:
-   \pygindex{rect!Rect!move()}\\
+   \item \texttt{pygame.Rect.move()}:
+   \pygindex{Rect!move()}\\
    \url{https://pyga.me/docs/ref/rect.html#pygame.Rect.move}
 
 	\item \texttt{pygame.Surface.get\_rect()}:

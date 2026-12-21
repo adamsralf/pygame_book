@@ -1,7 +1,7 @@
-from typing import Union
+
+import pygame
 
 import config as cfg
-import pygame
 
 
 class WindowPlain:
@@ -56,7 +56,7 @@ class WindowBirdEyeView:
                 pygame.draw.rect(self.screen, item["color"], self.zoom_rect(item["rect"]), 2)
         self.window.flip()
 
-    def zoom_rect(self, rect: Union[pygame.Rect, pygame.FRect]) -> pygame.FRect:
+    def zoom_rect(self, rect: pygame.Rect | pygame.FRect) -> pygame.FRect:
         x = rect.x * self.zoom.x
         y = rect.y * self.zoom.y
         w = rect.w * self.zoom.x
@@ -69,16 +69,16 @@ class WindowBirdEyeView:
 
 class WindowCenteredCamera:
 
-    def __init__(self, player:pygame.sprite.Sprite, tiles:pygame.sprite.Group, mobs:pygame.sprite.Group) -> None:
+    def __init__(self, player: pygame.sprite.Sprite, tiles: pygame.sprite.Group, mobs: pygame.sprite.Group) -> None:
         self.tiles = tiles
         self.mobs = mobs
         self.player = player
-        self.offset = pygame.Vector2(0, 0) #
+        self.offset = pygame.Vector2(0, 0)
         self.window = pygame.Window(size=cfg.WINDOW.size)
         self.window.position = (2 * (cfg.WINDOW.width + 60), 
                                 0 * (cfg.WINDOW.height) + 30)
         self.screen : pygame.Surface = self.window.get_surface()
-        self.rect = self.screen.get_frect()
+        self.rect : pygame.FRect = self.screen.get_frect()
         self.clock = pygame.time.Clock()
 
     def draw(self) -> None:

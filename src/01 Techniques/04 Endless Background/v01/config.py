@@ -1,20 +1,20 @@
 import os
-from typing import Dict
 
 from pygame import FRect, Rect, Vector2
 
 FPS = 60
 DELTATIME = 1.0 / FPS
 WINDOW: FRect = FRect(0, 0, 400, 400)
-PATH: Dict[str, str] = {}
+PATH: dict[str, str] = {}
 PATH["file"] = os.path.dirname(os.path.abspath(__file__))
-PATH["image"] = os.path.join(PATH["file"], "images")
+PATH["assets"] = os.path.join(PATH["file"], "assets")
+PATH["image"] = os.path.join(PATH["assets"], "images")
 
 def get_file(filename: str) -> str:
     return os.path.join(PATH["file"], filename)
 
-def get_image(filename: str) -> str:
-    return os.path.join(PATH["image"], filename)
+def imagepath(name: str) -> str:
+    return os.path.join(PATH["image"], name)
 
 def get_sound(filename: str) -> str:
     return os.path.join(PATH["sound"], filename)    

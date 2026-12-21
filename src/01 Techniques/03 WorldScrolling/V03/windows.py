@@ -1,6 +1,7 @@
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class WindowPlain:
@@ -12,7 +13,7 @@ class WindowPlain:
         self.window.position = (0 * (cfg.WINDOW.width + 60), 
                                 0 * (cfg.WINDOW.height) + 30)
         self.screen : pygame.Surface = self.window.get_surface()
-        self.rect = self.screen.get_frect()
+        self.rect : pygame.FRect = self.screen.get_frect()
         self.window.title = f"Plain Window (size={self.rect.size})"
         self.clock = pygame.time.Clock()
 

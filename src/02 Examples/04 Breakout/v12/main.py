@@ -7,6 +7,7 @@ from scenes import GameOverState, HelpState, PauseState, PlayState, StartState, 
 
 
 class Game:
+    
     def __init__(self):
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size)

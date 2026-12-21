@@ -13,6 +13,8 @@ from typing import Any, Dict, Tuple
 
 import pygame
 
+import config as cfg
+
 
 class Settings:
     WINDOW = pygame.Rect(0, 0, 1220, 1002)
@@ -20,7 +22,6 @@ class Settings:
     DELTATIME = 1.0 / FPS
     PATH: Dict[str, str] = {}
     PATH["file"] = os.path.dirname(os.path.abspath(__file__))
-    PATH["image"] = os.path.join(PATH["file"], "images")
     PATH["sound"] = os.path.join(PATH["file"], "sounds")
     CAPTION = 'Bubbles'
     RADIUS = {"min": 15, "max": 240}
@@ -41,18 +42,6 @@ class Settings:
             str: Absolute path with filename
         """
         return os.path.join(Settings.PATH["file"], filename)
-
-    @staticmethod
-    def get_image(filename: str) -> str:
-        """Full path of the image file.
-
-        Args:
-            filename (str): Name of the file
-
-        Returns:
-            str: Absolute path with filename of the image file
-        """
-        return os.path.join(Settings.PATH["image"], filename)
 
     @staticmethod
     def get_sound(filename: str) -> str:
@@ -76,8 +65,7 @@ class BubbleContainer:
         Args:
             filename (str): Filename of the bubble picture file
         """
-        imagename = Settings.get_image(filename)
-        image: pygame.Surface = pygame.image.load(imagename).convert_alpha()
+        image: pygame.Surface = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
         self.images = {i: pygame.transform.scale(image, (i * 2, i * 2)) for i in range(Settings.RADIUS["min"], Settings.RADIUS["max"] + 1)}
 
     def get(self, radius: int) -> pygame.Surface:
@@ -116,7 +104,7 @@ class Timer:
         Returns:
             bool: True if the end of the period is reached or exceeded; otherwise False
         """
-        if pygame.time.get_ticks() > self.next:
+        if pygame.time.get_ticks() >= self.next:
             self.next = pygame.time.get_ticks() + self.duration
             return True
         return False
@@ -128,8 +116,7 @@ class Background(pygame.sprite.Sprite):
     def __init__(self) -> None:
         """Constructor."""
         super().__init__()
-        imagename = Settings.get_image("aquarium.png")
-        self.image: pygame.Surface = pygame.image.load(imagename).convert()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("aquarium.png")).convert()
         self.image = pygame.transform.scale(self.image, Settings.WINDOW.size)
         self.rect = self.image.get_rect()
 
@@ -139,8 +126,7 @@ class Message(pygame.sprite.Sprite):
 
     def __init__(self, filename: str) -> None:
         super().__init__()
-        imagename = Settings.get_image(filename)
-        self.image: pygame.Surface = pygame.image.load(imagename).convert_alpha()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
         self.rect = self.image.get_rect()
 
 

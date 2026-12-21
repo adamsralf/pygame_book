@@ -1,12 +1,13 @@
 from time import time
-from typing import Any, Tuple
+from typing import Any
 
 import config as cfg
 import pygame
 
 
 class Background(pygame.sprite.Sprite):
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.image = pygame.Surface(cfg.WINDOW.size).convert()
         self.rect = self.image.get_rect()
@@ -24,28 +25,29 @@ class Background(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+    
     BORDERDISTANCE = {"horizontal": 50, "vertical": 10}
     DIRECTION = {"up": -1, "down": 1, "halt": 0}
 
-    def __init__(self, player: str, *groups: Tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, player: str, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.rect = pygame.FRect(0, 0, 15, cfg.WINDOW.height // 10)# Size§\label{srcPong0201}§
-        self.rect.centery = cfg.WINDOW.centery                          # Position §\label{srcPong0202}§
+        self.rect.centery = cfg.WINDOW.centery                     # Position §\label{srcPong0202}§
         self.player = player
         if self.player == "left":
             self.rect.left = Paddle.BORDERDISTANCE["horizontal"]
         else:
             self.rect.right = cfg.WINDOW.right - Paddle.BORDERDISTANCE["horizontal"]
-        self.speed = cfg.WINDOW.height // 2                             # Speed§\label{srcPong0206}§
-        self.direction = Paddle.DIRECTION["halt"]   # 
-        self.image = pygame.Surface(self.rect.size)             # Surface§\label{srcPong0203}§
+        self.speed = cfg.WINDOW.height // 2                        # Speed§\label{srcPong0206}§
+        self.direction = Paddle.DIRECTION["halt"]
+        self.image = pygame.Surface(self.rect.size)                # Surface§\label{srcPong0203}§
         self.image.fill("yellow")
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
-            if kwargs["action"] == "move":                              # Change Postion§\label{srcPong0204}§
+        if "action" in kwargs:
+            if kwargs["action"] == "move":                         # Change Position§\label{srcPong0204}§
                 self.move()
-            elif kwargs["action"] in Paddle.DIRECTION.keys():           # Direction§\label{srcPong0205}§
+            elif kwargs["action"] in Paddle.DIRECTION:             # Direction§\label{srcPong0205}§
                 self.direction = Paddle.DIRECTION[kwargs["action"]]
         return super().update(*args, **kwargs)
 
@@ -59,14 +61,17 @@ class Paddle(pygame.sprite.Sprite):
 
 
 class Game:
+
     def __init__(self):
         pygame.init()
-        self.window = pygame.Window(size=cfg.WINDOW.size, title="My Kind of Pong", position=pygame.WINDOWPOS_CENTERED)
+        self.window = pygame.Window(size=cfg.WINDOW.size, 
+                                    title="My Kind of Pong", 
+                                    position=pygame.WINDOWPOS_CENTERED)
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
         self.background = pygame.sprite.GroupSingle(Background())
         self.all_sprites = pygame.sprite.Group()
-        self.paddle = {}  # Schläger §\label{srcPong0208}§
+        self.paddle = {}                                        # Paddles §\label{srcPong0208}§
         self.paddle["left"] = Paddle("left", self.all_sprites)
         self.paddle["right"] = Paddle("right", self.all_sprites)
         self.running = True

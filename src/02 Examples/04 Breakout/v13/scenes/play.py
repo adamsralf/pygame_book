@@ -6,6 +6,7 @@ from sprites import Ball, Brick, BrickFragment, Paddle, Status, TrailBall
 
 
 class PlayState(State):
+
     def __init__(self, game):
         super().__init__(game, "play.ogg")
         cfg.POINTS = 0
@@ -50,20 +51,16 @@ class PlayState(State):
         ball : Ball = self.ball.sprite
         paddle : Paddle = self.paddle.sprite
         if cfg.AUTOPILOT:
-            if ball.speedxy.length() != 0:
-                if ball.rect.right > paddle.rect.left:
-                    paddle.update(action="right")
-                elif ball.rect.left < paddle.rect.right:
-                    paddle.update(action="left")
-                else:
-                    paddle.update(action="stop")
+            if ball.speedxy.length_squared() == 0:
+                paddle.update(action="stop")
+            else:
+                paddle.track_ball(ball.rect.centerx)
         paddle.update(action="move")
         ball.update(action="move")
         if pygame.time.get_ticks() > self.trail_next:       # Next TrailBall?
             self.trail.add(TrailBall(ball))
             self.trail_next = pygame.time.get_ticks() + self.trail_freq
         self.trail.update()
-
         if ball.is_lost():
             cfg.BALLS -= 1
             if cfg.BALLS <= 0:
@@ -72,7 +69,6 @@ class PlayState(State):
                 paddle.update(action="reset")
                 ball.update(action="reset")
                 self.trail.empty()
-
         collided_bricks = pygame.sprite.spritecollide(ball, self.bricks, False)
         for brick in collided_bricks:
             ball.update(action="bounce", brick=brick)
@@ -85,11 +81,9 @@ class PlayState(State):
                         for column in range(cfg.BRICK["fragx"])
                     )
                 )
-
         if not self.bricks and cfg.BALLS > 0:
             if cfg.SOUND["effect"]:  
                 self.level_sound.play() 
-
             cfg.LEVEL += 1
             cfg.BALLS += 1
             self.create_bricks()

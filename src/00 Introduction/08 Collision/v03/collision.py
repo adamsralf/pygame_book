@@ -2,11 +2,12 @@ import pygame
 
 
 class Player(pygame.sprite.Sprite):
+
     def __init__(self, pos):
         super().__init__()
         self.image = pygame.Surface((40, 40))
         self.image.fill((50, 200, 50))
-        self.rect = self.image.get_rect(center=pos)
+        self.rect : pygame.Rect = self.image.get_rect(center=pos)
 
     def update(self, keys):
         speed = 4
@@ -21,45 +22,55 @@ class Player(pygame.sprite.Sprite):
 
 
 class Block(pygame.sprite.Sprite):
+
     def __init__(self, pos, color=(200, 50, 50)):
         super().__init__()
         self.image = pygame.Surface((30, 30))
         self.image.fill(color)
-        self.rect = self.image.get_rect(center=pos)
+        self.rect : pygame.Rect = self.image.get_rect(center=pos)
+
+class Game:
+
+    def __init__(self):
+        pygame.init()
+        self.window = pygame.Window(size=(640, 480), title = "Collision Example")
+        self.screen = self.window.get_surface()
+        self.clock = pygame.time.Clock()
+
+        self.player = Player((320, 240))
+        self.blocks = pygame.sprite.Group()
+        for x in range(100, 541, 80):
+            for y in (120, 200, 280):
+                self.blocks.add(Block((x, y)))
+
+        self.all_sprites = pygame.sprite.Group(self.player, *self.blocks.sprites())
+        self.font = pygame.font.SysFont(None, 24)
+
+    def run(self):
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    return
+
+            keys = pygame.key.get_pressed()
+            self.player.update(keys)
+
+            pygame.sprite.spritecollide(self.player, self.blocks, True)   #§\label{srcCollision05a}§
+
+            self.screen.fill((30, 30, 30))
+            self.all_sprites.draw(self.screen)
+            text = self.font.render(f"Blocks remaining: {len(self.blocks)}", True, (200, 200, 200))
+            self.screen.blit(text, (10, 10))
+
+            self.window.flip()
+            self.clock.tick(60)
+
 
 
 def main():
-    pygame.init()
-    screen = pygame.display.set_mode((640, 480))
-    clock = pygame.time.Clock()
-
-    player = Player((320, 240))
-    blocks = pygame.sprite.Group()
-    for x in range(100, 541, 80):
-        for y in (120, 200, 280):
-            blocks.add(Block((x, y)))
-
-    all_sprites = pygame.sprite.Group(player, *blocks.sprites())
-
-    font = pygame.font.SysFont(None, 24)
-
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                pygame.quit()
-
-        keys = pygame.key.get_pressed()
-        player.update(keys)
-
-        pygame.sprite.spritecollide(player, blocks, True)   # spritecollide(sprite, group, dokill)§\label{srcCollision05a}§
-
-        screen.fill((30, 30, 30))
-        all_sprites.draw(screen)
-        text = font.render(f"Blocks remaining: {len(blocks)}", True, (200, 200, 200))
-        screen.blit(text, (10, 10))
-
-        pygame.display.flip()
-        clock.tick(60)
+    game = Game()
+    game.run()
 
 
 if __name__ == "__main__":

@@ -16,9 +16,10 @@ Windows:
 """
 
 from time import time
-from typing import Any, Union
+from typing import Any
 
 import pygame
+
 from cameraview import AutoCamera, Camera, CenteredCamera, PagewiseCamera
 
 
@@ -347,7 +348,7 @@ class Game:
         pygame.draw.rect(self.screen_pagewise, "green", self.screen_pagewise.get_rect(), 5)
         self.window_pagewise.flip()
 
-    def zoom_rect(self, rect: Union[pygame.Rect, pygame.FRect]) -> pygame.FRect:
+    def zoom_rect(self, rect: pygame.Rect | pygame.FRect) -> pygame.FRect:
         """Scale a world-space rect into bird's-eye view coordinates.
 
         Args:

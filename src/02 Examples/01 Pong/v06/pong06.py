@@ -1,6 +1,6 @@
 from random import choice, randint
 from time import time
-from typing import Any, Tuple
+from typing import Any
 
 import config as cfg
 import pygame
@@ -8,7 +8,8 @@ from config import MyEvents
 
 
 class Background(pygame.sprite.Sprite):
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.image = pygame.Surface(cfg.WINDOW.size).convert()
         self.rect = self.image.get_rect()
@@ -26,12 +27,13 @@ class Background(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+
     BORDERDISTANCE = {"horizontal": 50, "vertical": 10}
     DIRECTION = {"up": -1, "down": 1, "halt": 0}
 
-    def __init__(self, player: str, *groups: Tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, player: str, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
-        self.rect = pygame.FRect(0, 0, 15, cfg.WINDOW.height // 10)
+        self.rect : pygame.FRect = pygame.FRect(0, 0, 15, cfg.WINDOW.height // 10)
         self.rect.centery = cfg.WINDOW.centery
         self.images = {
             "byhand": pygame.Surface(self.rect.size).convert(),
@@ -49,10 +51,10 @@ class Paddle(pygame.sprite.Sprite):
         self.select_image()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                 self.move()
-            elif kwargs["action"] in Paddle.DIRECTION.keys():
+            elif kwargs["action"] in Paddle.DIRECTION:
                 self.direction = Paddle.DIRECTION[kwargs["action"]]
         self.select_image()
         return super().update(*args, **kwargs)
@@ -67,21 +69,22 @@ class Paddle(pygame.sprite.Sprite):
 
     def select_image(self) -> None:
         if self.player == "left":
-            if cfg.KI["left"]:
+            if cfg.AI["left"]:
                 self.image = self.images["byki"]
             else:
                 self.image = self.images["byhand"]
         else:
-            if cfg.KI["right"]:
+            if cfg.AI["right"]:
                 self.image = self.images["byki"]
             else:
                 self.image = self.images["byhand"]
 
 
 class Ball(pygame.sprite.Sprite):
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]) -> None:
+
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
-        self.rect = pygame.FRect(0, 0, 20, 20)
+        self.rect : pygame.FRect = pygame.FRect(0, 0, 20, 20)
         self.image = pygame.Surface(self.rect.size).convert()
         self.image.set_colorkey("black")
         pygame.draw.circle(self.image, "green", self.rect.center, self.rect.width // 2)
@@ -90,7 +93,7 @@ class Ball(pygame.sprite.Sprite):
         self.service()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                 self.move()
             elif kwargs["action"] == "hflip":
@@ -136,26 +139,25 @@ class Ball(pygame.sprite.Sprite):
 
 class Score(pygame.sprite.Sprite):
 
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]):
+    def __init__(self, *groups: tuple[pygame.sprite.Group]):
         super().__init__(*groups)
         self.font = pygame.font.SysFont(None, 30)
         self.score = {1: 0, 2: 0}
-        self.image: pygame.Surface = None
-        self.rect: pygame.Rect = None
         self.render()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "player" in kwargs.keys():
+        if "player" in kwargs:
             self.score[kwargs["player"]] += 1
             self.render()
         return super().update(*args, **kwargs)
 
     def render(self):
-        self.image = self.font.render(f"{self.score[1]} : {self.score[2]}", True, "white")
-        self.rect = self.image.get_rect(centerx=cfg.WINDOW.centerx, top=15)
+        self.image : pygame.Surface = self.font.render(f"{self.score[1]} : {self.score[2]}", True, "white")
+        self.rect : pygame.Rect = self.image.get_rect(centerx=cfg.WINDOW.centerx, top=15)
 
 
 class Game:
+    
     def __init__(self):
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title="My Kind of Pong", position=pygame.WINDOWPOS_CENTERED)
@@ -184,8 +186,8 @@ class Game:
 
     def update(self):
         self.check_collision()
-        for i in cfg.KI.keys():                # Computer commands§\label{srcPong0603}§
-            if cfg.KI[i]:
+        for i in cfg.AI:                # Computer commands§\label{srcPong0603}§
+            if cfg.AI[i]:
                 self.paddlecontroler(self.paddle[i])
         self.all_sprites.update(action="move")
 
@@ -202,31 +204,31 @@ class Game:
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
                 elif event.key == pygame.K_UP:
-                    if not cfg.KI["right"]:    # §\label{srcPong0604}§
+                    if not cfg.AI["right"]:    # §\label{srcPong0604}§
                         self.paddle["right"].update(action="up")
                 elif event.key == pygame.K_DOWN:
-                    if not cfg.KI["right"]:
+                    if not cfg.AI["right"]:
                         self.paddle["right"].update(action="down")
                 elif event.key == pygame.K_w:
-                    if not cfg.KI["left"]:
+                    if not cfg.AI["left"]:
                         self.paddle["left"].update(action="up")
                 elif event.key == pygame.K_s:
-                    if not cfg.KI["left"]:
+                    if not cfg.AI["left"]:
                         self.paddle["left"].update(action="down")
                 elif event.key == pygame.K_1:
-                    cfg.KI["left"] = not cfg.KI["left"]
-                    if not cfg.KI["left"]:     # Stop!§\label{srcPong0605}§
+                    cfg.AI["left"] = not cfg.AI["left"]
+                    if not cfg.AI["left"]:     # Stop!§\label{srcPong0605}§
                         self.paddle["left"].update(action="halt")
                 elif event.key == pygame.K_2:
-                    cfg.KI["right"] = not cfg.KI["right"]
-                    if not cfg.KI["right"]:
+                    cfg.AI["right"] = not cfg.AI["right"]
+                    if not cfg.AI["right"]:
                         self.paddle["right"].update(action="halt")
             elif event.type == pygame.KEYUP:
                 if event.key == pygame.K_UP or event.key == pygame.K_DOWN:
-                    if not cfg.KI["right"]:
+                    if not cfg.AI["right"]:
                         self.paddle["right"].update(action="halt")
                 elif event.key == pygame.K_w or event.key == pygame.K_s:
-                    if not cfg.KI["left"]:
+                    if not cfg.AI["left"]:
                         self.paddle["left"].update(action="halt")
             elif event.type == MyEvents.POINT_FOR:
                 self.score.update(player=event.player)

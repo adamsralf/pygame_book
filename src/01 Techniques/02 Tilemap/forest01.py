@@ -1,7 +1,8 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class WindowGame:
@@ -9,7 +10,7 @@ class WindowGame:
     def __init__(self) -> None:
         self.window = pygame.Window(size=cfg.TILEMAP_WINDOW.size)
         self.screen : pygame.Surface = self.window.get_surface()
-        self.spritelib = pygame.image.load("images/forest_tiles.png").convert_alpha()
+        self.spritelib = pygame.image.load(cfg.imagepath("forest_tiles.png")).convert_alpha()
         self.rect = self.screen.get_frect()
         self.window.title = "Tilemap Example"
         self.clock = pygame.time.Clock()
@@ -62,9 +63,7 @@ class Game:
     def draw(self) -> None:
         self.window.draw()
 
-        
 
-   
 def main() -> None:
     game = Game()
     game.run()

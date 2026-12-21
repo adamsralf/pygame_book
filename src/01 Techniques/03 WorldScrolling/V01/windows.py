@@ -1,5 +1,6 @@
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class WindowPlain:

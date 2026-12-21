@@ -7,10 +7,10 @@ import config as cfg
 
 
 class Brick(pygame.sprite.Sprite):
+
     def __init__(self, position: tuple[int, int]):
         super().__init__()
-        filename = cfg.get_image(f"brick{position[1]:02d}00.png")
-        self.image : pygame.Surface = pygame.image.load(filename).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath(f"brick{position[1]:02d}00.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.left = cfg.BRICK["dist"]["x"] 
@@ -20,9 +20,10 @@ class Brick(pygame.sprite.Sprite):
 
 
 class Paddle(pygame.sprite.Sprite):
+
     def __init__(self):
         super().__init__()
-        self.image : pygame.Surface = pygame.image.load(cfg.get_image("bar.png")).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath("paddle.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect : pygame.FRect = self.image.get_frect()
         self.rect.bottom = cfg.WINDOW.bottom - cfg.STATUSHEIGHT
@@ -45,10 +46,11 @@ class Paddle(pygame.sprite.Sprite):
 
     
 class Ball(pygame.sprite.Sprite):
+
     def __init__(self, paddle: Paddle):
         super().__init__()
         self.paddle = paddle
-        self.image : pygame.Surface = pygame.image.load(cfg.get_image("ball.png")).convert_alpha()
+        self.image : pygame.Surface = pygame.image.load(cfg.imagepath("ball.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (cfg.BALLSIZE, cfg.BALLSIZE))
         self.rect : pygame.FRect = self.image.get_frect()
         self.speed = 500                # px/s
@@ -68,7 +70,7 @@ class Ball(pygame.sprite.Sprite):
                     if self.rect.top <= cfg.WINDOW.top or self.rect.bottom >= cfg.WINDOW.bottom:
                         self.speedxy.y *= -1
                     self.rect.clamp_ip(cfg.WINDOW)
-                else:                                   # ball is not moving§\label{breakout0305}§
+                else:                                     # ball is not moving§\label{breakout0305}§
                     self.reset()
             elif kwargs["action"] == "reset":
                 self.reset()

@@ -12,8 +12,8 @@ def main():
     screen = window.get_surface()
     clock = pygame.time.Clock()
 
-    defender_image = pygame.image.load("images/defender01.png")  # Load bitmap§\label{srcInvader0101}§
-    enemy_image = pygame.image.load("images/alienbig0101.png")
+    defender_image = pygame.image.load(cfg.imagepath("defender01.png"))  # Load bitmap§\label{srcInvader0101}§
+    enemy_image = pygame.image.load(cfg.imagepath("alienbig0101.png"))
 
     running = True
     while running:

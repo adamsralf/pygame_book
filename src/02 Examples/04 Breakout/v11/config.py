@@ -32,9 +32,10 @@ AUTOPILOT = False
 
 PATH: dict[str, str] = {}
 PATH["file"] = os.path.dirname(os.path.abspath(__file__))
-PATH["image"] = os.path.join(PATH["file"], "assets", "images")
-def get_image(filename: str) -> str:
-    return os.path.join(PATH["image"], filename)
+PATH["assets"] = os.path.join(PATH["file"], "assets")
+PATH["image"] = os.path.join(PATH["assets"], "images")
+def imagepath(name: str) -> str:
+    return os.path.join(PATH["image"], name)
 
 def get_file(directory: str, filename: str) -> str:
     return os.path.join(PATH[directory], filename)

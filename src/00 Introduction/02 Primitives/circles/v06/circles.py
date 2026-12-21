@@ -57,12 +57,10 @@ def main():
             p.update(window)
             if p.todelete:
                 todelete.append(p)
-        for p in todelete:
-            circles.remove(p)
+        for p in todelete: circles.remove(p)
 
         screen.fill("white")
-        for p in circles:
-            p.draw(screen)
+        for p in circles: p.draw(screen)
 
         window.flip()
         clock.tick(60)

@@ -2,9 +2,8 @@ from random import choice, randint
 from time import time
 from typing import Any, ClassVar
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Asteroid(pygame.sprite.Sprite):

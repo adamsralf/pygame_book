@@ -7,6 +7,7 @@ from scenes import GameOverState, HelpState, PauseState, PlayState, StartState, 
 
 
 class Game:
+
     def __init__(self):
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size)
@@ -54,7 +55,6 @@ class Game:
                 self.push_state(HelpState(self))
             elif event.type == self.events["UNHELP"] or event.type == self.events["UNPAUSE"]:
                 self.pop_state()
-
         if self.current_state:
             self.current_state.watch_for_events(events)
 

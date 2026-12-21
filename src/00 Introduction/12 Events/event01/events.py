@@ -1,17 +1,23 @@
 from random import choice, randint
 from time import time
-from typing import Any, Tuple
+from typing import Any
+
+import pygame
+from pygame.constants import (
+    K_ESCAPE,
+    KEYDOWN,
+    MOUSEBUTTONDOWN,
+    QUIT,
+    WINDOWPOS_CENTERED,
+)
 
 import config as cfg
-import pygame
 from config import MyEvents
-from pygame.constants import (K_ESCAPE, KEYDOWN, MOUSEBUTTONDOWN, QUIT,
-                              WINDOWPOS_CENTERED)
 
 
 class Button(pygame.sprite.Sprite):
 
-    def __init__(self, text: str, position: Tuple[int], *groups: Tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, text: str, position: tuple[int, int], *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.font = pygame.font.SysFont(None, 30)
         self.centerxy = (cfg.WINDOW.centerx, self.font.get_height() // 2)
@@ -20,7 +26,7 @@ class Button(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(topleft=(position))
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "pressed":
                 evt = pygame.event.Event(MyEvents.BUTTONPRESSED, text=self.text)  # §\label{srcEvent0103}§
                 pygame.event.post(evt)              # §\label{srcEvent0104}§
@@ -29,11 +35,11 @@ class Button(pygame.sprite.Sprite):
 
 class Particle(pygame.sprite.Sprite):
 
-    def __init__(self, *groups: Tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
         self.image = pygame.Surface((randint(3, 6), randint(3, 6)))
         self.image.fill((0, randint(100, 255), 0))
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.topleft = (
             randint(30, cfg.WINDOW.right - 30),
             randint(30, cfg.WINDOW.bottom - 30),
@@ -43,16 +49,16 @@ class Particle(pygame.sprite.Sprite):
         self.halted = False
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                 if not self.halted:
-                    self._move()
+                    self.move()
             elif kwargs["action"] == "Start":
                 self.halted = False
             elif kwargs["action"] == "Stop":
                 self.halted = True
 
-    def _move(self) -> None:
+    def move(self) -> None:
         self.rect.move_ip(self.speed * self.direction * cfg.DELTATIME)
         if self.rect.left < cfg.WINDOW.left or self.rect.right > cfg.WINDOW.right:
             self.direction[0] *= -1
@@ -63,17 +69,17 @@ class Particle(pygame.sprite.Sprite):
 
 class Box(pygame.sprite.Sprite):
 
-    def __init__(self, index: int, position: Tuple[int], *groups: Tuple[pygame.sprite.Group]) -> None:
+    def __init__(self, index: int, position: tuple[int, int], *groups: pygame.sprite.AbstractGroup) -> None:
         super().__init__(*groups)
-        self.image = pygame.Surface((cfg.BOXWIDTH, 20))
-        self.rect = self.image.get_rect(center=position)
+        self.image : pygame.Surface = pygame.Surface((cfg.BOXWIDTH, 20))
+        self.rect : pygame.Rect = self.image.get_rect(center=position)
         self.font = pygame.font.SysFont(None, 30)
         self.counter = 0
         self.index = index
         self.fill()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "counter" in kwargs.keys():
+        if "counter" in kwargs:
             if kwargs["counter"] == "inc":
                 self.counter += 1
                 if self.counter == 10:              # Overflow§\label{srcEvent0105}§
@@ -153,7 +159,7 @@ class Game:
         for i in range(number):
             self.all_particles.add(Particle(self.all_sprites))
 
-    def check_button_pressed(self, position: Tuple[int]) -> None:
+    def check_button_pressed(self, position: tuple[int, int]) -> None:
         for b in self.all_buttons.sprites():
             if b.rect.collidepoint(position):
                 b.update(action="pressed")
