@@ -6,6 +6,7 @@ import config as cfg
 
 
 class State(ABC):
+
     def __init__(self, game, melody):
         self.game = game
         self.fonts = {
@@ -32,7 +33,6 @@ class State(ABC):
         headline = self.fonts["title"].render(message["headline"], True, "gold")
         headline_rect = headline.get_rect(center=(cfg.WINDOW.centerx, cfg.WINDOW.centery - 150))
         surface.blit(headline, headline_rect)
-
         line_height = self.fonts["text"].get_linesize()
         top = headline_rect.bottom + 35
         for line in message["message"]:

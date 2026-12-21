@@ -1,20 +1,21 @@
 import csv
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class WindowTilemap:
 
     def __init__(self, filename:str, pos:tuple[int,int]) -> None:
-        self.filename = f"images/{filename}"
+        self.filename = filename
         self.window = pygame.Window(size=cfg.TILEMAP_WINDOW.size)
         left = pos[0] * (cfg.TARGET_WINDOW.width + 5)
         top = 70 + pos[1] * (cfg.TARGET_WINDOW.height + 30)
         self.window.position = left, top
         self.screen : pygame.Surface = self.window.get_surface()
-        self.image = pygame.image.load(self.filename).convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath(self.filename)).convert_alpha()
         self.rect = self.screen.get_frect()
         self.window.title = f"Tilemap (size={cfg.TILESIZE})"
         self.clock = pygame.time.Clock()
@@ -62,19 +63,19 @@ class WindowTilemap:
 
 class WindowTarget:
 
-    def __init__(self, filename:str, level:int, pos:tuple[int,int]) -> None:
+    def __init__(self, filename:str, layer:int, pos:tuple[int,int]) -> None:
         self.window = pygame.Window(size=cfg.TILEMAP_WINDOW.size)
         left = pos[0] * (cfg.TARGET_WINDOW.width + 5)
         top = 70 + pos[1] * (cfg.TARGET_WINDOW.height + 30)
         self.window.position = left, top
         self.screen : pygame.Surface = self.window.get_surface()
         self.rect = self.screen.get_rect()
-        self.window.title = f"Target: Level {level}"
+        self.window.title = f"Target: Layer {layer}"
         self.grid = True
-        self.filename = f"images/{filename}"
-        self.spritelib = pygame.image.load(self.filename).convert_alpha()
-        self.level = level
-        self.level_data = [[-1 for _ in range(cfg.TARGET_NOF_COLS)]
+        self.filename = filename
+        self.spritelib = pygame.image.load(cfg.imagepath(self.filename)).convert_alpha()
+        self.layer = layer
+        self.layer_data = [[-1 for _ in range(cfg.TARGET_NOF_COLS)]
                            for _ in range(cfg.TARGET_NOF_ROWS)]
 
 
@@ -82,8 +83,8 @@ class WindowTarget:
         self.screen.fill("black")
         for row in range(cfg.TARGET_NOF_ROWS):
             for col in range(cfg.TARGET_NOF_COLS):
-                if self.level_data[row][col] > -1:
-                    self.tile_number = self.level_data[row][col]
+                if self.layer_data[row][col] > -1:
+                    self.tile_number = self.layer_data[row][col]
                     tile_x = (self.tile_number % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x
                     tile_y = (self.tile_number // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y
                     tile_rect = pygame.FRect((tile_x, tile_y), cfg.TILESIZE)
@@ -98,22 +99,22 @@ class WindowTarget:
         self.window.flip()
 
     def save(self) -> None:
-        with open(f'levels/level_{self.level}.csv', 'w', newline='') as datei:
+        with open(f'layers/layer_{self.layer}.csv', 'w', newline='') as datei:
             csvWriter = csv.writer(datei, delimiter=',')
-            csvWriter.writerows(self.level_data)
+            csvWriter.writerows(self.layer_data)
 
     def load(self) -> None:
-        self.level_data = []
-        with open(f'levels/level_{self.level}.csv', 'r') as datei:
+        self.layer_data = []
+        with open(f'layers/layer_{self.layer}.csv', 'r') as datei:
             csvReader = csv.reader(datei, delimiter=',')
             for row in csvReader:
-                self.level_data.append([int(tile) for tile in row])
+                self.layer_data.append([int(tile) for tile in row])
 
     def set_tile(self, pos:tuple[int, int]) -> None:
         col = pos[0] // int(cfg.TILESIZE.x)
         row = pos[1] // int(cfg.TILESIZE.y)
         print(f"Set tile at col={col}, row={row} to tilenumber={cfg.TILENUMBER}")
-        self.level_data[row][col] = cfg.TILENUMBER
+        self.layer_data[row][col] = cfg.TILENUMBER
 
 
 class WindowResult:
@@ -126,19 +127,19 @@ class WindowResult:
         self.screen : pygame.Surface = self.window.get_surface()
         self.rect = self.screen.get_rect()
         self.window.title = "Result"
-        self.filename = f"images/{filename}"
-        self.spritelib = pygame.image.load(self.filename).convert_alpha()
-        self.level_data = []
+        self.filename = filename
+        self.spritelib = pygame.image.load(cfg.imagepath(self.filename)).convert_alpha()
+        self.layer_data = []
         self.load()
 
 
     def draw(self):
         self.screen.fill("black")
-        for level in range(3):
+        for layer in range(3):
             for row in range(cfg.TARGET_NOF_ROWS):
                 for col in range(cfg.TARGET_NOF_COLS):
-                    if self.level_data[level][row][col] > -1:
-                        self.tile_number = self.level_data[level][row][col]
+                    if self.layer_data[layer][row][col] > -1:
+                        self.tile_number = self.layer_data[layer][row][col]
                         tile_x = (self.tile_number % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x
                         tile_y = (self.tile_number // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y
                         tile_rect = pygame.FRect((tile_x, tile_y), cfg.TILESIZE)
@@ -148,13 +149,13 @@ class WindowResult:
         self.window.flip()
 
     def load(self) -> None:
-        self.level_data = []
-        for level in range(3):
-            self.level_data.append([])
-            with open(f'levels/level_{level}.csv', 'r') as datei:
+        self.layer_data = []
+        for layer in range(3):
+            self.layer_data.append([])
+            with open(f'layers/layer_{layer}.csv', 'r') as datei:
                 csvReader = csv.reader(datei, delimiter=',')
                 for row in csvReader:
-                    self.level_data[level].append([int(tile) for tile in row])
+                    self.layer_data[layer].append([int(tile) for tile in row])
 
 
 class Game:
@@ -164,8 +165,8 @@ class Game:
         self.clock = pygame.time.Clock()
         self.window_tilemap = WindowTilemap("forest_tiles.png", (0, 0))
         self.window_target = []
-        for level in range(3):
-            self.window_target.append(WindowTarget("forest_tiles.png", level, (level , 1)))
+        for layer in range(3):
+            self.window_target.append(WindowTarget("forest_tiles.png", layer, (layer , 1)))
         self.window_result = WindowResult("forest_tiles.png", (1, 0))
         self.running = True
 
@@ -237,28 +238,28 @@ class Game:
         pygame.image.save(self.window_tilemap.image, "TileMap01.png")
         pygame.image.save(self.window_tilemap.screen, "TileMap02.png")
         pygame.image.save(self.window_result.screen, "result.png")
-        for level in range(3):
-            pygame.image.save(self.window_target[level].screen, (f"target_level_{level}.png"))
+        for layer in range(3):
+            pygame.image.save(self.window_target[layer].screen, (f"target_layer_{layer}.png"))
 
     def all_in_one(self) -> None:
-        level_data = [[-1 for _ in range(cfg.TARGET_NOF_COLS)]
+        layer_data = [[-1 for _ in range(cfg.TARGET_NOF_COLS)]
                         for _ in range(cfg.TARGET_NOF_ROWS)]
         for i in range(3):
             for row in range(cfg.TARGET_NOF_ROWS):
                 for col in range(cfg.TARGET_NOF_COLS):
-                    value = self.window_target[i].level_data[row][col]
+                    value = self.window_target[i].layer_data[row][col]
                     if value > -1:
-                        level_data[row][col] = value
+                        layer_data[row][col] = value
 
-        with open('levels/level_all.csv', 'w', newline='') as datei:
+        with open('layers/layer_all.csv', 'w', newline='') as datei:
             csvWriter = csv.writer(datei, delimiter=',')
-            csvWriter.writerows(level_data)
+            csvWriter.writerows(layer_data)
 
   
 
    
 def main() -> None:
-    game = Game().run()
+    Game().run()
 
 
 if __name__ == "__main__":

@@ -1,11 +1,13 @@
 from random import randint
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Sky:
+
     def __init__(self, screen:pygame.Surface) -> None:
         top = 0 
         left = 0
@@ -17,7 +19,9 @@ class Sky:
     def draw(self) -> None:
         pygame.draw.rect(self.screen, "black", self.rect)
 
+
 class Moon:
+
     def __init__(self, screen: pygame.Surface, layer_count:int=5, peaks: int=35):
         self.screen = screen
         self.surface = pygame.Surface((cfg.WINDOW.width, 
@@ -28,7 +32,6 @@ class Moon:
         self.rect.bottom = cfg.WINDOW.bottom
         landingarea = pygame.Rect(0, self.rect.height - cfg.HORIZONT, 
                                      cfg.WINDOW.width, cfg.HORIZONT)
-
         layers = []
         for layer_index in range(layer_count):  
             mypeaks = randint(peaks//2, peaks)  
@@ -42,7 +45,6 @@ class Moon:
                 x += dist                       
             lofPeaks.append((landingarea.right, y))
             lofPeaks.append((landingarea.right, landingarea.top)) 
-
             poly = []                           
             for index in range(len(lofPeaks)-1):
                 p1 = lofPeaks[index]
@@ -53,7 +55,6 @@ class Moon:
                 c =  [mc +  r for mc in (mycolor, mycolor, mycolor)]
                 poly.append({"points":(p1, p2, p3, p4), "color":c})
             layers.append(poly)
-
         pygame.draw.rect(self.surface, (230, 230, 230), landingarea)
         for layer in reversed(layers):
             for poly in layer:
@@ -64,8 +65,10 @@ class Moon:
 
     def draw(self):
         self.screen.blit(self.surface, self.rect.topleft)
+
  
 class Earth:
+
     def __init__(self, screen:pygame.Surface) -> None:
         self.radius = 80
         self.surface = pygame.Surface(
@@ -75,7 +78,6 @@ class Earth:
         self.rect.left = cfg.WINDOW.right - 200
         self.rect.top = cfg.WINDOW.top + 50
         self.screen = screen
-
         for a in range(20, 1, -1):
             pygame.draw.circle(self.surface, 
                                (135, 206, 250, 210-a*10),  # Steigende Transparanz§\label{moonlander02f01}§
@@ -87,13 +89,14 @@ class Earth:
     def draw(self) -> None:
         self.screen.blit(self.surface, self.rect.topleft)
 
+
 class Game:
+
     def __init__(self) -> None:
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title="MyMoonlander", position=pygame.WINDOWPOS_CENTERED)
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
-
 
     def run(self) -> None:
         self.restart()

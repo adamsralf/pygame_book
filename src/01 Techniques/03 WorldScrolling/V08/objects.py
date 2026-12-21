@@ -1,11 +1,13 @@
 from random import choice, randint
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Tile(pygame.sprite.Sprite):
+    
     def __init__(self, position: tuple[float, float]) -> None:
         super().__init__()
         self.image = pygame.Surface(cfg.TILESIZE_WORLD)
@@ -22,8 +24,8 @@ class Tile(pygame.sprite.Sprite):
             pygame.draw.rect(self.image, "Black", 
                              ((0,0), cfg.TILESIZE_WORLD), 
                              cfg.TILE_WITH_BORDER)
-        self.rect = self.image.get_rect(topleft=position)
-        self.image_small = pygame.transform.scale_by(self.image, cfg.ZOOM_BIRDEYE,)#§\label{tilev0401}§
+        self.rect : pygame.Rect = self.image.get_rect(topleft=position)
+        self.image_small = pygame.transform.scale_by(self.image, cfg.ZOOM_BIRDEYE,)
    
 
 class Player(pygame.sprite.Sprite):
@@ -35,10 +37,9 @@ class Player(pygame.sprite.Sprite):
         self.radius = int(cfg.TILESIZE_WORLD.x // 2)
         pygame.draw.circle(self.image, "red", (self.radius, self.radius), self.radius)
         self.rect : pygame.FRect = self.image.get_frect(center=position)
-        self.image_small = pygame.transform.scale_by(self.image, cfg.ZOOM_BIRDEYE)#§\label{tilev0402}§
+        self.image_small = pygame.transform.scale_by(self.image, cfg.ZOOM_BIRDEYE)
         rect = self.image_small.get_frect()
         pygame.draw.circle(self.image_small, "red", rect.center, self.radius * cfg.ZOOM_BIRDEYE.x)
-
         self.speed = 400.0  # pixels per second
         self.directions = {
             "left": pygame.Vector2(-1, 0),
@@ -78,14 +79,12 @@ class Mob(pygame.sprite.Sprite):
                          color, 
                          ((pad,pad), (cfg.TILESIZE_WORLD.x - 2*pad, 
                                       cfg.TILESIZE_WORLD.y - 2*pad)))
-        self.rect = self.image.get_frect()
+        self.rect : pygame.FRect = self.image.get_frect()
         self.rect.topleft = position
         self.direction = pygame.Vector2(choice((-1, 1)), choice((-1,1)))
         self.speed = randint(100, 500) # px/sec
         self.image_small = pygame.Surface(cfg.TILESIZE_WORLD.elementwise()*cfg.ZOOM_BIRDEYE, pygame.SRCALPHA)
         self.image_small.fill("LightBlue")
-
-
 
     def update(self, *args: Any, **kwargs: Any) -> None:
         self.rect.move_ip(self.direction * self.speed * cfg.DELTATIME)

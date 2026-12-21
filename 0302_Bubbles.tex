@@ -3,7 +3,7 @@
 \section{Bubbles}\index{Bubbles}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-In this chapter, the game \emph{Bubbles} is discussed as an example. We will develop this game step by step in a systematic way. I will assume that the techniques introduced in \kapref{secGoals} are already familiar. I will deliberately omit docstring comments in the source code, since everything is explained in the text and the listings would otherwise become unnecessarily long. In the final version, however, these comments are included.
+In this chapter, the game \emph{Bubbles} is discussed as an example. We will develop this game step by step in a systematic way. I will assume that the techniques introduced in \kapref{secBasics} are already familiar. I will deliberately omit docstring comments in the source code, since everything is explained in the text and the listings would otherwise become unnecessarily long. In the final version, however, these comments are included.
 
 \begin{hintbox}[Thank you]
 	I would like to point out right away that the idea for the game did not come from me. A student once presented it as a mobile version at an \Gls{ita} fair. Unfortunately, I can no longer remember the student’s name, but I would like to take this opportunity to say a sincere \emph{thank you}.
@@ -45,16 +45,16 @@ It is required that the window has an appropriate size. With $\SI{1220}{px} \tim
 The \texttt{Background} class is a subclass of \texttt{Sprite}. It is only loaded and scaled to the appropriate size. Since the background never changes, there is no need to implement an \texttt{update()} method. Creating a dedicated subclass for this is somewhat like using a sledgehammer to crack a nut. We could just as well have implemented it directly as a \texttt{Sprite} object. I chose this approach purely for the sake of clarity. The background image can be seen in \abbref[vref]{picAquarium01}.
 
 %\newpage
-\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{7}{13}{python}{Bubbles (\reqref{reqStandard}.\ref{reqStandardHintergrund}) -- \texttt{Background
+\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{8}{15}{python}{Bubbles (\reqref{reqStandard}.\ref{reqStandardHintergrund}) -- \texttt{Background
 }}{srcBubbles01c}
 
 In the \texttt{Game} class, the usual Pygame suspects are initialized or created in \texttt{\_\_init\_\_()}: \texttt{init()}\pygindex{init()}, \texttt{Window()}\pygindex{Window}, and \texttt{clock()}\pygindex{time!Clock}. The flag \texttt{running} for the main game loop is also initialized. The methods \texttt{run()}, \texttt{watch\_for\_events()}, \texttt{up\-date()}, and \texttt{draw()} contain only basic functionality and therefore do not need to be explained further at this point.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{16}{52}{python}{Bubbles (\reqref{reqStandard}) -- \texttt{Game}}{srcBubbles01d}  
+\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{17}{53}{python}{Bubbles (\reqref{reqStandard}) -- \texttt{Game}}{srcBubbles01d}  
 
 However, these methods already define the overall flow of the game. All further properties of the game are merely extensions of this flow and no longer change it. Finally, the call is made (see \srcref[vref]{srcBubbles01s}). With this, all subitems of \reqref[vref]{reqStandard} that apply here are fulfilled.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{55}{999}{python}{Bubbles (\reqref{reqStandard}) -- invocation}{srcBubbles01s}
+\lstsource{SRC/02 Examples/02 Bubbles/v01/bubbles.py}{56}{999}{python}{Bubbles (\reqref{reqStandard}) -- invocation}{srcBubbles01s}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqBlasenErscheinen}: Bubbles appear}
 \begin{diskbox}
@@ -86,26 +86,26 @@ For the bubble, we use the already transparent graphic from \abbref{picBlase1}. 
 
 The playing area is a rectangle\index{rectangle}\index{self.rect} with an offset from the left and top edges of the screen -- \texttt{left}\pygindex{Rect!left} and \texttt{top}\pygindex{Rect!top} -- and a width (\texttt{width}\pygindex{Rect!width}) and height (\texttt{height}\pygindex{Rect!height}). The corresponding values are defined in \zeiref{srcBubble0203}. The distance to the border of the playing area and the minimum distance between bubbles are defined in \zeiref{srcBubble0202} as \SI{10}{px}, in accordance with \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenAbstand}. The initial radius\index{self.radius} -- and therefore the minimum radius -- is set to \SI{15}{px} in \zeiref{srcBubble0201} because of \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenRadius}. While playing, I noticed that smaller initial radii are simply too hard to see.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/config.py}{14}{16}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- additions in \texttt{config.py}}{srcBubbles02a}
+\lstsource{SRC/02 Examples/02 Bubbles/v02/config.py}{13}{16}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- additions in \texttt{config.py}}{srcBubbles02a}
 
 The \texttt{Timer} class is exactly the one described above in \kapref[vref]{secZeitsteuerung}\index{Timer}; everything is explained there.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{9}{21}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{Timer}}{srcBubbles02b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{10}{23}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{Timer}}{srcBubbles02b}  
 
-Let us now take a look at the \texttt{Bubble} class. The constructor is self-explanatory; it only handles the usual suspects: \texttt{image}, \texttt{rect}, and \texttt{radius}. The \texttt{update()} method is currently empty, since no changes are required yet. However, the \texttt{randompos()} method is needed because of \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenZufall}. It calculates a new bubble center and assigns it to \texttt{rect}. If necessary, this method must be repeated until a free area is found (see \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenAbstand} and~\reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenMindestabstand}).
+Let us now take a look at the \texttt{Bubble} class. \texttt{\_\_init\_\_()} is self-explanatory; it only handles the usual suspects: \texttt{image}, \texttt{rect}, and \texttt{radius}. The \texttt{update()} method is currently empty, since no changes are required yet. However, the \texttt{randompos()} method is needed because of \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenZufall}. It calculates a new bubble center and assigns it to \texttt{rect}. If necessary, this method must be repeated until a free area is found (see \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenAbstand} and~\reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenMindestabstand}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{33}{49}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{Bubble}}{srcBubbles02c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{35}{51}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{Bubble}}{srcBubbles02c}  
 
 The \texttt{Game} class now has to be extended accordingly. In \zeiref{srcBubble0204}, the \texttt{Background} object is created. \zeiref{srcBubble0205} creates a \texttt{Timer} object with an interval of \SI{500}{ms}, where no bubbles are generated during the first interval (see \reqref{reqBlasenErscheinen}.\ref{reqBlasenErscheinenIntervall}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{52}{61}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- Constructor of \texttt{Game}}{srcBubbles02d}  
+\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{54}{65}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{\_\_init\_\_()} in \texttt{Game}}{srcBubbles02d}  
 
 In the \texttt{draw()} method, only the \texttt{draw()} methods of the sprite groups are called. The \texttt{update()} method has also been adjusted; it now calls the \texttt{spawn\_bubble()} method and thus delegates the task of creating new bubbles.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{71}{77}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{draw()} and \texttt{update()} of \texttt{Game}}{srcBubbles02e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{74}{80}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{draw()} and \texttt{update()} of \texttt{Game}}{srcBubbles02e}  
 
 The basic idea behind \texttt{spawn\_bubble()} is to keep guessing a position for a new bubble until a free area is found.
-\begin{warningbox}[Avoid endloss loop]
+\begin{warningbox}[Avoid an infinite loop]
 	To avoid ending up in an \gls{endlosschleife}, the number of attempts is limited to~100. If no free area is found, the bubble is not added to the sprite group -- it is simply discarded.
 \end{warningbox}
 
@@ -113,12 +113,15 @@ For this purpose, the radius is temporarily increased (\zeiref{srcBubble0207}) a
 
 This is an example showing that a method reference is passed to \texttt{pygame.sprite\-.sprite\-collide()}\pygindex{sprite!spritecollide()}\randnotiz{sprite\-collide()} -- in this case \texttt{pygame.sprite.collide\_circle()}\pygindex{sprite!collide\_circle()}\randnotiz{collide\_\-circle()} -- and that the usual rectangle-based collision check is therefore not used.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{79}{89}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{spawn\_bubble()} of \texttt{Game}}{srcBubbles02f}  
+\lstsource{SRC/02 Examples/02 Bubbles/v02/bubbles.py}{82}{92}{python}{Bubbles (\reqref{reqBlasenErscheinen}) -- \texttt{spawn\_bubble()} of \texttt{Game}}{srcBubbles02f}  
 
 The result can be seen in \abbref[vref]{picAquarium02}. The bubbles are evenly distributed across the playing area, and the required minimum distance to the edges and between the bubbles is maintained.
 
 \myebild{aquarium02}{0.32}{Bubbles -- the bubbles have a minimum distance at the start}{picAquarium02}
 
+\begin{youtubebox}[Bubbles: bubbles appear, \texttt{v02/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=gj8WCnfgsoJVgw2y&t=8}
+\end{youtubebox}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqBlasenanzahl}: Number of bubbles}
 \begin{diskbox}
@@ -135,7 +138,7 @@ I want to define the maximum number in the \texttt{Game} class. Based on the ava
 
 This upper limit from \zeiref{srcBubble0301} is checked in \zeiref{srcBubble0306}. A new bubble is only created if the maximum number has not yet been reached.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v03/bubbles.py}{79}{90}{python}{Bubbles (\reqref{reqBlasenanzahl}) -- additions in \texttt{Game.spawn\_bubbles()}}{srcBubbles03b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v03/bubbles.py}{82}{93}{python}{Bubbles (\reqref{reqBlasenanzahl}) -- \texttt{Game.spawn\_bubbles()}}{srcBubbles03b}  
 
 The rest of the program remains unchanged.
 
@@ -155,15 +158,24 @@ The rest of the program remains unchanged.
 
 The purpose of \reqref{reqBlasenWachstum}.\ref{reqBlasenWachstumContainer} is to save computing time. During the game, bubbles repeatedly start with a certain radius and then grow. Scaling the bitmap to the required size every single time would waste processing power -- after all, the same bubble appears multiple times with identical radii. For this reason, it makes sense to scale the bubble once to all possible radii and store the results in a dictionary. The key used is the respective radius (see \zeiref{srcBubble0403}).\pygindex{transform!scale()}\randnotiz{scale()}
 
+\begin{hintbox}[Trade-off]
+Preparing all image sizes in advance makes things convenient: when we need a particular size, we simply pick the matching surface instead of scaling the image during gameplay. That saves processing time, especially when many objects reuse the same images.
+
+But there is a price tag attached: memory. Two colour variants for every radius from~15 to~240, at \SI{32}{bits\,per\,pixel}, already require \SI{148346400}{bytes}, or about \SI{141.5}{MiB}. And that is just the pixel data! The surfaces and the structures used to manage them need additional memory.
+
+So this is a real trade-off: we spend more memory to do less work during gameplay. Whether that is worthwhile depends on how often the images are reused and how much memory we can afford. A possible compromise is to create and cache a size when it is first needed, rather than preparing every possible size at startup.
+\end{hintbox}
+
+
 The \texttt{get()} method then returns the appropriately scaled and ready-to-use image for a given radius. Before that, lines~\ref{srcBubble0404} and~\ref{srcBubble0405} check whether the radius lies within the valid range. If the radius is too large, the maximum value is used; if it is too small, the minimum value is applied instead.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{33}{42}{python}{Bubbles (\reqref{reqBlasenWachstum}.\ref{reqBlasenWachstumContainer}) -- \texttt{BubbleContainer}}{srcBubbles04a}  
+\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{35}{44}{python}{Bubbles (\reqref{reqBlasenWachstum}.\ref{reqBlasenWachstumContainer}) -- \texttt{BubbleContainer}}{srcBubbles04a}  
 
 So far, only a start value -- and thus a lower bound -- for the bubble radius has been defined in \texttt{Game}. This definition is now extended in \zeiref{srcBubble0400} in accordance with \reqref{reqBlasenWachstum}.\ref{reqBlasenWachstumMax} by adding a maximum radius.
 
 \lstsource{SRC/02 Examples/02 Bubbles/v04/config.py}{14}{14}{python}{Bubbles (\reqref{reqBlasenWachstum}.\ref{reqBlasenWachstumMax}) -- extension of \texttt{config.py}}{srcBubbles04b}
 
-The \texttt{BubbleContainer} is passed to the constructor of \texttt{Bubble}, allowing this class to retrieve images from it. A direct example of this can be found in \zeiref{srcBubble0407}. The \texttt{image} attribute is set according to the current \texttt{radius}.
+The \texttt{BubbleContainer} is passed to \texttt{\_\_init\_\_()} in \texttt{Bubble}, allowing this class to retrieve images from it. A direct example of this can be found in \zeiref{srcBubble0407}. The \texttt{image} attribute is set according to the current \texttt{radius}.
 
 The \texttt{update()} method is no longer empty. Its main purpose is to make the bubble grow. To achieve this, the radius is continuously increased, which results in increasingly larger images being loaded from the \texttt{BubbleContainer} and displayed (\zeiref{srcBubble0412}). The new radius is calculated in \zeiref{srcBubble0410}. In the same line, this value is compared with the maximum radius from \texttt{config.py}, and the minimum of the two is selected. This logic prevents the radius from becoming too large.
 
@@ -171,23 +183,28 @@ The \texttt{update()} method is no longer empty. Its main purpose is to make the
 	But what is the purpose of lines~\ref{srcBubble0411} and~\ref{srcBubble0413}\index{center-based scaling}? The reference point of an image in a sprite is its top-left corner. If the bubble grows, it would therefore expand to the right and downward; the left and top edges would remain fixed, which looks awkward. To avoid this, we store the old center point, load the new image, create the corresponding \texttt{Rect} object, and then move it back to the old center. This way, the bubble visually grows outward from its center in all directions.
 \end{hintbox}
 
-\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{45}{70}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- extension of \texttt{Bubble}}{srcBubbles04c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{47}{73}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- \texttt{Bubble}}{srcBubbles04c}  
 
 The \texttt{update()} method in \texttt{Game} only needs to be extended by calling all \texttt{update()} methods of the bubbles. This can be done very conveniently using the sprite group mechanism. Just like with \texttt{draw()}, \texttt{update()} can be called for the entire group in a single step (see \zeiref{srcBubble0414}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{98}{100}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- extension of \texttt{Game.update()}}{srcBubbles04d}  
+\newpage
+\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{102}{104}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- \texttt{Game.update()}}{srcBubbles04d}  
 
 Create the BubbleContainer
 
-\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{79}{81}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- extension of the constructor of \texttt{Game}}{srcBubbles04f}  
+\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{83}{85}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- extension of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcBubbles04f}  
 
-And in the \texttt{spawn\_bubble()} method, the constructor call of \texttt{Bubble} is extended by passing the \texttt{BubbleContainer}.
+And in the \texttt{spawn\_bubble()} method, the call to \texttt{Bubble()} now also passes the \texttt{BubbleContainer}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{102}{106}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- extension of \texttt{Game.spawn\_bubble()}}{srcBubbles04e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v04/bubbles.py}{108}{110}{python}{Bubbles (\reqref{reqBlasenWachstum}) -- \texttt{Game.spawn\_bubble()}}{srcBubbles04e}  
 
 The bubbles now grow outward from their center. The result might then look like the one shown in \abbref[vref]{picAquarium03}.
 
 \myebild{aquarium03}{0.19}{Bubbles -- the bubbles have grown and merged}{picAquarium03}
+
+\begin{youtubebox}[Bubbles: bubble growth, \texttt{v04/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=kAjCfGV4VTipeDPy&t=45}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
@@ -248,19 +265,24 @@ The value~$d$ represents the distance in pixels between the center of the circle
 \end{center}
 \end{figure}
 
-\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{117}{122}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{Game.collidepoint()}}{srcbubbles05a}  
+\newpage
+\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{120}{125}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{Game.collidepoint()}}{srcbubbles05a}  
 
 With the help of this method, the solution is no longer a problem. The variable \texttt{is\_over} is a flag that keeps track of whether the mouse coordinates are inside a bubble or not. The normal case is that the mouse is not inside any bubble, so the variable is initialized with \false.
 
 After that, the current mouse position is obtained using \texttt{pygame.mouse.\-get\-\_pos()}\pygindex{mouse!get\_pos()}. This mouse position is passed to the \texttt{Bubble.collidepoint()} method in \zeiref{srcBubble0502}. If a bubble is found that collides with the mouse, the flag is set to \true\ and the loop is terminated using \texttt{break}. This saves some processing time, since not all remaining bubbles have to be checked. Depending on the flag, the mouse cursor is then set accordingly.\pygindex{SYSTEM\_CURSOR\_HAND}\pygindex{SYSTEM\_CURSOR\_CROSSHAIR}
 
-\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{124}{134}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{Game.set\_mousecursor()}}{srcbubbles05b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{127}{137}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{Game.set\_mousecursor()}}{srcbubbles05b}  
 
 The \texttt{update()} method in \texttt{Game} still needs to be extended by adding the call to the collision check.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{99}{102}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{update()} in \texttt{Game}}{srcbubbles05c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v05/bubbles.py}{102}{105}{python}{Bubbles (\reqref{reqMauscursor}) -- \texttt{Game.update()}}{srcbubbles05c}  
 
 Try running the program. Place the mouse in a lower-left corner outside a bubble and wait until the growing bubble touches the mouse.
+
+\begin{youtubebox}[Bubbles: mouse cursor, \texttt{v05/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=OBORKluWfxMLuzof&t=61}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqBlasenzerplatzen}: Bubbles burst}
@@ -278,12 +300,15 @@ Most of the work required to implement this requirement has already been done wi
 	As a general rule, implement as little logic as possible in \texttt{watch\_\-for\_\-events()}. This method acts as a dispatcher; the actual processing should always be delegated to separate methods.
 \end{hintbox}
 
-\lstsource{SRC/02 Examples/02 Bubbles/v06/bubbles.py}{85}{94}{python}{Bubbles (\reqref{reqBlasenzerplatzen}) -- \texttt{Game.watch\_for\_event()}}{srcbubbles06a}  
+\lstsource{SRC/02 Examples/02 Bubbles/v06/bubbles.py}{96}{98}{python}{Bubbles (\reqref{reqBlasenzerplatzen}) -- extension of \texttt{Game.watch\_for\_event()}}{srcbubbles06a}  
 
 The \texttt{sting()} method is now very simple. All \texttt{Bubble} objects are iterated over and checked to see whether the mouse position lies within their radius (\zeiref{srcBubble0603}). If the answer is \emph{yes}, the corresponding object is removed from the sprite group using \texttt{kill()}\pygindex{sprite!Sprite!kill()}\randnotiz{kill()}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v06/bubbles.py}{138}{141}{python}{Bubbles (\reqref{reqBlasenzerplatzen}) -- \texttt{Game.sting()}}{srcbubbles06b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v06/bubbles.py}{142}{145}{python}{Bubbles (\reqref{reqBlasenzerplatzen}) -- \texttt{Game.sting()}}{srcbubbles06b}  
 
+\begin{youtubebox}[Bubbles: bubbles burst, \texttt{v06/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=a4HQwWs7APh4X4fZ&t=85}
+\end{youtubebox}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqPunktestand}: Score}
 \begin{diskbox}
@@ -304,34 +329,37 @@ Popping bubbles should, of course, be rewarded with points. To do this, the scor
 
 Since popping a bubble no longer only makes it disappear but also updates the score, I added a new method to the \texttt{Bubble} class. In \zeiref{srcBubble0702}, the radius of the bubble is simply added to the score.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{74}{76}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Bubble.stung()}}{srcbubbles07b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{77}{79}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Bubble.stung()}}{srcbubbles07b}  
 
 The call to \texttt{stung()} is triggered by an adjusted \texttt{update()} method.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{55}{66}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Bubble.update()}}{srcbubbles07b1}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{58}{69}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Bubble.update()}}{srcbubbles07b1}  
 
 The \texttt{sting()} and \texttt{update()} methods in \texttt{Game} have to be adjusted accordingly (see \zeiref{srcBubble0704} and \zeiref{srcBubble0705}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{159}{162}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Game.sting()}}{srcbubbles07c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{164}{167}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Game.sting()}}{srcbubbles07c}  
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{122}{125}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Game.update()}}{srcbubbles07d}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{127}{130}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandRadius}) -- \texttt{Game.update()}}{srcbubbles07d}  
 
 This leaves \reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}. Similar to the playing area, I want to define the dimensions of the lower section as an output box in \texttt{config.py}.\randnotiz{Rect}\pygindex{Rect}
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{19}{19}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- extension of \texttt{config.py}}{srcbubbles07e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/config.py}{19}{19}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- extension of \texttt{config.py}}{srcbubbles07e}  
 
-For displaying the score itself, I once again create a small class that encapsulates this task: \texttt{Points}. In the constructor, a \texttt{Font}\pygindex{font!Font}\randnotiz{Font} object is created, which is then used in \texttt{update()} to render the score. The position of the text output is determined from the values defined in \texttt{config.py}. The rest is handled for me by the \texttt{Sprite} class.
+For displaying the score itself, I once again create a small class that encapsulates this task: \texttt{Points}. In \texttt{\_\_init\_\_()}, a \texttt{Font}\pygindex{font!Font}\randnotiz{Font} object is created, which is then used in \texttt{update()} to render the score. The position of the text output is determined from the values defined in \texttt{config.py}. The rest is handled for me by the \texttt{Sprite} class.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{79}{90}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- Class \texttt{Points}}{srcbubbles07f}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{82}{94}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- Class \texttt{Points}}{srcbubbles07f}  
 
-A few extensions remain in \texttt{Game}. In the constructor, the \texttt{Points} object is added to the \texttt{Group} object\pygindex{sprite!Group}.
+A few extensions remain in \texttt{Game}. In \texttt{\_\_init\_\_()}, the \texttt{Points} object is added to the \texttt{Group} object\pygindex{sprite!Group}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{102}{104}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- extension of the \texttt{Game} constructor}{srcbubbles07g}  
+\lstsource{SRC/02 Examples/02 Bubbles/v07/bubbles.py}{107}{109}{python}{Bubbles (\reqref{reqPunktestand}.\ref{reqPunktestandAnzeige}) -- extension of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcbubbles07g}  
 
 \myebild{aquarium04}{0.30}{Bubbles -- score display}{picAquarium04}
 
 In \abbref[vref]{picAquarium04}, you can see the score display in the lower part of the screen. This area could later also be used for a list of the top ten scores or other types of output.
 
+\begin{youtubebox}[Bubbles: score, \texttt{v07/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=l37Wtgji6YtG5nhc&t=109}
+\end{youtubebox}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqSpielende}: Game over}
 \begin{diskbox}
@@ -347,11 +375,11 @@ In \abbref[vref]{picAquarium04}, you can see the score display in the lower part
 
 Note: To make the game playable, I set the growth speed of a bubble to 10.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{53}{53}{python}{Bubbles (\reqref{reqSpielende}) -- \texttt{Bubble.speed}}{srcbubbles08x}  
+\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{56}{56}{python}{Bubbles (\reqref{reqSpielende}) -- \texttt{Bubble.speed}}{srcbubbles08x}  
 
 The basic structure of our game makes it fairly easy to implement this requirement by extending the \texttt{update()} method in \texttt{Game}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{125}{131}{python}{Bubbles (\reqref{reqSpielende}) -- extension of \texttt{Game.update()}}{srcbubbles08a}
+\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{130}{136}{python}{Bubbles (\reqref{reqSpielende}) -- extension of \texttt{Game.update()}}{srcbubbles08a}
 
 In the new method \texttt{check\_\-bubble\-coll\-ision()}, it is checked whether bubbles touch each other or whether a bubble collides with the edge. This method is simply used as a decision maker (\zeiref{srcBubble0801}) to determine whether the game should end. If the answer is \emph{yes}, the flag of the main game loop is set; if the answer is \emph{no}, the remaining game logic is executed as usual. The two nested \forSchleife s starting at \zeiref{srcBubble0802} iterate over the bubble group twice and avoid two problems:\pygindex{sprite!Group!sprites()}\randnotiz{sprites()}
 
@@ -366,12 +394,15 @@ In the new method \texttt{check\_\-bubble\-coll\-ision()}, it is checked whether
 
 In \zeiref{srcBubble0803}, \reqref{reqSpielende}.\ref{reqSpielendeBlase} is checked. For this purpose, circle-based collision detection using \texttt{collide\_circle()} is applied. In \zeiref{srcBubble0804} and \zeiref{srcBubble0805}, \reqref{reqSpielende}.\ref{reqSpielendeRand} is implemented. This makes use of the fact that the playing area is a rectangle and that the sprite itself also has a rectangular shape. The method \texttt{pygame.Rect.\-con\-tains()}\pygindex{Rect!contains()}\randnotiz{contains()} checks whether one rectangle is completely contained within another. If this is not the case -- meaning the bubble leaves the playing area -- a collision is detected.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{170}{182}{python}{Bubbles (\reqref{reqSpielende}) -- \texttt{Game.check\_bubblecollision()}}{srcbubbles08b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{175}{187}{python}{Bubbles (\reqref{reqSpielende}) -- \texttt{Game.check\_bubblecollision()}}{srcbubbles08b}  
 
 In \abbref[vref]{picAquarium05}, the collision of a bubble with the edge is shown. To make this easier to see, helper lines have been drawn. You can clearly see that the rectangle of the bubble is no longer contained within the rectangle of the playing area. \abbref[vref]{picAquarium06} shows the collision of two bubbles. Here as well, helper lines are drawn. These helper lines are displayed when you remove the three comment characters in \texttt{Game.draw()}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{117}{123}{python}{Bubbles (\reqref{reqSpielende}) -- helper lines in \texttt{Game}}{srcbubbles08c}
+\lstsource{SRC/02 Examples/02 Bubbles/v08/bubbles.py}{122}{128}{python}{Bubbles (\reqref{reqSpielende}) -- helper lines in \texttt{Game}}{srcbubbles08c}
 
+\begin{youtubebox}[Bubbles: game over, \texttt{v08/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=2IZEfNAEyOBLegVS&t=129}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqZeitanpassungen}: Time-based adjustments}
@@ -383,20 +414,24 @@ In \abbref[vref]{picAquarium05}, the collision of a bubble with the edge is show
 	The bubbles should grow faster over time.
 \er
 
-Since the bubbles are supposed to grow faster over time, I want to pass the growth speed to them as a constructor parameter. In \zeiref{srcBubble0900}, this parameter is stored in an attribute.
+Since the bubbles are supposed to grow faster over time, I want to pass the growth speed to them as an argument when creating a \texttt{Bubble}. In \zeiref{srcBubble0900}, this parameter is stored in an attribute.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{46}{54}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- \texttt{Bubble}}{srcBubbles09a}  
+\newpage
+\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{48}{57}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- \texttt{Bubble}}{srcBubbles09a}  
 
 These are all the required changes in \texttt{Bubble}; everything else happens in \texttt{Game}. In \zeiref{srcBubble0901}, a timer\randnotiz{Timer}\index{Timer} is created that emits a signal every \SI{1000}{ms}. Below that, the initial growth speed of the bubbles is set to \SI{10}{px}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{101}{105}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- adjustment of the \texttt{Game} constructor}{srcBubbles09b}
+\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{107}{109}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- adjustment of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcBubbles09b}
 
 In \texttt{spawn\_bubble()}, the timer is checked and, if necessary, the bubble growth speed is increased (\zeiref{srcBubble0902}). The maximum growth speed is limited to~\SI{100}{px/s}; anything faster does not seem playable to me. Each timer signal increases the speed by~\SI{5}{px/s}. This is done in this method so that the new speed is available for newly created bubbles.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{133}{147}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- \texttt{Game.spawn\_bubble()}}{srcBubbles09c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v09/bubbles.py}{138}{152}{python}{Bubbles (\reqref{reqZeitanpassungen}) -- \texttt{Game.spawn\_bubble()}}{srcBubbles09c}  
 
 If you now try out the game, you will notice an easy start and a moderate increase in game difficulty.
 
+\begin{youtubebox}[Bubbles: bubbles grow faster, \texttt{v09/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=HHXOeC28uMuzqwdM&t=140}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqKollisionanzeigen}: Display collision}
@@ -424,24 +459,26 @@ To achieve this, a second \texttt{BubbleContainer} with scaled red bubbles is re
 
 In \zeiref{srcBubble1001}, such a dictionary is created. Under a key, I can now store arbitrary \texttt{BubbleContainer} objects.
  
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{101}{102}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- extension of \texttt{Game}}{srcbubbles10a}
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{105}{107}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- extension of \texttt{Game}}{srcbubbles10a}
 
-The constructor of \texttt{BubbleContainer} now receives a filename as a parameter, allowing different graphics to be used as a basis.
+\texttt{\_\_init\_\_()} in \texttt{BubbleContainer} now receives a filename as a parameter, allowing different graphics to be used as a basis.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{34}{38}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- change to the constructor of \texttt{BubbleContainer}}{srcbubbles10b}
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{36}{40}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- change to \texttt{\_\_init\_\_()} in \texttt{BubbleContainer}}{srcbubbles10b}
 
-The constructor of \texttt{Game} now populates the static dictionary \texttt{BUBBLE\_CONTAINER} (\zeiref{srcBubble1003} and \zeiref{srcBubble1004}).
+\texttt{\_\_init\_\_()} in \texttt{Game} now populates the static dictionary \texttt{BUBBLE\_CONTAINER} (\zeiref{srcBubble1003} and \zeiref{srcBubble1004}).
 
 \newpage
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{108}{111}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- change to the constructor of \texttt{Game}}{srcbubbles10c}
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{114}{115}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- change to \texttt{\_\_init\_\_()} in \texttt{Game}}{srcbubbles10c}
 
 Several changes are now required in \texttt{Bubble}. The new attribute \texttt{mode} (\zeiref{srcBubble1005}) determines the color of the bubble. Whenever an image is loaded from the \texttt{Bubble\-Con\-tainer}, this attribute controls which of the two \texttt{Bubble\-Con\-tainer} instances is used as the data source. As an example, \zeiref{srcBubble1006} in \texttt{update()} can be mentioned here.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{46}{69}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- constructor of \texttt{Bubble} and \texttt{update()}}{srcbubbles10d}
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{48}{72}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- \texttt{\_\_init\_\_()} and \texttt{update()} in \texttt{Bubble}}{srcbubbles10d}
 
 If the mode changes, the alternative color has to be reloaded. This is handled by the \texttt{set\_mode()} method in \texttt{Bubble}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{71}{74}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- \texttt{Bubble.set\_mode()}}{srcbubbles10e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{74}{77}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- \texttt{Bubble.set\_mode()}}{srcbubbles10e}  
+
+Now, in the case of a collision -- that is, when the game ends -- the mode simply needs to be changed.
 
 \newpage
 \begin{wrapfigure}[15]{l}{11.0cm}%
@@ -450,8 +487,6 @@ If the mode changes, the alternative color has to be reloaded. This is handled b
 		\myfigure{aquarium07.png}{0.35}{Bubbles -- displaying a collision}{picAquarium07}%
 	\end{center}%
 \end{wrapfigure}%
-Now, in the case of a collision -- that is, when the game ends -- the mode simply needs to be changed.
-
 In \abbref[vref]{picAquarium07}, you can see how the two colliding bubbles appear in red. An example of how this is implemented can be found in \zeiref{srcBubble1008}. In a nested \forSchleife, all sprites are iterated over.
 
 A naive approach would cause problems if both loops compared all sprites from start to finish. First, because due to symmetry you would check $B=A$ even though you have already checked $A=B$. Second, because you would end up comparing each sprite with itself, which would lead to a false collision detection.
@@ -534,21 +569,23 @@ In \abbref[vref]{picForFor01}, the algorithm used is illustrated. For each outer
 	there is no valid $j>i$ left to compare.
 \end{itemize}
 
-
 After that, it is checked whether both sprites are of type \texttt{Bubble}. Only then is a collision check performed — before that, it would not be worthwhile. If a collision is detected, both bubbles are colored red and the function is exited.
 
-But what if the two bubbles do not touch each other? In that case, there is no need to check whether either of them touches the edge. If one of them does, that bubble is also colored red and the function is exited.
+But what if the two bubbles do not touch each other? If one of them does, that bubble is also colored red and the function is exited.
 
 
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{183}{199}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- \texttt{Game.check\_bubblecollision()}}{srcbubbles10f}  
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{188}{204}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- \texttt{Game.check\_bubblecollision()}}{srcbubbles10f}  
 
 To give me enough time to see the collision, I want to wait for~\SI{2}{s} at the end. The method \texttt{pygame.time.wait()}\pygindex{time!wait()}\randnotiz{wait()} pauses the application for the specified duration (\zeiref{srcBubble1007}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{201}{213}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- waiting time in \texttt{run()}}{srcbubbles10g}
+\lstsource{SRC/02 Examples/02 Bubbles/v10/bubbles.py}{206}{218}{python}{Bubbles (\reqref{reqKollisionanzeigen}) -- waiting time in \texttt{run()}}{srcbubbles10g}
 
+\begin{youtubebox}[Bubbles: display collision, \texttt{v10/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=6TxsdmEdIC8kiFZD&t=160}
+\end{youtubebox}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqPause}: Pause}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/02%20Bubbles/v11}
@@ -562,28 +599,32 @@ The idea behind this requirement is that a necessary interruption should not aut
 
 \myebild{aquarium08}{0.30}{Bubbles -- pause screen}{picAquarium08}
 
-In the constructor of \texttt{Game}, the flag \texttt{pausing} is defined. It later controls whether the game is currently in pause mode or not.
+In \texttt{\_\_init\_\_()} in \texttt{Game}, the flag \texttt{pausing} is defined. It later controls whether the game is currently in pause mode or not.
 
 \newpage
-\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{125}{125}{python}{Bubbles (\reqref{reqPause}) -- constructor in \texttt{Game}}{srcbubbles11b}
+\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{130}{130}{python}{Bubbles (\reqref{reqPause}) -- extension of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcbubbles11b}
 
 In \texttt{watch\_for\_events()}, it is now checked whether the \texttt{P} key (\zeiref{srcBubble1103}) or the right mouse button (\zeiref{srcBubble1104}) has been pressed. In both cases, the new \texttt{setpause()} method is called.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{128}{141}{python}{Bubbles (\reqref{reqPause}) -- \texttt{Game.watch\_for\_events()}}{srcbubbles11c}  
+\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{133}{146}{python}{Bubbles (\reqref{reqPause}) -- \texttt{Game.watch\_for\_events()}}{srcbubbles11c}  
 
-Für die Darstellung der Pause, habe ich die -- vielleicht etwas überflüssige -- Klasse \texttt{Pause} implementiert. 
+To display the pause message, I implemented the -- perhaps slightly unnecessary -- \texttt{Pause} class.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{45}{50}{python}{Bubbles (\reqref{reqPause}) -- Class \texttt{Pause}}{srcbubbles11d}  
+\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{47}{52}{python}{Bubbles (\reqref{reqPause}) -- Class \texttt{Pause}}{srcbubbles11d}  
 
-In the constructor of \texttt{Game}, an object of the \texttt{Pause} class is created so that it can be used in \texttt{draw()}.
+In \texttt{\_\_init\_\_()} in \texttt{Game}, an object of the \texttt{Pause} class is created so that it can be used in \texttt{draw()}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{126}{126}{python}{Bubbles (\reqref{reqPause}) -- constructor in \texttt{Game}}{srcbubbles11g}
+\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{131}{131}{python}{Bubbles (\reqref{reqPause}) -- extension of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcbubbles11g}
 
 However, the \texttt{setpause()} method still needs to be explained. This method either adds the \texttt{Pause} object to the list of sprites or removes it again, depending on whether the game is currently in pause mode or not. Afterwards, the boolean value of the flag is negated (\gls{toggling}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{157}{162}{python}{Bubbles (\reqref{reqPause}) -- \texttt{Game.setpause()}}{srcbubbles11h}  
+\lstsource{SRC/02 Examples/02 Bubbles/v11/bubbles.py}{162}{167}{python}{Bubbles (\reqref{reqPause}) -- \texttt{Game.setpause()}}{srcbubbles11h}  
 
 Nothing more is required, since the rest is handled by the usual \texttt{update()} and \texttt{draw()} mechanisms.
+
+\begin{youtubebox}[Bubbles: pause, \texttt{v11/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=27JTkLz7Pwe9_niz&t=178}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqNeustart}: Restart}
@@ -599,32 +640,34 @@ The basic idea of the implementation is to define the state of the game using tw
 
 The other flag -- \texttt{do\_start} -- indicates whether the player wants to restart. At the relevant points in \texttt{update()} and \texttt{draw()}, these flags are then evaluated.
 
-The task of displaying a confirmation dialog in the foreground is essentially already solved by the \texttt{Pause} class. I can therefore generalize this class by renaming it to \texttt{Message} and passing the filename to the constructor as a string parameter (\zeiref{srcBubble1202}).
+The task of displaying a confirmation dialog in the foreground is essentially already solved by the \texttt{Pause} class. I can therefore generalize this class by renaming it to \texttt{Message} and passing the filename to \texttt{\_\_init\_\_()} as a string parameter (\zeiref{srcBubble1202}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{45}{50}{python}{Bubbles (\reqref{reqNeustart}) -- from \texttt{Pause} to \texttt{Message}}{srcbubbles12b}
+\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{47}{52}{python}{Bubbles (\reqref{reqNeustart}) -- from \texttt{Pause} to \texttt{Message}}{srcbubbles12b}
 
 \myebild{aquarium09}{0.3}{Bubbles -- restart screen}{picAquarium09}
 
-In \texttt{Game}, starting at \zeiref{srcBubble1203}, the adjustments required for restarting the game are implemented in the constructor. Essentially, two \texttt{Message} objects are created for pause and restart, and all attributes that need to be reset on a start or restart are handled in the new \texttt{restart()} method.
+In \texttt{Game}, starting at \zeiref{srcBubble1203}, the adjustments required for restarting the game are implemented in \texttt{\_\_init\_\_()}. Essentially, two \texttt{Message} objects are created for pause and restart, and all attributes that need to be reset on a start or restart are handled in the new \texttt{restart()} method.
 
 
-\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{121}{124}{python}{Bubbles (\reqref{reqNeustart}) -- restructuring of the \texttt{Game} constructor}{srcbubbles12c}
+\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{126}{129}{python}{Bubbles (\reqref{reqNeustart}) -- restructuring of \texttt{\_\_init\_\_()} in \texttt{Game}}{srcbubbles12c}
 
 The score is reset, the sprite group containing the bubbles is cleared, the timers are reinitialized, the bubble growth speed is reset to its initial value, and the two flags described above are set to \false.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{163}{171}{python}{Bubbles (\reqref{reqNeustart}) -- \texttt{Game.restart()}}{srcbubbles12d}
+\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{168}{176}{python}{Bubbles (\reqref{reqNeustart}) -- \texttt{Game.restart()}}{srcbubbles12d}
 
 The method is called in \texttt{update()} when the corresponding flag \texttt{do\_start} is set. In addition, \texttt{update()} inserts the restart screen into the sprite group and sets the flag \texttt{restarting} to \true\ when a collision is detected.
 
-\newpage
-\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{150}{161}{python}{Bubbles (\reqref{reqNeustart}) -- \texttt{Game.update()}}{srcbubbles12e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{155}{166}{python}{Bubbles (\reqref{reqNeustart}) -- \texttt{Game.update()}}{srcbubbles12e}  
 
 The response to the restart screen is queried in \texttt{watch\_for\_events()} and translated into the corresponding flag values. If the player responds with~\keys{y} (\zeiref{srcBubble1205}), the game has to be restarted, so \texttt{do\_start} is set to \true. If the player presses~\emph{N}, the game should end, which is why the flag of the main game loop is set to \false\ (\zeiref{srcBubble1206}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{135}{138}{python}{Bubbles (\reqref{reqNeustart}) -- extension of \texttt{watch\_for\_events()}}{srcbubbles12f}
+\lstsource{SRC/02 Examples/02 Bubbles/v12/bubbles.py}{140}{143}{python}{Bubbles (\reqref{reqNeustart}) -- extension of \texttt{watch\_for\_events()}}{srcbubbles12f}
   
 Since we now display a semi-transparent foreground at the end of the game, there is no longer any need for a two-second pause to inspect the colliding bubbles (see \abbref[vref]{picAquarium09}).
 
+\begin{youtubebox}[Bubbles: restart, \texttt{v12/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=NznirS73oSy61m5u&t=194}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{reqSound}: Sound}
@@ -642,36 +685,40 @@ Since we now display a semi-transparent foreground at the end of the game, there
 
 Finally, a small sound accompaniment is added. Similar to the bubble sprites, I do not want to lose performance by repeatedly loading sound files. Therefore, the sounds are stored in a static dictionary (\zeiref{srcBubble1301}).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{109}{111}{python}{Bubbles (\reqref{reqSound}) -- \texttt{SOUND\_CONTAINER}}{srcbubbles13a}  
+\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{113}{116}{python}{Bubbles (\reqref{reqSound}) -- \texttt{SOUND\_CONTAINER}}{srcbubbles13a}  
 
-In the constructor of \texttt{Game}, the dictionary is populated with objects of the \texttt{Sound} class. The class used for sound effects is \texttt{pygame.mixer.Sound}\pygindex{mixer!Sound}\randnotiz{Sound} (see \zeiref{srcBubble1302} ff.).
+In \texttt{\_\_init\_\_()} in \texttt{Game}, the dictionary is populated with objects of the \texttt{Sound} class. The class used for sound effects is \texttt{pygame.mixer.Sound}\pygindex{mixer!Sound}\randnotiz{Sound} (see \zeiref{srcBubble1302} ff.).
 
-\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{113}{122}{python}{Bubbles (\reqref{reqSound}) -- populating \texttt{SOUND\_CONTAINER}}{srcbubbles13b}
+\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{125}{127}{python}{Bubbles (\reqref{reqSound}) -- populating \texttt{SOUND\_CONTAINER}}{srcbubbles13b}
 
 Now the sounds only need to be played at the appropriate places using \texttt{pygame.mixer\-.Sound\-.play()}\pygindex{mixer!Sound!play()}\randnotiz{play()}. First, the sound that is played when a new bubble appears: in \texttt{spawn\_\-bubb\-le()} in \zeiref{srcBubble1303}.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{198}{201}{python}{Bubbles  (\reqref{reqSound}.\ref{reqSoundErscheinen}) -- \texttt{spawn\_bubble()}}{srcbubbles13c}
+\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{204}{207}{python}{Bubbles  (\reqref{reqSound}.\ref{reqSoundErscheinen}) -- \texttt{spawn\_bubble()}}{srcbubbles13c}
 
 Then, when a bubble bursts in \texttt{sting()} (\zeiref{srcBubble1304}):
 
-\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{222}{226}{python}{Bubbles (\reqref{reqSound}.\ref{reqSoundZerstechen}) -- \texttt{sting()}}{srcbubbles13d}
+\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{230}{233}{python}{Bubbles (\reqref{reqSound}.\ref{reqSoundZerstechen}) -- \texttt{sting()}}{srcbubbles13d}
 
 Finally, the sound is played when a collision with other bubbles or with the edge occurs in \texttt{update()}. Here, it must also be taken into account whether the game is currently displaying the restart prompt. If the answer is \emph{yes}, the sound must not be played again; otherwise, the touch sound would be played continuously.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{155}{167}{python}{Bubbles (\reqref{reqSound}.\ref{reqSoundBerühren}) -- \texttt{update()}}{srcbubbles13e}  
+\lstsource{SRC/02 Examples/02 Bubbles/v13/bubbles.py}{161}{173}{python}{Bubbles (\reqref{reqSound}.\ref{reqSoundBerühren}) -- \texttt{update()}}{srcbubbles13e}  
 
 And that’s it :-)
 
+\begin{youtubebox}[Bubbles: sound, \texttt{v13/bubbles.py}]
+	\url{https://youtu.be/csy3j2Ak1Ic?si=fX6SSXWpJrpyzBot&t=217}
+\end{youtubebox}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Or maybe not?}
-\begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/02%20Bubbles/v14}
-\end{diskbox}
+\subsection{Or Maybe Not?}
+%\begin{diskbox}
+%	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/02%20Bubbles/v14}
+%\end{diskbox}
 
 Pause, restart, and game over are currently still implemented rather sloppily; for example, the end of the game is delayed by playing a sound instead of using a properly programmed delay. In one version (see \srcref[vref]{srcbubbles10g}), I even froze the entire program for several seconds using \texttt{pygame.time.wait()}\pygindex{time!wait()} -- brrr :-(
 
-It is far more advantageous to control the game using states. What exactly this means should become clear when looking at the solution.
-
+It is far more advantageous to control the game using states. What exactly this means should become clear when looking at the solution in \kapref[vref]{secStateMachine} and \kapref[vref]{secBreakoutScenes}.
+\begin{comment}
 As a first step, let us think about which states the game can actually have:
 
 \begin{itemize}
@@ -685,9 +732,9 @@ Let us simply add an enumeration for this:
 
 \lstsource{SRC/02 Examples/02 Bubbles/v14/bubbles.py}{11}{15}{python}{Bubbles game state -- \texttt{GameState(Enum)}}{srcBubbles14a}  
 
-Since we now have to manage more than just a single state indicating whether the game is paused or not, the attribute \texttt{self.state} is created in the constructor of \texttt{Game}. In addition, two attributes are introduced that will later be used to measure whether the game remains in a waiting state for \SI{10}{s} before it finally terminates.
+Since we now have to manage more than just a single state indicating whether the game is paused or not, the attribute \texttt{self.state} is created in \texttt{Game.\_\_init\_\_()}. In addition, two attributes are introduced that will later be used to measure whether the game remains in a waiting state for \SI{10}{s} before it finally terminates.
 
-\lstsource{SRC/02 Examples/02 Bubbles/v14/bubbles.py}{134}{138}{python}{Bubbles game state -- Constructor of \texttt{Game}}{srcBubbles14b}  
+\lstsource{SRC/02 Examples/02 Bubbles/v14/bubbles.py}{134}{138}{python}{Bubbles game state -- \texttt{\_\_init\_\_()} in \texttt{Game}}{srcBubbles14b}  
 
 A real refactoring is now required for \texttt{watch\_for\_events()}. It no longer only checks for events, but also takes into account the current state of the game.
 
@@ -832,5 +879,6 @@ In \abbref[vref]{picBubbleState}, we can once again visually trace these state t
 \end{center}
 \end{figure}
 	
+\end{comment}
 
 

@@ -1,13 +1,12 @@
-from typing import Tuple
-
 import pygame
 
 import config as cfg
 
 
 class TextSprite(pygame.sprite.Sprite):
+    
     def __init__(self, fontsize: int, fontcolor: list[int], 
-                center: Tuple[int, int], text: str = "Hello World!") -> None:
+                center: tuple[int, int], text: str = "Hello World!") -> None:
         super().__init__()
         self.image = None
         self.rect = None
@@ -34,7 +33,7 @@ class TextSprite(pygame.sprite.Sprite):
         self.font = pygame.font.SysFont(None, self.fontsize)  # §\label{srcTextoutputSimple01}§
         self.dirty = True
 
-    def fontcolor_update(self, delta: Tuple[int, int, int]) -> None:
+    def fontcolor_update(self, delta: tuple[int, int, int]) -> None:
         for i in range(3):
             self.fontcolor[i] = (self.fontcolor[i] + delta[i]) % 256
         self.dirty = True

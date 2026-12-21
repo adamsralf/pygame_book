@@ -1,32 +1,33 @@
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Defender(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/defender01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (30, 30))
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.center = cfg.WINDOW.center            #§\label{srcTastatur0001}§ 
         self.speed = 100
         self.direction = cfg.DIRECTIONS["stop"]    
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                     self.rect.move_ip(self.direction.elementwise() * self.speed * cfg.DELTATIME)
                     self.rect.clamp_ip(cfg.WINDOW)      # Keep inside window§\label{srcTastatur0008}§
-        elif "direction" in kwargs.keys():
+        elif "direction" in kwargs:
             self.direction = cfg.DIRECTIONS[kwargs["direction"]]
 
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()

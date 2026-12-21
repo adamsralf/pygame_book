@@ -6,9 +6,10 @@ import config as cfg
 
 
 class Paddle(pygame.sprite.Sprite):
+    
     def __init__(self):
         super().__init__()
-        self.image: pygame.Surface = pygame.image.load(cfg.get_image("bar.png")).convert_alpha()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("paddle.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, cfg.BRICK["rect"].size)
         self.rect: pygame.FRect = self.image.get_frect()
         self.speed_max = 1000

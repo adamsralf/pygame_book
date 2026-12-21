@@ -5,6 +5,7 @@ from scenes.state import State
 
 
 class StartState(State):
+    
     def __init__(self, game):
         super().__init__(game, "start.ogg")
 

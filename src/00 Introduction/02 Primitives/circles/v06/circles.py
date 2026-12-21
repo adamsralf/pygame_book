@@ -21,13 +21,7 @@ class Circle:
         self.posx += self.speedx
         self.posy += self.speedy
         self.radius += Circle.RADIUS_INC
-        if self.posx - self.radius < 0:
-            self.todelete = True
-        elif self.posx + self.radius > window.size[0]:
-            self.todelete = True
-        elif self.posy - self.radius > window.size[1]:
-            self.todelete = True
-        elif self.radius <= 0.0:                            # Can be removed§\label{srcCircles0603}§
+        if self.posx - self.radius < 0 or self.posx + self.radius > window.size[0] or self.posy - self.radius > window.size[1] or self.radius <= 0.0:
             self.todelete = True
 
     def draw(self, screen: pygame.Surface) -> None:
@@ -57,12 +51,10 @@ def main():
             p.update(window)
             if p.todelete:
                 todelete.append(p)
-        for p in todelete:
-            circles.remove(p)
+        for p in todelete: circles.remove(p)
 
         screen.fill("white")
-        for p in circles:
-            p.draw(screen)
+        for p in circles: p.draw(screen)
 
         window.flip()
         clock.tick(60)

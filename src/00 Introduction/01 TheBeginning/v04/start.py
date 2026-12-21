@@ -11,7 +11,6 @@ def main():
     window.minimum_size = (300, 200)
     window.maximum_size = (800, 600)
     window.opacity = 0.9
-    window.flash(pygame.FLASH_UNTIL_FOCUSED)
     screen = window.get_surface()
     clock = pygame.time.Clock()
  

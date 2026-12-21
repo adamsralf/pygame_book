@@ -6,6 +6,7 @@ from sprites import Ball, Brick, Paddle, Status
 
 
 class PlayState(State):
+
     def __init__(self, game):
         super().__init__(game)
         cfg.POINTS = 0
@@ -55,7 +56,6 @@ class PlayState(State):
                     paddle.update(action="stop")
         paddle.update(action="move")
         ball.update(action="move")
-
         if ball.is_lost():
             cfg.BALLS -= 1
             if cfg.BALLS <= 0:
@@ -63,12 +63,10 @@ class PlayState(State):
             else:
                 paddle.update(action="reset")
                 ball.update(action="reset")
-
         collided_bricks = pygame.sprite.spritecollide(ball, self.bricks, False)
         for brick in collided_bricks:
             ball.update(action="bounce", brick=brick)
             brick.update(action="hit")
-
         if not self.bricks and cfg.BALLS > 0:
             cfg.LEVEL += 1
             cfg.BALLS += 1

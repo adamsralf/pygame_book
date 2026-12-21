@@ -13,30 +13,30 @@ In many games, information is not shown only in a symbolic way on the playfield 
 
 The basic idea is simple: first, a \texttt{Font} object is created (see \zeiref{textoutput00a}). Then this font is used to generate a Surface object that contains the text -- the text is \glslink{render}{rendered}\randnotiz{render} onto a \texttt{Surface} object (see \zeiref{textoutput00b}). Once rendered, the text behaves like any other bitmap and can be blitted onto the screen.
 
-\lstsource{SRC/00 Introduction/07 Fonts/textoutput00.py}{5}{31}{python}{Simple text output using fonts}{srcFonts00aa} 
+\lstsource{SRC/00 Introduction/07 Fonts/textoutput00.py}{6}{34}{python}{Simple text output using fonts}{srcFonts00aa} 
 
-But how does the contructor of \texttt{Font} know, which font I want? In \zeiref{textoutput00a} we use the predefined default font. \texttt{pygame.font.SysFont()}\randnotiz{SysFont()}\pygindex{font!SysFont()} 
+But how does the constructor of \texttt{Font} know, which font I want? In \zeiref{textoutput00a} we use the predefined default font. \texttt{pygame.font.SysFont()}\randnotiz{SysFont()}\pygindex{font!SysFont()} 
 takes either the name of a font or \texttt{None} as the first argument. In the latter case, the default font is used. Since Pygame always ships with a default font, this call will always return a valid font object. However, there is no guarantee that it will always be the same font, as the default font itself could change.
 
-The method \texttt{pygame.font.get\_default\_font()}\randnotiz{get\_default\_font()}\pygindex{font!get\_default\_font()} returns a unique string -- the internal name of the font. You can find in \secref[vref]{secFontInstalled} a program, which shows you all installed fonts and there internal names.
+On the other hand, the method \texttt{pygame.font.get\_default\_font()}\randnotiz{get\_default\_font()}\pygindex{font!get\_default\_font()} returns a unique string -- the internal name of the font. You can find in \secref[vref]{secFontInstalled} a program, which shows you all installed fonts and their internal names.
 
 If you want to use a specific font, you can get all required information with \texttt{pygame\-.font\-.match\_font()}\randnotiz{match\_font()}\pygindex{font!match\_font()}:
-\lstset{firstnumber=14}
-\begin{lstlisting}
-    font = pygame.font.Font(pygame.font.match_font("arial"), 24)
-\end{lstlisting}
+%\lstset{firstnumber=14}
+\begin{codebox}
+font = pygame.font.Font(pygame.font.match_font("arial"), 24)
+\end{codebox}
 
 or 
+%\lstset{firstnumber=14}
+\begin{codebox}
+font = pygame.font.SysFont("Arial", 24)
+\end{codebox}
 
-\lstset{firstnumber=14}
-\begin{lstlisting}
-    font = pygame.font.SysFont("Arial", 24)
-\end{lstlisting}
-
-\begin{warningbox}[Don't wast computing time]
+\begin{warningbox}[Don't waste computing time]
 	It is a waste of computing time to render the text every frame. Try to cache the rendered \texttt{Surface}-Object and use some kind of dirty-flag to indicate, if the text was updated.
 \end{warningbox}
 
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{More Input}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -52,27 +52,32 @@ For a small example, I have wrapped this functionality into a class. You can eas
 
 And now the class \texttt{TextSprite}: do not let the \glslink{oo}{OO} approach confuse you. In fact, everything is quite simple. We need a \texttt{pygame.font.\-Font} object \pygindex{font!Font}\randnotiz{Font}. This object, in turn, requires two pieces of information: which installed \gls{font} it should use, and the font size in \glslink{pt}{$pt$}.
 
-One way to obtain an installed font is the method \texttt{pygame.font.get\_default\_font()}\pygindex{font!get\_default\_font()}\randnotiz{get\_default\_font()}. Its call in \zeiref{srcTextoutputSimple01} returns the default font configured by the operating system. The font size (\texttt{fontsize}) can then be chosen freely according to our needs.
+One way to obtain an installed font is the method \texttt{pygame.font.SysFont()}\pygindex{font!SysFont()|underline}\randnotiz{SysFont()}. Its call in \zeiref{srcTextoutputSimple01} returns the default font which is coming along with the pygame installation. The font size (\texttt{fontsize}) can then be chosen freely according to our needs.
 
 
-\lstsource{SRC/00 Introduction/07 Fonts/textoutput01.py}{8}{44}{python}{Text output using fonts (2), \texttt{TextSprite}}{srcFonts00b} 
+\lstsource{SRC/00 Introduction/07 Fonts/textoutput01.py}{6}{43}{python}{Text output using fonts (2), \texttt{TextSprite}}{srcFonts00b} 
 
-Let us now take a closer look at the constructor. The attributes \texttt{image} and \texttt{rect} are initially created as dummy values; strictly speaking, this would not even be necessary. After storing the passed information about font size and font color\index{Font!size}\index{Font!color} in attributes, the \texttt{Font} object can be created. This is done by calling \texttt{fontsize\_update()} in \zeiref{srcTextoutputSimple02}. Passing the value~0 makes it clear that the size itself is not meant to be changed here, but that the object creation should take place.
+Let us now take a closer look at \texttt{\_\_init\_\_()}. The attributes \texttt{image} and \texttt{rect} are initially created as dummy values; strictly speaking, this would not even be necessary. After storing the passed information about font size and font color\index{Font!size}\index{Font!color} in attributes, the \texttt{Font} object can be created. This is done by calling \texttt{fontsize\_update()} in \zeiref{srcTextoutputSimple02}. Passing the value~0 makes it clear that the size itself is not meant to be changed here, but that the object creation should take place.
 
-Next, the actual text that is to be rendered as a label is stored, as well as the position where the center of the text should be placed. At this point, all required information is available, and by calling \texttt{render()} in \zeiref{srcTextoutputSimple03}, the \texttt{Surface} object is created using \texttt{pygame\-.font\-.ren\-der()}\pygindex{font!Font!render()}\randnotiz{render()} (\zeiref{srcTextoutputSimple04}). Afterwards, the rectangle of the bitmap is determined and its center is moved to the desired position.
+Next, the actual text that is to be rendered as a label is stored, as well as the position where the center of the text should be placed. At this point, all required information is available, and by calling \texttt{render()} in \zeiref{srcTextoutputSimple03}, the \texttt{Surface} object is created using \texttt{pygame\-.font\-.ren\-der()}\pygindex{font!Font!render()|underline}\randnotiz{render()} (\zeiref{srcTextoutputSimple04}). Afterwards, the rectangle of the bitmap is determined and its center is moved to the desired position.
 
 Finally, there are the two methods \texttt{fontsize\_update()} and \texttt{fontcolor\_update()}. Both allow the font size and font color to be changed at runtime. Their semantics should be self-explanatory.
 
 How can such a class be used in practice? Here is a simple example. A greeting is displayed in the center using the object \texttt{hello} (\zeiref{srcTextoutputSimple07}). Below it, the object \texttt{info} displays which font size and font color were used to render the greeting (\zeiref{srcTextoutputSimple07}).
 
-\lstsource{SRC/00 Introduction/07 Fonts/textoutput01.py}{47}{91}{python}{Text output using fonts (3),  Main program}{srcFonts00c} 
+\lstsource{SRC/00 Introduction/07 Fonts/textoutput01.py}{46}{90}{python}{Text output using fonts (3),  Main program}{srcFonts00c} 
 
 The greeting can be resized using \keys{{+}} and \keys{{-}} (\zeiref{srcTextoutputSimple05}\,ff.). The keys \keys{r}, \keys{g}, and \keys{b} are used to manipulate the corresponding color channel. An uppercase letter increases the value (for example in \zeiref{srcTextoutputSimple09}), while the lowercase letter decreases it (for example in \zeiref{srcTextoutputSimple10}).
 
 In \abbref[vref]{picFont01} you can see one possible visual result.
 
+\begin{youtubebox}[Color and size, \texttt{textoutput01.py}]
+	\url{https://youtu.be/f9K16PgBW_s?si=XiSFJzcZ0Dq0sqTk&t=8}
+\end{youtubebox}
+
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{List of all Installed Fonts}\label{secFontInstalled}
+\subsubsection{List of all Installed Fonts}\label{secFontInstalled}\index{Font!system fonts}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/07%20Fonts/fontslist}
 \end{diskbox}
@@ -80,32 +85,34 @@ As another example, I would like to show you a small program that lists all inst
 
 \myebild{font02}{0.65}{List of all installed fonts}{picFont02}
 
-\newpage
 \lstsource{SRC/00 Introduction/07 Fonts/fontslist/config.py}{1}{99}{python}{List of all installed fonts (1), \texttt{config.py}}{srcFonts01aa} 
 
 The class \texttt{TextSprite} was customized a little bit, but has still the same logic. 
 
-\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{6}{33}{python}{List of all installed fonts (2), \texttt{TextSprite}}{srcFonts01a} 
+\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{6}{34}{python}{List of all installed fonts (2), \texttt{TextSprite}}{srcFonts01a} 
 
 The class \texttt{BigImage} is responsible for managing all \texttt{FontSprite} images as one large bitmap. Later on, only a subsection of this bitmap is blitted onto the screen. This subsection depends on the current position within the list and is controlled by the attribute \texttt{offset}, which is updated in the method \texttt{update()} (\zeiref{srcTextoutputFontlist01}).
 
 First, it is checked whether the upper or lower end of the bitmap has been reached. If this is the case, \texttt{top} or \texttt{bottom} is set accordingly, so that the entire screen is always filled. Otherwise, the \texttt{offset} rectangle is shifted up or down, and the corresponding subsection is determined using \texttt{pygame.Surface.subsurface()}\pygindex{Surface!subsurface()}\randnotiz{subsurface()}.
 
 
-\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{36}{55}{python}{List of all installed fonts (3), \texttt{BigImage}}{srcFonts01b} 
+\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{37}{57}{python}{List of all installed fonts (3), \texttt{BigImage}}{srcFonts01b} 
 
-And now the main program. In the first part, a list of all installed font names is obtained via \texttt{pygame.font.get\_fonts()}\pygindex{font!get\_fonts()}\randnotiz{get\_fonts()} (\zeiref{srcTextoutputFontlist02}). Each of these names is passed to the constructor of \texttt{TextSprite}.
+And now the main program. In the first part, a list of all installed font names is obtained via \texttt{pygame.font.get\_fonts()}\pygindex{font!get\_fonts()|underline}\randnotiz{get\_fonts()} (\zeiref{srcTextoutputFontlist02}). Each of these names is passed to \texttt{\_\_init\_\_()} in \texttt{TextSprite}.
 
-Using the method \texttt{pygame.font.match\_font()}\pygindex{font!match\_font()}\randnotiz{match\_font()} (\zeiref{srcTextoutputFontlist03}), the actual font file is then searched for on the system. This method takes advantage of the fact that the font file name can usually be derived from the font name and the file extension~\glslink{ttf}{\texttt{ttf}}.
+Using the method \texttt{pygame.font.match\_font()}\pygindex{font!match\_font()|underline}\randnotiz{match\_font()} (\zeiref{srcTextoutputFontlist03}), the actual font file is then searched for on the system. This method takes advantage of the fact that the font file name can usually be derived from the font name and the file extension~\glslink{ttf}{\texttt{ttf}}.
 
-\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{58}{102}{python}{List of all installed fonts (4), \texttt{main()}}{srcFonts01c} 
+\lstsource{SRC/00 Introduction/07 Fonts/fontslist/textoutput02.py}{60}{100}{python}{List of all installed fonts (4), \texttt{main()}}{srcFonts01c} 
 
-In the \forSchleife{}, \texttt{TextSprite} objects are now created for all fonts, and their height and width are determined. All of these individual bitmaps are then blitted onto the large bitmap (\zeiref{srcTextoutputFontlist04}).
+In the \forSchleife{}, \texttt{TextSprite} objects are now created for all fonts, and their height and width are determined. All of these individual bitmaps are then blitted onto the large bitmap (\zeiref{srcTextoutputFontlist04}). The main loop is now only responsible for scrolling (each time by one third of the screen height) and for terminating the program.
 
-The main loop is now only responsible for scrolling (each time by one third of the screen height) and for terminating the program.
+\begin{youtubebox}[List of all installed fonts, \texttt{fontslist/textoutput02.py}]
+	\url{https://youtu.be/f9K16PgBW_s?si=n_Gvr-vL_pE8OGNS&t=39}
+\end{youtubebox}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Using Locally Installed Fonts}
+\subsubsection{Using Locally Installed Fonts}\index{Font!local font files}
 \begin{diskbox}
 	\begin{itemize}
 		\item \url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/07%20Fonts/localfont}
@@ -118,11 +125,11 @@ In almost all aspects, using local fonts is identical to using system fonts. So 
 
 There are a few practical reasons why local fonts are often preferred in games. By shipping a font file together with the game, you ensure that the visual appearance of the text is identical on all systems, independent of which fonts are installed on the player’s operating system.
 
-In the example above (\srcref[vref]{srcFonts00b}, \zeiref{srcTextoutputSimple01}), the constructor of \texttt{Font} was informed which system font to use via the function \texttt{get\_default\_font()}\pygindex{font!get\_default\_font()}. In \srcref[vref]{srcFonts01a}, this was done by specifying a name known to the system -- that is, a string under which the font is registered in the operating system.
+In the example above (\srcref[vref]{srcFonts00b}, \zeiref{srcTextoutputSimple01}), the system font was selected when creating the \texttt{Font} object via the function \texttt{get\_default\_font()}\pygindex{font!get\_default\_font()|underline}. In \srcref[vref]{srcFonts01a}, this was done by specifying a name known to the system -- that is, a string under which the font is registered in the operating system.
 
-In the example \srcref[vref]{srcFonts03a}, however, a file name including a relative path is passed directly to the constructor of \texttt{Font}. In this case, \texttt{Font} looks for the corresponding file and uses it to build its \texttt{Font} object (see \zeiref{textoutput03a}).
+In the example \srcref[vref]{srcFonts03a}, however, a file name including a relative path is passed directly to \texttt{Font()}. In this case, \texttt{Font} looks for the corresponding file and uses it to build its \texttt{Font} object (see \zeiref{textoutput03a}).
 
-From the programmer’s point of view, the difference between system fonts and local fonts is very small. In practice, it only affects how the constructor of \texttt{Font} is called. Once the \texttt{Font} object has been created, rendering and using text works in exactly the same way for both system and local fonts.
+From the programmer’s point of view, the difference between system fonts and local fonts is very small. In practice, it only affects which argument is passed to \texttt{Font()}. Once the \texttt{Font} object has been created, rendering and using text works in exactly the same way for both system and local fonts.
 
 
 When using local fonts, it is important to pay attention to licensing. Not every font may be freely redistributed. Before including a font file in your project, you should always check whether its license allows redistribution as part of a game or application. Our example was taken from \url{https://www.fontsquirrel.com/fonts/list/tag/historical} and was kindly made available as freeware by Alex Winterbottom.
@@ -149,10 +156,10 @@ Text output is often not done via fonts, but via a \gls{spritelib}. Such a libra
 
 The idea is to \emph{punch out} the individual letters from the spritelib and store them in a suitable data structure. Whenever text needs to be displayed, the string is split into its characters, and the corresponding letter sprites are blitted from the data structure onto a target bitmap -- for example onto the screen. 
 
-\clearpage
+%\clearpage
 \myezweivbild{1945}{0.5}{Example of a spritelib}{picSpritelib01}%
 {textbitmaps00}{0.5}{Text output using bitmaps}{picTextbitmaps01}
-\clearpage
+%\clearpage
 
 I will demonstrate this with a simple example. Our starting point is a spritelib that contains a character set in five different colors (see \abbref[vref]{picTextbitmaps01}).
 
@@ -244,12 +251,12 @@ The class \texttt{Spritelib} is mainly used as a container. It loads the spritel
 
 \lstsource{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}{6}{18}{python}{Textbitmaps (2), \texttt{Spritelib}}{srcTextbitmaps00b} 
 
-Let us now move on to the actually interesting class: \texttt{Letters}. This class cuts out all sprites of a single color from the spritelib and makes them available as \texttt{Surface} objects in a \gls{dictionary}\randnotiz{Dictionary}\index{Dictionary}. This involves quite a bit of calculation, but do not let that intimidate you; in the end, it is nothing more than basic arithmetic.
+Let us now move on to the actually interesting class: \texttt{Letters}. This class cuts out all sprites of a single color from the spritelib and makes them available as \texttt{Surface} objects in a \gls{dictionary}\randnotiz{Dictionary}\index{Dictionary|underline}. This involves quite a bit of calculation, but do not let that intimidate you; in the end, it is nothing more than basic arithmetic.
 
-Let us start with the constructor. The constructor has two parameters. The first parameter, \texttt{spritelib}, is a reference to the \texttt{Spritelib} object, which has loaded the original bitmap and provides several spacing and layout parameters. The second parameter, \texttt{colornumber}, allows us to extract the complete set of symbols for exactly one color later on: \texttt{0} stands for the white sprites, \texttt{1} for the yellow ones, and so on.
+Let us start with \texttt{\_\_init\_\_()}. \texttt{\_\_init\_\_()} has two parameters. The first parameter, \texttt{spritelib}, is a reference to the \texttt{Spritelib} object, which has loaded the original bitmap and provides several spacing and layout parameters. The second parameter, \texttt{colornumber}, allows us to extract the complete set of symbols for exactly one color later on: \texttt{0} stands for the white sprites, \texttt{1} for the yellow ones, and so on.
 
 
-\lstsource{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}{21}{27}{python}{Textbitmaps (3), Constructor of \texttt{Letters}}{srcTextbitmaps00c} 
+\lstsource{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}{21}{27}{python}{Textbitmaps (3), \texttt{Letters.\_\_init\_\_()}}{srcTextbitmaps00c} 
 
 In the method \texttt{create\_letter\_bitmap()}, the individual sprites are now cut out and stored in a dictionary. The indices of this dictionary are defined in \zeiref{srcTextbitmaps0000}. Here, the order must of course match the order in which the sprites are cut out. The variable \texttt{index} ensures exactly this: with each loop iteration, the next \texttt{lettername} is used as the key for the dictionary.
 
@@ -260,7 +267,7 @@ Starting at \zeiref{srcTextbitmaps0002}, a nested \forSchleife{} begins. The out
 Height and width in \zeiref{srcTextbitmaps0005} are straightforward, since all sprites always have the same dimensions. After that, the \texttt{Rect} object is created and used to cut out the bitmap with the help of \texttt{subsurface()}\pygindex{Surface!subsurface()}. This extracted bitmap is then stored in the dictionary under its symbol name.
 
 %\newpage
-\lstinputlisting[caption={Textbitmaps (4): \texttt{create\_letter\_bitmap()} von \texttt{Letters}},label={srcTextbitmaps00d},firstline={29},lastline={85},linerange={29-33,66-86}, consecutivenumbers=false]{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}
+\lstinputlisting[caption={Textbitmaps (4): \texttt{Letters.create\_letter\_bitmap()}},label={srcTextbitmaps00d},firstline={29},lastline={85},linerange={29-33,66-86}, consecutivenumbers=false]{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}
 
 
 The method \texttt{get\_text()} finally returns the matching sequence of bitmap sprites for a given text. To do this, it uses the method \texttt{get\_letter()}, which is necessary so that the program does not crash when an undefined letter or symbol is used. For example, if you type an \texttt{ü}, a square placeholder will be displayed.
@@ -272,14 +279,17 @@ The method \texttt{get\_text()} finally returns the matching sequence of bitmap 
 The actual main program is encapsulated in the class \texttt{TextBitmaps}. Since the source code does not introduce anything fundamentally new, it should be largely self-explanatory. However, I would like to take a closer look at two specific lines:
 
 \begin{itemize}
-	\item \zeiref{srcTextbitmaps0008}: Here, \gls{slicing} of \glspl{array} is used. The value~\texttt{-1} causes the end index of the slice to start at the last element and then move one step to the left. The result is a new string that is shortened by its last character.
+	\item \zeiref{srcTextbitmaps0008}: Here, \gls{slicing} of \glspl{array} is used. The value~\texttt{-1} causes that the last element is ignored though a new string is shortened by its last character.
 	
-	\item \zeiref{srcTextbitmaps0009}: The attribute \texttt{unicode}\pygindex{event!Event!unicode}\randnotiz{unicode} provides, where applicable, the value of the pressed key in \gls{unicode} format. This means that meaningful letters, digits, and similar characters are added
+	\item \zeiref{srcTextbitmaps0009}: The attribute \texttt{unicode}\pygindex{event!Event!unicode|underline}\randnotiz{unicode} provides, where applicable, the value of the pressed key in \gls{unicode} format. This means that meaningful letters, digits, and similar characters are added
 	directly to the string.
 \end{itemize}
 
 \lstsource{SRC/00 Introduction/07 Fonts/textbitmaps/textbitmaps.py}{103}{139}{python}{Textbitmaps (6), \texttt{TextBitmaps}}{srcTextbitmaps00f}
 
+\begin{youtubebox}[Bitmaps, \texttt{textbitmaps/TextBitmaps.py}]
+	\url{https://youtu.be/f9K16PgBW_s?si=9jsVxEoU5tyJ7WjM&t=93}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{What was new?}
@@ -331,7 +341,7 @@ The actual main program is encapsulated in the class \texttt{TextBitmaps}. Since
 \begin{wrapfigure}[13]{r}{6.5cm}%
 	\vspace{-1em}%
 	\myfigure{clock.png}{0.4}{Clock}{picClock00}%
-\end{wrapfigure}Create a program that simulates a analog clock. The program contains the following status variables: number of lives, score, high score, the number of seconds since the program started, and a game title. Please position the information inside the window as follows:
+\end{wrapfigure}Create a program that simulates an analog clock. The program contains the following status variables: number of lives, score, high score, the number of seconds since the program started, and a game title. Please position the information inside the window as follows:
 	
 	\begin{itemize}
 		\item Title line: on the left the current date, in the center the game title, and on the right the current time

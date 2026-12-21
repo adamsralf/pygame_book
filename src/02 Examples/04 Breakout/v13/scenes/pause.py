@@ -5,6 +5,7 @@ from scenes.state import State
 
 
 class PauseState(State):
+    
     def __init__(self, game):
         super().__init__(game, "pause.ogg")
 

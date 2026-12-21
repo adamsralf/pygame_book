@@ -1,6 +1,7 @@
 from time import time
 
 import pygame
+
 import config as cfg
 from objects import Mob, Player, Tile
 from windows import WindowBirdEyeView, WindowCenteredCamera, WindowPlain
@@ -66,10 +67,8 @@ class Game:
     def draw(self) -> None:
         self.window_plain.draw()
         self.window_plain.window.title = f"Plain Window (size={self.window_plain.rect.size}, fps={self.clock.get_fps():.0f})"
-
         self.window_centered.draw()                                                     #§\label{camerav0503}§
         self.window_centered.window.title = f"Centered Window (offset={self.window_centered.offset})"
-
         self.window_birdeye.draw([{"rect":self.window_plain.rect, "color":"blue"},
                                   {"rect":self.window_centered.rect, "color":"green"}]) #§\label{camerav0502}§
 

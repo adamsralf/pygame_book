@@ -9,10 +9,11 @@ from sprites.paddle import Paddle
 
 
 class Ball(pygame.sprite.Sprite):
+
     def __init__(self, paddle: Paddle):
         super().__init__()
         self.paddle = paddle
-        self.image: pygame.Surface = pygame.image.load(cfg.get_image("ball.png")).convert_alpha()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("ball.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (cfg.BALLSIZE, cfg.BALLSIZE))
         self.rect: pygame.FRect = self.image.get_frect()
         self.speed = 500
@@ -54,7 +55,6 @@ class Ball(pygame.sprite.Sprite):
             return
         if not self.rect.colliderect(self.paddle.rect):
             return
-
         self.rect.bottom = self.paddle.rect.top
         offset = (self.rect.centerx - self.paddle.rect.centerx) / (self.paddle.rect.width / 2)
         offset = pygame.math.clamp(offset, -1.0, 1.0)

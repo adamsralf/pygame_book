@@ -2,9 +2,8 @@ from random import randint, uniform
 from time import time
 from typing import Any, ClassVar
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Asteroid(pygame.sprite.Sprite):
@@ -74,10 +73,7 @@ class Particle(pygame.sprite.Sprite):
         if self.remaining <= 0:
             return
         progress = 1 - self.remaining / self.lifetime   
-        color = tuple(
-            int(start + (end - start) * progress)       
-            for start, end in zip(self.start_color, self.end_color)
-        )
+        color = pygame.Color(self.start_color).lerp(pygame.Color(self.end_color), progress)
         self.image.fill((0, 0, 0, 0))                   
         pygame.draw.circle(self.image, color, (3, 3), 3)
         self.image.set_alpha(int(255 * self.remaining / self.lifetime))

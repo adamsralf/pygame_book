@@ -2,6 +2,8 @@ from statistics import fmean, median
 from time import time
 
 import pygame
+
+import config as cfg
 import pygame.time
 
 
@@ -18,7 +20,7 @@ def main():
     screen = window.get_surface()
     clock = pygame.time.Clock()
 
-    defender_image = pygame.image.load("images/defender01.png").convert_alpha()
+    defender_image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
     defender_image = pygame.transform.scale(defender_image, (30, 30))
     defender_rect = pygame.FRect(defender_image.get_rect())
     result = {}

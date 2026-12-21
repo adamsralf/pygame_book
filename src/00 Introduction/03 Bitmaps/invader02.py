@@ -12,10 +12,10 @@ def main():
     screen = window.get_surface()
     clock = pygame.time.Clock()
 
-    defender_image = pygame.image.load("images/defender01.png").convert() # to display format§\label{srcInvader0201}§
+    defender_image = pygame.image.load(cfg.imagepath("defender01.png")).convert() # to display format§\label{srcInvader0201}§
     defender_image = pygame.transform.scale(defender_image, (30, 30))     # Scale surface§\label{srcInvader0202}§
 
-    enemy_image = pygame.image.load("images/alienbig0101.png").convert()
+    enemy_image = pygame.image.load(cfg.imagepath("alienbig0101.png")).convert()
     enemy_image = pygame.transform.scale(enemy_image, (50, 45))
 
     running = True

@@ -4,13 +4,16 @@ from typing import Any
 
 import pygame
 
+import config as cfg
+
 
 class Ship(pygame.sprite.Sprite):
+
     def __init__(self, position:tuple[int,int], *groups: pygame.sprite.AbstractGroup[Any]) -> None:
         super().__init__(*groups)
-        self.image = pygame.image.load("images/defender01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (30, 30))
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.left = position[0]
         self.rect.bottom = position[1]
         self.speed = -300
@@ -22,7 +25,7 @@ class Ship(pygame.sprite.Sprite):
 
 
 
-class Game():
+class Game:
     FPS = 60
     DELTATIME = 1.0 / FPS
     SPWAN = 15

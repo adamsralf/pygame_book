@@ -12,12 +12,12 @@ class EndlessBackground(pygame.sprite.Sprite):
         self.player = player
         self.bgimage = bgimage
         self.offset = pygame.Vector2(0, 0) 
-        self.image = pygame.Surface(cfg.WINDOW.size)
-        self.rect = self.image.get_frect()
+        self.image : pygame.Surface = pygame.Surface(cfg.WINDOW.size)
+        self.rect : pygame.FRect = self.image.get_frect()
 
     def update(self, *args: Any, **kwargs: Any) -> None:
         super().update(args, kwargs)
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "toggle_frame":
                 self.bgimage.update(action="toggle_frame")
             elif kwargs["action"] == "scroll":
@@ -45,7 +45,7 @@ class Player(pygame.sprite.Sprite):
             "right": pygame.Surface((width, width), pygame.SRCALPHA),
         }
         self.image = self.images["stop"]
-        self.rect = self.image.get_frect()
+        self.rect : pygame.FRect = self.image.get_frect()
         self.rect.center = cfg.WINDOW.center
         w, w2, w4 = width, width // 2, width // 4
         pygame.draw.circle(self.image, "Red", (w2, w2), w4)
@@ -55,9 +55,9 @@ class Player(pygame.sprite.Sprite):
         pygame.draw.polygon(self.images["right"], "Red", [(w2, w4), (w, w2), (w2, w - w4)])
         self.speed = pygame.Vector2(0, 0)
 
-    def update(self, *args: any, **kwargs: any) -> None:
+    def update(self, *args: Any, **kwargs: Any) -> None:
         super().update(*args, **kwargs)
-        if "move" in kwargs.keys():
+        if "move" in kwargs:
             if kwargs["move"] == "left":
                 self.speed.x = -200
             elif kwargs["move"] == "right":
@@ -71,19 +71,19 @@ class Player(pygame.sprite.Sprite):
 class Landscape(pygame.sprite.Sprite):
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load(cfg.get_image("backgroundtile.png")).convert()
+        self.image = pygame.image.load(cfg.imagepath("backgroundtile.png")).convert()
         self.rect = self.image.get_rect()
         self.frame = True
         pygame.draw.rect(self.image, "Blue", self.rect, 2)
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        super().update(args, kwargs)
         if action := kwargs.get("action", None):
             if action == "toggle_frame":
                 self.toggle_frame()
+        super().update(args, kwargs)
 
     def toggle_frame(self) -> None:
-        self.image = pygame.image.load(cfg.get_image("backgroundtile.png")).convert()
+        self.image = pygame.image.load(cfg.imagepath("backgroundtile.png")).convert()
         self.frame = not self.frame
         if self.frame:
             pygame.draw.rect(self.image, "Blue", self.rect, 2)
@@ -149,7 +149,6 @@ class Game:
     def save(self):
         pygame.image.save(self.window.get_surface(), "screenshot.png")
         self.bg.save("bg_image.png")
-
 
 
    

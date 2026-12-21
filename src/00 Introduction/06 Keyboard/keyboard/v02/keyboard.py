@@ -1,29 +1,30 @@
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Defender(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/defender01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (30, 30))
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.center = cfg.WINDOW.center       
         self.speed = 100
         self.direction = cfg.DIRECTIONS["stop"]    
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                     self.rect.move_ip(self.direction.elementwise() * self.speed * cfg.DELTATIME)
                     self.rect.clamp_ip(cfg.WINDOW)    
-        elif "direction" in kwargs.keys():
+        elif "direction" in kwargs:
             self.direction = cfg.DIRECTIONS[kwargs["direction"]]
-        elif "speed" in kwargs.keys():
+        elif "speed" in kwargs:
             if kwargs["speed"] == "faster":
                 self.speed = 300
             elif kwargs["speed"] == "slower":
@@ -33,7 +34,7 @@ class Defender(pygame.sprite.Sprite):
 
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()
@@ -81,8 +82,7 @@ class Game(object):
                     self.defender.update(direction="down")
             elif event.type == pygame.KEYUP: 
                 self.defender.update(speed="normal")         
-                if event.key in (pygame.K_RIGHT, pygame.K_LEFT,
-                                 pygame.K_UP, pygame.K_DOWN):
+                if event.key in (pygame.K_RIGHT, pygame.K_LEFT, pygame.K_UP, pygame.K_DOWN):
                     self.defender.update(direction="stop")
 
     def update(self) -> None:

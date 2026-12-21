@@ -1,11 +1,12 @@
-import config as cfg
 import pygame
-from sprites import Ball, Brick, Paddle, Status, TrailBall
 
+import config as cfg
 from scenes.state import State
+from sprites import Ball, Brick, Paddle, Status, TrailBall
 
 
 class PlayState(State):
+
     def __init__(self, game):
         super().__init__(game)
         cfg.POINTS = 0
@@ -20,7 +21,6 @@ class PlayState(State):
         self.trail = pygame.sprite.Group()                  
         self.trail_freq = 20
         self.trail_next =  pygame.time.get_ticks() + self.trail_freq
-
         self.create_bricks()
         self.ball.update(action="launch")
 
@@ -62,7 +62,6 @@ class PlayState(State):
             self.trail.add(TrailBall(ball))
             self.trail_next = pygame.time.get_ticks() + self.trail_freq
         self.trail.update()
-
         if ball.is_lost():
             cfg.BALLS -= 1
             if cfg.BALLS <= 0:
@@ -71,12 +70,10 @@ class PlayState(State):
                 paddle.update(action="reset")
                 ball.update(action="reset")
                 self.trail.empty()
-
         collided_bricks = pygame.sprite.spritecollide(ball, self.bricks, False)
         for brick in collided_bricks:
             ball.update(action="bounce", brick=brick)
             brick.update(action="hit")
-
         if not self.bricks and cfg.BALLS > 0:
             cfg.LEVEL += 1
             cfg.BALLS += 1

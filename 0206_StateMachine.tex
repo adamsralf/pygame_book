@@ -1,7 +1,7 @@
 % !TeX spellcheck = en_US
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{State Machine and Scenes}\label{secStateMachine}\index{State Machine}\index{Scenes}
+\section{State Machine and Scenes}\label{secStateMachine}\index{State machine}\index{Scenes}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{A Simple Example: Tic-Tac-Toe}
@@ -80,7 +80,7 @@ Finally, \texttt{SYMBOLS} stores the two \texttt{Surface} objects that are used 
 
 \lstsource{src/01 Techniques/06 State Machine/v02/tictactoe.py}{6}{11}{python}{TicTacToe (\reqref{reqTicTacToePlayground}) -- static data container in \texttt{Game}}{srcTicTacToe02a}
 
-Starting at \zeiref{srcTictactoe0201}, the constructor of \texttt{Game} is extended to initialize the \texttt{SYMBOLS} dictionary. The variable \texttt{padding} defines the distance between a player symbol and the border of its cell, while \texttt{linewidth} specifies the thickness of the lines and the circle outline in pixels. The size of a cell is determined by dividing the playing field into three rows and three columns.
+Starting at \zeiref{srcTictactoe0201}, \texttt{\_\_init\_\_()} in \texttt{Game} is extended to initialize the \texttt{SYMBOLS} dictionary. The variable \texttt{padding} defines the distance between a player symbol and the border of its cell, while \texttt{linewidth} specifies the thickness of the lines and the circle outline in pixels. The size of a cell is determined by dividing the playing field into three rows and three columns.
 
 In \zeiref{srcTictactoe0202}, a \texttt{Surface} object with a transparent background is created. Afterwards, two lines are drawn: first from the upper-left corner to the lower-right corner, and then from the upper-right corner to the lower-left corner, forming the symbol for player~1.
 
@@ -188,7 +188,7 @@ In \texttt{check\_ending()}, we simply check whether there is still a cell whose
 
 \br{Win or Draw?}{reqTicTacToeWinOrDraw}
 \begin{enumerate}
-	\item After each move, it is checked whether the active player has won the game.\label{reqTicTacToeWinOrDrawWin}
+	\item After each move, it is checked whether the active player has won.\label{reqTicTacToeWinOrDrawWin}
 
 	\item If nobody has won and the board is full, the game ends in a draw.\label{reqTicTacToeWinOrDrawDraw}
 \end{enumerate}
@@ -231,7 +231,7 @@ We will come back to this issue later.
 
 For the sake of completeness, we also add the methods \texttt{draw\_win()} and \texttt{draw\_draw()}.
 
-\lstsource{src/01 Techniques/06 State Machine/v03/tictactoe.py}{164}{168}{python}{TicTacToe (\reqref{reqTicTacToeWinOrDraw}) -- \texttt{Game.draw\_win()} und \texttt{Game.draw\_draw()}}{srcTicTacToe03e}
+\lstsource{src/01 Techniques/06 State Machine/v03/tictactoe.py}{164}{168}{python}{TicTacToe (\reqref{reqTicTacToeWinOrDraw}) -- \texttt{Game.draw\_win()} and \texttt{Game.draw\_draw()}}{srcTicTacToe03e}
 
 
 \subsubsection{Restart}
@@ -239,7 +239,7 @@ For the sake of completeness, we also add the methods \texttt{draw\_win()} and \
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/06%20State%20Machine/v04}
 \end{diskbox}
 
-\br{Win or Draw?}{reqTicTacToeRestart}
+\br{Restart or Quit?}{reqTicTacToeRestart}
 \begin{enumerate}
 	\item After the game has ended, the player is asked whether to restart the game or quit.\label{reqTicTacToeRestartRestart}
 	
@@ -266,7 +266,7 @@ Because of \reqref{reqTicTacToeRestartWin} and~\ref{reqTicTacToeRestartDraw}, we
 
 All that remains is to provide the appropriate parameter values and call the method.
 
-\lstsource{src/01 Techniques/06 State Machine/v04/tictactoe.py}{144}{176}{python}{TicTacToe (\reqref{reqTicTacToeRestart}) -- \texttt{draw\_start(), draw\_win() und \texttt{draw\_draw()}}}{srcTicTacToe04b}
+\lstsource{src/01 Techniques/06 State Machine/v04/tictactoe.py}{144}{176}{python}{TicTacToe (\reqref{reqTicTacToeRestart}) -- \texttt{draw\_}*\texttt{()}}{srcTicTacToe04b}
 
 \myezweihbild{ttt98.png}{0.35}{State machine -- you've won}{picTtt1}{ttt99.png}{0.35}{State machine -- it's a draw}{picTtt2}
 
@@ -297,14 +297,14 @@ In our implementation, we store the messages in the dictionary \texttt{MSGSTRING
 
 As a consequence, the code in \texttt{tictactoe.py} becomes much cleaner and easier to understand.
 
-\lstsource{src/01 Techniques/06 State Machine/v05/tictactoe.py}{144}{166}{python}{TicTacToe (\reqref{reqTicTacToeStrings}) -- Verwendung von \texttt{MSGSTRING} in \texttt{Game}}{srcTicTacToe05b}
+\lstsource{src/01 Techniques/06 State Machine/v05/tictactoe.py}{144}{166}{python}{TicTacToe (\reqref{reqTicTacToeStrings}) -- Usage of \texttt{MSGSTRING} in \texttt{Game}}{srcTicTacToe05b}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Introduction of State Machines}
+\subsection{Introduction of State Machines}\index{State machine|underline}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Refactoring Scenes}
+\subsubsection{Refactoring Scenes}\index{Scene!refactoring}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/06%20State%20Machine/v06}
 \end{diskbox}
@@ -341,7 +341,7 @@ Let us take look at the advantages and disadvantages of the current architecture
 
 Up to this point, we have moved around quite a lot of source code without actually talking much about state machines. In computer science, a state machine is a way of modeling software, just like class diagrams or sequence diagrams. A state machine describes how the state of a program changes in response to events.
 
-\begin{hintbox}[State Machine]\index{State machine}
+\begin{hintbox}[State Machine]
 	A state machine consists of a finite set of states and well-defined transitions between them. At any point in time, the program behavior depends on its current state.
 \end{hintbox}
 
@@ -546,7 +546,7 @@ What happens inside the individual methods has already been explained in detail 
 The elegance of this approach becomes apparent rather quickly. The individual scenes, or game states, can be implemented largely independently of one another. As a result, debugging, maintenance, and collaborative development become much easier.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Using Events}
+\subsubsection{Using Events}\index{Scene!event-based transitions}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/06%20State%20Machine/v07}
 \end{diskbox}
@@ -568,7 +568,7 @@ And in \texttt{\_\_init\_\_()}, see \zeiref{srcTictactoe0701}, we no longer assi
 
 \lstsource{src/01 Techniques/06 State Machine/v07/tictactoe.py}{18}{43}{python}{TicTacToe -- Using START event}{srcTicTacToe07b}
 
-This event is now processed in \texttt{watch\_for\_events()}, just like all other events. The first step is to handle immediate termination of the game triggered by keyboard input. As a consequence, this logic can now be removed from the individual \texttt{State} classes. After that
+This event is now processed in \texttt{watch\_for\_events()}, just like all other events. The first step is to handle immediate termination of the game triggered by keyboard input. As a consequence, this logic can now be removed from the individual \texttt{State} classes.
 
 After that, the user defined events are processed, and the corresponding \texttt{State} object is created if necessary. When handling the events for restarting the game, \texttt{reset()} is now called at this point, which appears to be a more natural place from a design perspective.
 
@@ -610,7 +610,7 @@ This leaves only the necessary adjustments to \texttt{PlayState}.
 \end{warningbox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Stacked States / Pushdown Automaton}\index{Stack states}\index{Pushdown Automaton}
+\subsection{Stacked States / Pushdown Automaton}\index{Stack states}\index{Pushdown Automaton}\index{State machine!stacked states}
 
 There are situations in which one state should not replace another but merely overlay it. Consider, for example, the still missing scenes \emph{PauseState} and \emph{HelpState}. Both of these scenes should display the current game state in the background, visible through a translucent overlay.
 
@@ -652,7 +652,7 @@ To simplify working with the stack, we introduce a few helper methods:
 	\item \texttt{current\_state} is simply a convenience attribute that returns the state currently on top of the stack.
 \end{itemize}
 
-\lstsource{src/01 Techniques/06 State Machine/v08/tictactoe.py}{111}{125}{python}{TicTacToe -- \texttt{push\_state()}, \texttt{pop\_state()}, \texttt{replace\_state()}, \texttt{current\_state}}{srcTictactoe08c}
+\lstsource{src/01 Techniques/06 State Machine/v08/tictactoe.py}{111}{125}{python}{TicTacToe -- *\texttt{\_state()} and \texttt{current\_state}}{srcTictactoe08c}
 
 With these helper methods in place, \texttt{watch\_for\_events()} can now be rewritten. Whenever a new state is intended to completely replace the current one, \texttt{replace\_state()} is used. This applies to the transitions triggered by \texttt{START} and \texttt{PLAY}.
 

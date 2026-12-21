@@ -1,15 +1,16 @@
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Defender(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/defender01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (30, 30))
         self.rect = pygame.FRect(self.image.get_rect())
         self.rect.centerx = cfg.WINDOW.centerx
@@ -17,7 +18,7 @@ class Defender(pygame.sprite.Sprite):
         self.speed = 300
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "newpos":        # Compute new position§\label{srcInvader06e01}§
                 self.rect.move_ip(self.speed * cfg.DELTATIME, 0)
             elif kwargs["action"] == "direction":   # Change direction§\label{srcInvader06e02}§
@@ -31,14 +32,14 @@ class Border(pygame.sprite.Sprite):
 
     def __init__(self, leftright: str) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/brick01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("brick01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (35, cfg.WINDOW.height))
         self.rect = self.image.get_rect()
         if leftright == "right":
             self.rect.left = cfg.WINDOW.width - self.rect.width
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()

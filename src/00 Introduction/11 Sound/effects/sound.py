@@ -1,17 +1,21 @@
-import config as cfg
 import pygame
 from pygame.constants import K_ESCAPE, KEYDOWN, QUIT
 
+import config as cfg
+
 
 class Game:
+    
     def __init__(self) -> None:
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title='Sound Background Music')  
         self.screen = self.window.get_surface()
         self.clock = pygame.time.Clock()
         self.font_bigsize = pygame.font.Font(pygame.font.get_default_font(), 40)
+        self.font_small = pygame.font.Font(pygame.font.get_default_font(), 18)
         self.running = True
         self.pause = False
+        self.status = "Left: Plopp | Right: Glas"
         self.sounds()
 
     def sounds(self) -> None:
@@ -27,8 +31,10 @@ class Game:
                     self.running = False
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 1:                       # left
-                    self.bubble.play()                      # §\label{srcSound0103}§    
+                    self.status = "Plopp played"
+                    self.bubble.play()                      # §\label{srcSound0103}§
                 elif event.button == 3:                     # right
+                    self.status = "Glas played"
                     self.clash.play()                       # §\label{srcSound0104}§
                 elif event.button == 4:                     # up
                     self.volume_alter(0.05)
@@ -43,12 +49,16 @@ class Game:
         self.clash.set_volume(volume)
 
     def draw(self) -> None:
-        self.screen.fill("black")
+        self.screen.fill("lightgreen")
         volume = self.bubble.get_volume()                   # For both§\label{srcSound0105}§
-        volume_surface = self.font_bigsize.render(f"Lautstärke: {volume:3.2f}", True, "red")
+        volume_surface = self.font_bigsize.render(f"Volume: {volume:3.2f}", True, "red")
         volume_rect = volume_surface.get_rect()
         volume_rect.center = cfg.WINDOW.center
         self.screen.blit(volume_surface, volume_rect)
+        status_surface = self.font_small.render(self.status, True, "black")
+        status_rect = status_surface.get_rect()
+        status_rect.center = (cfg.WINDOW.centerx, cfg.WINDOW.centery + 50)
+        self.screen.blit(status_surface, status_rect)
         self.window.flip()
 
     def update(self):
@@ -62,7 +72,6 @@ class Game:
             self.draw()
             self.clock.tick(cfg.FPS)
         pygame.quit()
-
 
 
 

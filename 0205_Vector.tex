@@ -25,7 +25,7 @@ By the end of this chapter, you should be ready to use vectors to bring your own
 \subsubsection*{Start from Scratch}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v0101}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v0101}
 \end{diskbox}
 
 We start with some very simple code. The \texttt{config.py} file contains just a few basic settings.
@@ -42,7 +42,7 @@ We start with some very simple code. The \texttt{config.py} file contains just a
 		\myfigure{vector01.png}{0.3}{Vectors -- 1st version}{picVector01}%
 	\end{center}%
 \end{wrapfigure}%
-The constructor of Asteroid creates a transparent image and draws a closed, gray polygon on it -- the asteroid itself.
+\texttt{\_\_init\_\_()} in \texttt{Asteroid} creates a transparent image and draws a closed, gray polygon on it -- the asteroid itself.
 
 Next, the asteroid is positioned as usual, and its horizontal and vertical velocity components are stored in \texttt{speed}. 
 
@@ -50,18 +50,21 @@ The \texttt{update()} method then calculates the new position and repositions th
 
 We have already introduced and discussed this kind of logic earlier.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v0101/asteroids.py}{9}{30}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Asteroid}}{srcVectorAsteroid0101}
+\lstsource{src/01 Techniques/05 Working with Vectors/v0101/asteroids.py}{8}{29}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Asteroid}}{srcVectorAsteroid0101}
 
 The code in \texttt{Game} follows the pattern we have used several times already. Everything here should look familiar by now; this is just the simple starting point we will build on as we explore the next topics.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v0101/asteroids.py}{33}{71}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game}}{srcVectorAsteroidGame0101}
+\lstsource{src/01 Techniques/05 Working with Vectors/v0101/asteroids.py}{32}{70}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game}}{srcVectorAsteroidGame0101}
 
+\begin{youtubebox}[Vectors, \texttt{v0101/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=BzG5TzfnxUwnS81b&t=8}
+\end{youtubebox}
 
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{More Asteroids}
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v0102}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v0102}
 \end{diskbox}
 
 \begin{wrapfigure}[12]{l}{7.0cm}%
@@ -70,38 +73,43 @@ The code in \texttt{Game} follows the pattern we have used several times already
 		\myfigure{vector02.png}{0.3}{Vectors -- five asteroids}{picVector02}%
 	\end{center}%
 \end{wrapfigure}%
-Let's add our first feature: pressing \keys{SPACE} should create several asteroids with different sizes and velocities.
+Let's add our first feature: pressing \keys{1}, \keys{2}, \keys{3}, \keys{4}, and~\keys{5} creates asteroids of different size and velocities and \keys{SPACE} should delete the last recent created asteroid.
 
-You can see the five different asteroids in \abbref{picVector02}. They differ only in how they move (their direction and speed), but not in appearance.
+You can see the five different asteroids in \abbref{picVector02}. They differ only in how they move (their direction and speed).
 
-First, we add a class-level list containing the polygon data. Since this information is shared by all asteroids, defining it in the constructor would waste memory and processing time. 
+First, we add a class-level list containing the polygon data. Since this information is shared by all asteroids, defining it in \texttt{\_\_init\_\_()} would waste memory and processing time. 
 
 Each entry contains a size (30, 45, 60, 75, or 90) and a list of coordinate pairs that define the polygon.
 
-The constructor now takes a \texttt{number} parameter, which selects one of the five asteroid designs. The parameter value is not checked. Creating the Surface object and drawing the asteroid work just as before.
+\texttt{\_\_init\_\_()} now takes a \texttt{number} parameter, which selects one of the five asteroid designs. The parameter value is not checked. Creating the Surface object and drawing the asteroid work just as before.
 
 The asteroid now always starts at the center of the screen, while its horizontal and vertical velocity components are chosen randomly.
 
 The two entries in \texttt{speed} together form the velocity vector. Its direction depends on the signs and the ratio of its components, while its magnitude is calculated using the \gls{pythagoreantheorem} (\abbref[vref]{picVectorSpeedComponents}). In the current code, \texttt{randint(250, 250)} always returns~250. Only the signs are random, so all asteroids move diagonally at the same speed of $250\sqrt{2}\approx\SI{353.6}{\pxsec}$.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{10}{32}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Asteroid}}{srcVectorAsteroidShape0102}
+\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{9}{31}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Asteroid}}{srcVectorAsteroidShape0102}
 
-There is nothing particularly exciting in the \texttt{Game} constructor, apart from the rather unexpected dictionary \texttt{self.size\_by\_key}. Bear with me -- I will explain what it is for in a moment.
+There is nothing particularly exciting in \texttt{Game.\_\_init\_\_()}, apart from the rather unexpected dictionary \texttt{self.size\_by\_key}. Bear with me -- I will explain what it is for in a moment.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{46}{61}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit0102}
+\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{45}{61}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit0102}
 
-Nothing has changed in \texttt{run()}, but there are some updates to \texttt{watch\_for\_events()}. Pressing \keys{SPACE} removes the oldest asteroid, as long as there is still one in the list.
+Nothing has changed in \texttt{run()}, but there are some updates to \texttt{watch\_for\_events()}. Pressing \keys{SPACE} removes the newest asteroid, as long as there is still one in the list.
 
-Next, we want the keys \keys{1} to \keys{5} to create asteroids~0 to~4, respectively. We could write five (!) \texttt{elif} branches, or we could use the \texttt{size\_by\_key} dictionary defined above. Its keys are \texttt{pygame.K\_1} to \texttt{pygame.K\_5}, which are exactly the values we receive in \texttt{event.key}. We can therefore use \texttt{event.key} to look up the matching asteroid number directly. I find this more elegant than all those \texttt{elif} branches.
+Next, we want the keys \keys{1} to \keys{5} to create asteroids~0 to~4, respectively. We could write five (!) \texttt{elif} branches, or we could use the \texttt{size\_by\_key} dictionary defined above. Its keys are \texttt{pygame.K\_1} to \texttt{pygame.K\_5}, which are exactly the values we receive in \texttt{event.key}. We can therefore use \texttt{event.key} to look up the matching asteroid number directly. I find this more elegant than all those \texttt{elif} branches.\pygindex{K\_1|underline}\pygindex{K\_5|underline}
 
 Give it a try: you can now create as many asteroids as you like and remove them again.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{75}{88}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch0102}
+\lstsource{src/01 Techniques/05 Working with Vectors/v0102/asteroids.py}{74}{87}{python}{Asteroids (\reqref{reqVectorStart}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch0102}
+
+\begin{youtubebox}[Vectors, \texttt{v0102/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=DuZclHoOQKKEB1Cy&t=29}
+\end{youtubebox}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Visual Aids (Direction and Speed)}\label{secVectorHelplines}
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v02}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v02}
 \end{diskbox}
 
 \br{Visual Aids}{reqVectorHelplines}
@@ -247,19 +255,21 @@ $|\vec v| = \sqrt{totalspeed^2 + 0^2} = \sqrt{totalspeed^2} = totalspeed$
 
 Next, \texttt{pygame.math.Vector2.rotate()}\pygindex{math!Vector2!rotate()}\randnotiz{rotate()} rotates this vector through the angle~$\alpha$. This applies exactly the calculations shown in formula~\ref{eqn_vx} for~$v_x$ and formula~\ref{eqn_vy} for~$v_y$. Without having to do the maths ourselves, \texttt{self.speed} now contains the correct velocity vector~$\vec v$, with the chosen speed~$|\vec v|$ and direction~$\alpha$.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{24}{33}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit02}
+\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{23}{32}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit02}
 
 Vectors also make the \texttt{update()} method in \texttt{Asteroid} simpler. First, we store the asteroid's center position in a \texttt{Vector2} object. In \zeiref{asteroid0205}, we update this position by adding \texttt{speed * DELTATIME}. Then, in \zeiref{asteroid0206}, we assign the new position to the center of the sprite's \texttt{self.rect}. Everything else stays the same.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{35}{46}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.update()}}{srcVectorAsteroidUpdate02}
+\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{34}{45}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.update()}}{srcVectorAsteroidUpdate02}
 
 I also added the helper method \texttt{draw\_velocity()}, which can display the speed and direction as a red arrow whenever we want. It makes the velocity vector visible by drawing an arrow from the asteroid's center. The arrow points in the direction of movement, and its length is proportional to the speed. The \texttt{surface} parameter specifies where the arrow should be drawn; in our case, this will be the \texttt{screen}.
+
+\subsubsection*{A Closer Look: Calculating and Drawing Arrowheads}
 
 \begin{hintbox}
 	This next part can get a little tricky. Keep an eye on \abbref[vref]{picVectorDrawVelocity} as you read along.
 \end{hintbox}
 
-First, we store the asteroid's center in \texttt{start} as a \texttt{Vector2}. Next, \texttt{self.speed.normalize()}\pygindex{math!Vector2!normalize()}\randnotiz{normalize()} creates a unit vector, which we store in \texttt{direction}. The original vector \texttt{self.speed} stays unchanged. We will use this unit vector in a moment to keep the arrowhead the same size, regardless of the speed.
+First, we store the asteroid's center in \texttt{start} as a \texttt{Vector2}. Next, \texttt{self.speed.normalize()}\pygindex{math!Vector2!normalize()|underline}\randnotiz{normalize()} creates a unit vector, which we store in \texttt{direction}. The original vector \texttt{self.speed} stays unchanged. We will use this unit vector in a moment to keep the arrowhead the same size, regardless of the speed.
 
 We calculate the arrow's endpoint with \texttt{start + self.speed * 0.15}. This multiplication scales the velocity vector to a suitable length for drawing. At a speed of \SI{200}{\pxsec}, for example, the arrow is \SI{30}{\pixel} long. You can think of it as the distance the asteroid would travel in \SI{0.15}{\second} at a constant velocity.
 
@@ -273,11 +283,11 @@ The arrowhead needs three corner points. The first is the endpoint \texttt{end},
 \end{wrapfigure}%
 Now we need a sideways offset. To get it, we turn the unit vector through a right angle using \texttt{direction.rotate(90)} and multiply it by~4. The resulting vector, \texttt{arrow\_side}, is perpendicular to the direction of movement and has a length of \SI{4}{\pixel}. Adding this vector to \texttt{arrow\_base} and subtracting it from \texttt{arrow\_base} gives us the two side corners. Our triangular arrowhead is therefore \SI{7}{\pixel} long and \SI{8}{\pixel} wide at its base.
 
-Finally, \texttt{pygame.draw.line()} draws the red arrow shaft with a line width of two pixels. Then \texttt{pygame.draw.polygon()} draws the filled arrowhead using the three points \texttt{end}, \texttt{arrow\_base + arrow\_side}, and \texttt{arrow\_base - arrow\_side}.
+Finally, \texttt{pygame.draw.line()} draws the red arrow shaft with a line width of two pixels. Then \texttt{pygame.draw.polygon()} draws the filled arrowhead using the three points \texttt{end}, \texttt{arrow\_base + arrow\_side}, and \texttt{arrow\_base - arrow\_side}.\pygindex{draw!line()}\pygindex{draw!polygon()}
 
 Normalization requires the velocity vector to have a length greater than~0. Here, the randomly chosen speed from~$[100,250]$ guarantees this.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{48}{59}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.draw\_velocity()}}{srcVectorAsteroidDrawVelocity02}
+\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{47}{58}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Asteroid.draw\_velocity()}}{srcVectorAsteroidDrawVelocity02}
 
 \begin{figure}[htbp]
 	\centering
@@ -348,22 +358,28 @@ Normalization requires the velocity vector to have a length greater than~0. Here
 
 All that is left is to let us switch the arrow display on and off. The flag itself is defined in \texttt{config.py}.
 
+\newpage
 \lstsource{src/01 Techniques/05 Working with Vectors/v02/config.py}{1}{14}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{config.py}}{srcVectorConfig02}
 
-Next, we extend \texttt{watch\_for\_events()} to handle presses of \keys{F2}.
+\subsubsection*{Back to the Main Topic}
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{98}{99}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Game.watch\_for\_events()}}{srcVectorAsteroidWatch02}
+Next, we extend \texttt{watch\_for\_events()} to handle presses of \keys{F1}.
+
+\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{97}{98}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Game.watch\_for\_events()}}{srcVectorAsteroidWatch02}
 
 We then check this flag in \texttt{draw()} to decide whether to show the arrows.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{111}{117}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Game.draw()}}{srcVectorAsteroidDraw02}
+\lstsource{src/01 Techniques/05 Working with Vectors/v02/asteroids.py}{110}{116}{python}{Asteroids (\reqref{reqVectorHelplines}) -- \texttt{Game.draw()}}{srcVectorAsteroidDraw02}
 
-\newpage
+\begin{youtubebox}[Vectors: visual aids, \texttt{v02/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=IkqGPx1y7wOQNFeQ&t=59}
+\end{youtubebox}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Spaceship with Discrete Rotation}\label{secVectorSpaceshipRotationSkip}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v03}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v03}
 \end{diskbox}
 
 \br{Spaceship with Rotation}{reqVectorSpaceshipRotationSkip}
@@ -373,7 +389,7 @@ Now I would like to add a spaceship and control it using the arrow keys.
 	\item \keys{$\rightarrow$} turns the spaceship \SI{15}{\degree} to the right.
 	\item \keys{$\uparrow$} accelerates the spaceship at \SI{200}{$\pixel\per\second  ^2$}.
 \end{enumerate}
-A stream of particles should make the thrust visible. As with the asteroids, there should also be a velocity display that we can switch on and off using \keys{F1}.
+A stream of particles should make the thrust visible. As with the asteroids, there should also be a velocity display that we can switch using \keys{F1}.
 \er
 
 That is quite a few new features for our program. So let's start with the smallest one: the particles emitted when the spaceship accelerates.
@@ -384,7 +400,7 @@ The particles are emitted by the spaceship, so they need its position and veloci
 	We could have passed the spaceship itself instead. By passing just the position and velocity, we keep the particle class more general, so we can reuse it wherever we need a stream of particles.
 \end{hintbox}
 
-Each particle uses a \texttt{Surface} object that is \SI{6}{\pixel} wide and \SI{6}{\pixel} high. Its center is set to the position passed to the constructor. The particle's lifetime is chosen randomly from $[\SI{0.4}{\second}, \SI{0.9}{\second}]$. We store its remaining lifetime in \texttt{self.remaining}. On each call to \texttt{update()}, this value is reduced by \texttt{cfg.DELTATIME} until it eventually reaches a value~$\leq~0$. At that point, \texttt{kill()}\pygindex{sprite!Sprite!kill()}\randnotiz{kill()} removes the sprite from its groups.
+Each particle uses a \texttt{Surface} object that is \SI{6}{\pixel} wide and \SI{6}{\pixel} high. Its center is set to the position passed to \texttt{\_\_init\_\_()}. The particle's lifetime is chosen randomly from $[\SI{0.4}{\second}, \SI{0.9}{\second}]$. We store its remaining lifetime in \texttt{self.remaining}. On each call to \texttt{update()}, this value is reduced by \texttt{cfg.DELTATIME} until it eventually reaches a value~$\leq~0$. At that point, \texttt{kill()}\pygindex{sprite!Sprite!kill()}\randnotiz{kill()} removes the sprite from its groups.
 
 \begin{hintbox}
 	Let's take a closer look at \zeiref{asteroid0304}. This line is a good example of how \texttt{Vector2} makes our code simpler. To move the particle, we need to change its position both horizontally and vertically. Without vectors, we would normally do two separate calculations: one for the x-coordinate and one for the y-coordinate. With \texttt{Vector2}, we can combine both calculations in a single expression.
@@ -427,19 +443,32 @@ At \texttt{progress == 0}, we get the starting value; at \texttt{progress == 1},
 
 Next, \zeiref{asteroid0303} clears the old image to make it fully transparent, then draws a centered circle with a radius of \SI{3}{\pixel} in the calculated color. Finally, the opacity of the entire particle image is adjusted. At the start, the particle is fully opaque, with an $\alpha$ value of~255. As its remaining lifetime decreases, this value drops towards~0. The particle therefore becomes more yellow and more transparent until \texttt{update()} removes it from its sprite group.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{49}{80}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Particle}}{srcVectorAsteroidParticle02}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{48}{79}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Particle}}{srcVectorAsteroidParticle02}
 
-Now let's move on to the spaceship. Its constructor works just like the one in \texttt{Asteroid} (see \srcref[vref]{srcVectorAsteroidInit02}): we draw a triangle pointing forwards on a $\SI{40}{\pixel} \times \SI{40}{\pixel}$ surface. The new additions are the particle list \texttt{particle}, so the spaceship can add particles directly to it, the current rotation \texttt{rotation}, and the current thrust acceleration \texttt{thrust}.
+We can also take a shortcut when calculating the color gradient by using the built-in method \texttt{pygame.Color.lerp()}\pygindex{Color!lerp()}\randnotiz{lerp()}:
+\begin{codebox}
+def update_color(self) -> None:
+    if self.remaining <= 0:
+        return
+    progress = 1 - self.remaining / self.lifetime
+    color = pygame.Color(self.start_color).lerp(pygame.Color(self.end_color), progress)
+    self.image.fill((0, 0, 0, 0))
+    pygame.draw.circle(self.image, color, (3, 3), 3)
+    self.image.set_alpha(int(255 * self.remaining / self.lifetime))
+\end{codebox}
+\texttt{Color.lerp()} handles the linear interpolation: at \texttt{progress = 0}, we get the start color; at \texttt{progress = 1}, we get the end color. The additional fading based on the remaining lifetime stays the same. There is one small difference: \texttt{lerp()} rounds the channel values, whereas the previous \texttt{int()} simply discards the fractional part. Individual color channels may therefore differ by~1, but the gradient itself remains the same.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{83}{95}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit03}
+Now let's move on to the spaceship. Its \texttt{\_\_init\_\_()} works just like the one in \texttt{Asteroid} (see \srcref[vref]{srcVectorAsteroidInit02}): we draw a triangle pointing forwards on a $\SI{40}{\pixel} \times \SI{40}{\pixel}$ surface. The new additions are the particle list \texttt{particle}, so the spaceship can add particles directly to it, the current rotation \texttt{rotation}, and the current thrust acceleration \texttt{thrust}.
+
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{82}{94}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit03}
 
 As usual, the \texttt{update()} method receives control commands and uses them to change the spaceship's state. These commands are passed as keyword arguments, which arrive in the \texttt{kwargs} dictionary. For example, we can trigger a turn with
 \begin{codebox}
-	update(rotate="left")
+    update(rotate="left")
 \end{codebox}
 or switch on the thrust with
 \begin{codebox}
-	update(action="thrust")
+    update(action="thrust")
 \end{codebox}
 
 First, the method checks whether the key \verb+"rotate"+ was passed. Its value determines the direction of rotation: \verb+"left"+ sets \texttt{self.rotation} to the negative value of \texttt{cfg.ROTATION\_SPEED}, while \verb+"right"+ sets it to the positive value. The command \verb+"stop"+ sets this value to~0. Then \texttt{self.rotation} is added to the current angle, \texttt{self.angle}.
@@ -448,7 +477,7 @@ The calculation in \zeiref{asteroid0305} keeps the angle in the range from~\SI{0
 
 Next, the method checks for an \verb+"action"+ command. The value \verb+"thrust"+ activates the engine by setting \texttt{self.thrust} to \texttt{cfg.THRUST}. The command \verb+"unthrust"+ switches the thrust off again. This does not change the existing velocity: the spaceship keeps drifting due to its inertia.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{97}{113}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.update()}}{srcVectorSpaceshipUpdate03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{96}{112}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.update()}}{srcVectorSpaceshipUpdate03}
 
 Finally, the command \verb+"move"+ calls the \texttt{move()} method. This method calculates the direction from the angle, creates thrust particles when needed, and updates the velocity and position. \texttt{Vector2} plays a central role here: directions, velocities, and positions can each be handled as a pair of related values. \texttt{move()} also takes care of displaying the rotated spaceship and wrapping it around the screen edges.
 
@@ -456,28 +485,27 @@ This makes \texttt{update()} the central entry point for control commands, while
 
 First, \zeiref{asteroid0306} calculates the direction the spaceship is facing. 
 \begin{codebox}
-	direction = pygame.Vector2(0, -1).rotate(self.angle)
+    direction = pygame.Vector2(0, -1).rotate(self.angle)
 \end{codebox}
 The vector $(0, -1)$ points straight up on the screen because the y-coordinate increases downwards. This matches the original orientation of our drawn triangle. Calling \texttt{rotate(self.angle)} creates a new vector rotated through the current angle. At \SI{90}{\degree}, for example, it points to the right. Its length stays at~1 during rotation, so \texttt{direction} represents only a direction.
 
 When the engine is on, we first calculate the starting position of a thrust particle (\zeiref{asteroid0307}). 
 \begin{codebox}
-	position = pygame.Vector2(self.rect.center) - direction * 15
+    position = pygame.Vector2(self.rect.center) - direction * 15
 \end{codebox}
 The spaceship's center is converted to a \texttt{Vector2}. The expression \texttt{direction * 15} gives us a vector pointing~\SI{15}{\pixel} in the direction the spaceship is facing. Since we subtract this vector from the center, the resulting position is~\SI{15}{\pixel} \emph{behind} the center. This makes the particle emission automatically follow every turn of the spaceship.
 
 The particle's velocity is also calculated using vectors, in \zeiref{asteroid0308}. 
 \begin{codebox}
-	speed = self.speed - direction.rotate(uniform(-30, 30)) * uniform(100, 180)
+    speed = self.speed - direction.rotate(uniform(-30, 30)) * uniform(100, 180)
 \end{codebox}
 We start with the spaceship's current velocity (\texttt{self.speed}), which the emitted particle initially inherits. From this, we subtract an extra velocity pointing roughly in the direction the spaceship is facing. This gives the particle a backwards motion relative to the spaceship.
 
 A random rotation between~\SI{-30}{\degree} and~\SI{30}{\degree} spreads out the emission direction. A second random number sets the ejection speed between~100 and \SI{180}{\pxsec}. Together, these create a fan-shaped stream of particles. A particle does not necessarily move backwards on the screen: if the spaceship is already moving forwards very quickly, the particle may also keep moving forwards, while falling behind the ship.
 
-\newpage
 In \zeiref{asteroid0309}, we update the velocity \texttt{self.speed}. 
 \begin{codebox}
-	self.speed += direction * self.thrust * cfg.DELTATIME
+    self.speed += direction * self.thrust * cfg.DELTATIME
 \end{codebox}
 The direction vector is multiplied by the thrust strength. Since \texttt{self.thrust} represents an acceleration in~$px/s^2$, this gives us an acceleration vector pointing in the direction the spaceship is facing. Multiplying this by the elapsed time then gives us the change in velocity for the current frame:
 \[
@@ -490,30 +518,28 @@ This change is added to the existing velocity. That is essential to how the spac
 
 The next line uses this updated velocity to calculate the new position. 
 \begin{codebox}
-	position = pygame.Vector2(self.rect.center) + self.speed * cfg.DELTATIME
+    position = pygame.Vector2(self.rect.center) + self.speed * cfg.DELTATIME
 \end{codebox}
 Multiplying velocity by elapsed time gives us the displacement for the current frame, which we add to the previous position. \texttt{Vector2} handles both coordinates together: the x-component determines the horizontal movement, and the y-component determines the vertical movement.
 
 Next, the original spaceship image is rotated to match the direction it is facing (see \zeiref{asteroid0310}). 
 \begin{codebox}
-	self.image = pygame.transform.rotate(self.original_image, -self.angle)
+    self.image = pygame.transform.rotate(self.original_image, -self.angle)
 \end{codebox}
-The negative sign compensates for the different rotation directions of \texttt{Vector2.rotate()}\pygindex{math!Vector2!rotate()} in screen coordinates and \texttt{pygame.transform.rotate()}\pygindex{transform!rotate()}. This makes the triangle's tip point in the same direction as \texttt{direction}. Since rotating the image can change its dimensions, we create a new \texttt{FRect} and center it at the position calculated earlier. This also preserves fractional coordinates.
+The negative sign compensates for the different rotation directions of \texttt{Vector2.rotate()}\pygindex{math!Vector2!rotate()|underline} in screen coordinates and \texttt{pygame.transform.rotate()}\pygindex{transform!rotate()}. This makes the triangle's tip point in the same direction as \texttt{direction}. Since rotating the image can change its dimensions, we create a new \texttt{FRect} and center it at the position calculated earlier. This also preserves fractional coordinates.
 
 This method clearly shows that the direction the spaceship faces and the direction it travels are two different things: \texttt{direction} describes where the spaceship is pointing and which way its thrust acts. \texttt{self.speed}, on the other hand, describes where it is actually going and how fast. The way these two work together creates that familiar \emph{Asteroids} flight feel.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{115}{132}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{114}{131}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove03}
 
-All that is left is to integrate this into \texttt{Game}. In \zeiref{asteroid0311}, we create the particle group, followed immediately by the \texttt{Spaceship} object as the sole sprite in a \texttt{GroupSingle}.. 
+All that is left is to integrate this into \texttt{Game}. In \zeiref{asteroid0311}, we create the particle group, followed immediately by the \texttt{Spaceship} object as the sole sprite in a \texttt{GroupSingle}.\pygindex{sprite!GroupSingle} 
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{135}{152}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{134}{151}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit03}
 
 The \texttt{watch\_for\_events()} method now needs to catch and forward the spaceship's control commands. To keep things simple, the first line assigns the spaceship to the local variable spaceship. This saves some typing and also avoids type-checking issues.
 
 From \zeiref{asteroid0313} onwards, the spaceship's control commands are passed to the \texttt{update()} method of \texttt{Spaceship}. Releasing the relevant keys then stops the corresponding action.
 
-
-% Requires \usepackage{array} in the preamble.
 \begin{longtable}{>{\ttfamily}l>{\ttfamily}ll}
 	\caption{Control the spaceship using the keyboard events (1)}
 	\label{tabAsteroidsEvents1}\\
@@ -547,11 +573,11 @@ From \zeiref{asteroid0313} onwards, the spaceship's control commands are passed 
 	KEYUP & K\_UP & Switch off the spaceship's thrust. \\
 \end{longtable}
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{167}{191}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{166}{191}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch03}
 
 \begin{wrapfigure}[12]{r}{7.0cm}%
 	\begin{center}%
-		\vspace{-2em}%
+		\vspace{-1em}%
 		\myfigure{vector04.png}{0.3}{Vectors -- spaceship}{picVector04}%
 	\end{center}%
 \end{wrapfigure}%
@@ -561,19 +587,23 @@ So I moved \texttt{draw\_velocity()} to \texttt{Game}. I also added a check of t
 
 This also makes sense for the display: a vector of length~0 gives us no red arrow to draw. It represents zero speed and has no defined direction.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{211}{223}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.draw\_velocity()}}{srcVectorGameDrawVolocity03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{209}{221}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.draw\_velocity()}}{srcVectorGameDrawVolocity03}
 
 Now we just need to add this to \texttt{draw()}. Lines~\ref{asteroid0315} and~\ref{asteroid0316} draw the particles and the spaceship. Note that lines~\ref{asteroid0317} and~\ref{asteroid0318} call \texttt{draw\_velocity()} from the \texttt{Game} class, rather than methods from \texttt{Asteroid} or \texttt{Spaceship}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{200}{209}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.draw()}}{srcVectorGameDraw03}
+\lstsource{src/01 Techniques/05 Working with Vectors/v03/asteroids.py}{198}{207}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationSkip}) -- \texttt{Game.draw()}}{srcVectorGameDraw03}
 
 In \abbref[vref]{picVector04}, you can see the spaceship on the right, along with its particle trail and direction vector.
+
+\begin{youtubebox}[Vectors: discrete rotation, \texttt{v03/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=byMvw_AdoMYOtA9c&t=89}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Spaceship with Continuous Rotation and Stop Function}\label{secVectorSpaceshipRotationStop}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v04}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v04}
 \end{diskbox}
 
 \br{Continuous rotation + stop function}{reqVectorSpaceshipRotationStop}
@@ -588,12 +618,11 @@ In version~04, we add two features to our spaceship's controls: continuous rotat
 
 Let's start with continuous rotation. First, the meaning of \texttt{ROTATION\_SPEED} in \texttt{config.py} changes. In version~03, each turn command added \SI{15}{\degree} directly to the angle or subtracted it. This made the spaceship turn in fixed steps. In version~04, the value~180 represents an actual angular velocity of \SI{180}{\degree\per\second}.
 
-\newpage
 \lstsource{src/01 Techniques/05 Working with Vectors/v04/config.py}{7}{9}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{config.py}}{srcVectorConfig04}
 
 The \texttt{rotate()} method now handles the actual rotation. A control command first sets the desired direction: a negative value means turning left, and a positive value means turning right. Releasing either of the two arrow keys sets the angular velocity back to~0. In \zeiref{asteroid0401}, the change in angle is calculated as follows:
 \begin{codebox}
-	self.angle += self.rotation * cfg.DELTATIME
+    self.angle += self.rotation * cfg.DELTATIME
 \end{codebox}
 
 At 60~frames per second ($\Delta t \approx 1/60$) and an angular velocity of 180~degrees per second, for example, the angle changes by about 3~degrees per frame:
@@ -608,25 +637,25 @@ If a frame takes longer, the change in angle is larger accordingly. Rotation the
 
 Since \texttt{move()} calls \texttt{rotate()} every frame, the spaceship keeps turning as long as a rotation direction is set. The expression in \zeiref{asteroid0402}
 \begin{codebox}
-	self.angle %= 360
+    self.angle %= 360
 \end{codebox}
 keeps the angle in the range from~\SI{0}{\degree} up to, but not including,~\SI{360}{\degree}. The spaceship image is then rotated to match.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{117}{127}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.rotate()}}{srcVectorSpaceshipRotate04}
+\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{113}{123}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.rotate()}}{srcVectorSpaceshipRotate04}
 
 The second addition is the automatic stopping function. Pressing \keys{$\downarrow$} toggles the \texttt{self.is\_stopping} flag. While this mode is active, the spaceship appears green, and \texttt{move()} calls \texttt{stop()} every frame.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{129}{136}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove04}
+\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{125}{132}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove04}
 
 The spaceship should slow down by applying thrust against its direction of travel. First, it needs to work out how fast it is moving and which way to turn for braking. Its current velocity is already stored as a vector in \texttt{self.speed}. With
 \begin{codebox}
-	speed = self.speed.length()
+    speed = self.speed.length()
 \end{codebox}
 we find its length in \zeiref{asteroid0403} -- the speed in pixels per second, regardless of the direction of travel. Without \texttt{Vector2}, we would have to add the squares of the two velocity components and then take the square root.
 
 If the speed is at most~\SI{10}{\pxsec} -- slow enough for our purposes -- we consider the braking maneuver complete and set the velocity \emph{exactly} to~0 in \zeiref{asteroid0404}:
 \begin{codebox}
-	self.speed = pygame.Vector2(0, 0)
+    self.speed = pygame.Vector2(0, 0)
 \end{codebox}
 
 The zero vector sets both velocity components to zero at once. We also switch off rotation and thrust and leave stopping mode. This small threshold prevents the spaceship from endlessly trying to correct an ever smaller remaining velocity.
@@ -642,7 +671,7 @@ We then use \texttt{angle\_to()}\pygindex{math!Vector2!angle\_to()|underline}\ra
 
 Next, the code works out how far the spaceship still needs to turn:
 \begin{codebox}
-	angle_difference = (target_angle - self.angle + 180) % 360 - 180
+    angle_difference = (target_angle - self.angle + 180) % 360 - 180
 \end{codebox}
 
 This calculation puts the angle difference in the range from~\SI{-180}{\degree} up to, but not including,~\SI{180}{\degree}. This lets us choose the shorter way around. For example, if the current orientation is~\SI{350}{\degree} and the target is~\SI{10}{\degree}, the spaceship only needs to turn~\SI{20}{\degree} to the right.
@@ -654,17 +683,19 @@ In \zeiref{asteroid0406}, we also use the angular velocity and elapsed time to c
 
 Once the remaining angle difference is no more than twice this value, the spaceship snaps to the target angle, stops turning, and switches on the thrust. Otherwise, it keeps turning right or left, depending on the sign of the angle difference.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{158}{176}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.stop()}}{srcVectorSpaceshipStop04}
+\newpage
+\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{154}{172}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.stop()}}{srcVectorSpaceshipStop04}
 
 The braking uses the same vector calculation as normal acceleration (\zeiref{asteroid0407} + \zeiref{asteroid0408}):
 \begin{codebox}
-	direction = pygame.Vector2(0, -1).rotate(self.angle)
-	...
-	self.speed += direction * self.thrust * cfg.DELTATIME
+    direction = pygame.Vector2(0, -1).rotate(self.angle)
+    ...
+    self.speed += direction * self.thrust * cfg.DELTATIME
 \end{codebox}
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{148}{156}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.thrusting()}}{srcVectorSpaceshipThrusting04}
+\lstsource{src/01 Techniques/05 Working with Vectors/v04/asteroids.py}{144}{152}{python}{Asteroids (\reqref{reqVectorSpaceshipRotationStop}) -- \texttt{Spaceship.thrusting()}}{srcVectorSpaceshipThrusting04}
 
+\newpage
 \begin{hintbox}[Summary]
 	\begin{wrapfigure}[12]{r}{7.0cm}%
 		\begin{center}%
@@ -681,11 +712,15 @@ The braking uses the same vector calculation as normal acceleration (\zeiref{ast
 	\textbf{\texttt{Vector2} ties these tasks together by providing a consistent way to represent direction and velocity.}
 \end{hintbox}
 
+\begin{youtubebox}[Vectors: continuous rotation and stop function, \texttt{v04/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=hncIqNp6K-JdRisH&t=152}
+\end{youtubebox}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Bullets and Maximum Speed}\label{secVectorBullets}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v05}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v05}
 \end{diskbox}
 
 \br{Bullets + maximum speed}{reqVectorBullets}
@@ -698,53 +733,53 @@ The braking uses the same vector calculation as normal acceleration (\zeiref{ast
 
 Let's start with a few small changes in \texttt{config.py}. In \zeiref{asteroid0501}, we set the spaceship's speed limit with
 \begin{codebox}
-	MAX_SPEED = 600
+    MAX_SPEED = 600
 \end{codebox}
 
 and in \zeiref{asteroid0502}, we define the bullet's firing speed with
 \begin{codebox}
-	BULLET_SPEED = 250
+    BULLET_SPEED = 250
 \end{codebox}
 \lstsource{src/01 Techniques/05 Working with Vectors/v05/config.py}{1}{99}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{config.py}}{srcVectorConfig05}
 
-Following the \gls{topdownparadigm}, we will start in \texttt{Game}. We create a sprite group for the bullets, just as we did for the particles (\zeiref{asteroid0503}). In the next line, we pass this group to the spaceship as the second argument. Of course, this means we will also need to update the constructor signature of \texttt{Spaceship}.
+Following the \gls{topdownparadigm}, we will start in \texttt{Game}. We create a sprite group for the bullets, just as we did for the particles (\zeiref{asteroid0503}). In the next line, we pass this group to the spaceship as the second argument. Of course, this means we will also need to update the signature of \texttt{\_\_init\_\_()} of \texttt{Spaceship}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{210}{228}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{206}{224}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit05}
 
 In \texttt{watch\_for\_events()}, \zeiref{asteroid0504} detects a press of~\keys{F} and sends the \verb#"fire"# command to the spaceship through \texttt{update()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{266}{270}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatchForEvents05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{264}{265}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatchForEvents05}
 
 I'll leave adding the corresponding lines to \texttt{update()} and \texttt{draw()} in \texttt{Game} to you -- by now, that should come naturally ;-)
 
 Now for the additions to \texttt{Spaceship}. As mentioned above, we update the signature of \texttt{\_\_init\_\_()} (\zeiref{asteroid0507}) and store the bullet sprite group in an attribute (\zeiref{asteroid0508}).
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{101}{122}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{97}{118}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit05}
 
 When \texttt{update()} receives the \verb#"fire"# command (\zeiref{asteroid0509}), it calls \texttt{fire()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{124}{138}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.update()}}{srcVectorSpaceshipUpdate05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{120}{134}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.update()}}{srcVectorSpaceshipUpdate05}
 
 And now we have reached the part that actually fires a bullet! The \texttt{fire()} method starts by calculating the firing direction:
 \begin{codebox}
-	direction = pygame.Vector2(0, -1).rotate(self.angle)
+    direction = pygame.Vector2(0, -1).rotate(self.angle)
 \end{codebox}
 
 The vector $(0, -1)$ points upwards in screen coordinates. This matches the spaceship's original orientation. Calling \texttt{rotate(self.angle)} turns this vector to match the current orientation. Its length stays at~1 (a unit vector!).
 
 The left-hand diagram in \abbref[vref]{picBulletGeometry} shows how we use this to find the bullet's starting position~$\vec{P}_{\mathrm{bullet}}$. We start at the spaceship's center~$\vec{P}_{\mathrm{ship}}$. Multiplying the direction vector by 18 gives us a displacement of 18 pixels in the direction the spaceship is facing. We add this displacement to the center, so the bullet appears at the spaceship's tip. When we turn the ship, this offset automatically turns with it. We do not need to calculate the horizontal and vertical offsets ourselves.
 \begin{codebox}
-	bullet_position = pygame.Vector2(self.rect.center) + direction * 18
+    bullet_position = pygame.Vector2(self.rect.center) + direction * 18
 \end{codebox}
 
 The right-hand diagram in \abbref[vref]{picBulletGeometry} explains the bullet's velocity~$\vec{v}_{\mathrm{bullet}}$. Here, we combine two velocities. \texttt{self.speed} ($\vec{v}_{\mathrm{ship}}$) describes the spaceship's existing movement.
 
 The expression \texttt{direction * cfg.BULLET\_SPEED} ($\vec{v}_{\mathrm{firing}}$) describes the extra velocity the bullet receives relative to the spaceship when fired. Adding these two vectors gives us~$\vec{v}_{\mathrm{bullet}}$ -- stored as \texttt{bullet\_speed} in the code.
 \begin{codebox}
-	bullet_speed = self.speed + direction * cfg.BULLET_SPEED
+    bullet_speed = self.speed + direction * cfg.BULLET_SPEED
 \end{codebox}
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{203}{207}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.fire()}}{srcVectorSpaceshipFire05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{199}{203}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.fire()}}{srcVectorSpaceshipFire05}
 
 \begin{figure}[htbp]
 	\centering
@@ -841,15 +876,14 @@ The bullet travels diagonally up and to the right on the screen, even though the
 
 \texttt{Vector2} handles this entire addition component by component. We can work directly with the two movements instead of writing a separate formula for each coordinate. Finally, \texttt{fire()} passes the calculated starting position and velocity to the new \texttt{Bullet} object and adds it to the bullet group.
 
-All that is left is to limit the spaceship's maximum speed. While accelerating in \texttt{thrusting()}, we check this speed limit in \zeiref{asteroid0510}. The new method here is \texttt{pygame\-.math\-.Vector2\-.scale\_to\_length()}\pygindex{math!Vector2!scale\_to\_length()|underline}\randnotiz{scale\_to\_length()}. It changes the \emph{length of a vector without changing its direction}. For our velocity vector, this means the spaceship keeps moving in the same direction, but at a different speed. Both components are multiplied by the same factor, so their ratio stays the same.
+All that is left is to limit the spaceship's maximum speed. While accelerating in \texttt{thrusting()}, we check this speed limit in \zeiref{asteroid0510}. The new method here is \texttt{pygame\-.math\-.Vector2\-.scale\_to\_length()}\pygindex{math!Vector2!scale\_to\_length()|underline}\randnotiz{scale\-\_to\-\_length()}. It changes the \emph{length of a vector without changing its direction}. For our velocity vector, this means the spaceship keeps moving in the same direction, but at a different speed. Both components are multiplied by the same factor, so their ratio stays the same.
 
 Let's take this velocity vector as an example:
 \begin{codebox}
-	self.speed = pygame.Vector2(300, 400)
+    self.speed = pygame.Vector2(300, 400)
 \end{codebox}
 
 Its length is 500. To reduce the speed to 400, we need the following scale factor:
-
 \[
 f = \frac{\text{desired length}}{\text{current length}}
 = \frac{400}{500}
@@ -857,9 +891,10 @@ f = \frac{\text{desired length}}{\text{current length}}
 \]
 
 \texttt{scale\_to\_length(400)} multiplies both components by this factor:
-
 \[
 \vec{v}_{\mathrm{new}}
+= f \cdot
+\begin{pmatrix} 300 \\ 400 \end{pmatrix}
 = 0.8 \cdot
 \begin{pmatrix} 300 \\ 400 \end{pmatrix}
 = \begin{pmatrix} 240 \\ 320 \end{pmatrix}
@@ -869,13 +904,13 @@ The new vector has a length of 400 and still points in the same direction.
 
 Keep in mind that this method does not automatically enforce a maximum speed. It sets the vector to the specified length. A vector of length~200 would actually be made longer by \texttt{scale\_to\_length(400)}. That is why we only call the method after the check in \zeiref{asteroid0510}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{171}{181}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.thrusting()}}{srcVectorSpaceshipThrusting05}
+\lstsource{src/01 Techniques/05 Working with Vectors/v05/asteroids.py}{167}{177}{python}{Asteroids (\reqref{reqVectorBullets}) -- \texttt{Spaceship.thrusting()}}{srcVectorSpaceshipThrusting05}
 
-\begin{hintbox}[length\_squared()\pygindex{math!Vector2!length\_squared()} in \zeiref{asteroid0510}]
+\begin{hintbox}[length\_squared() in \zeiref{asteroid0510}]
 	In thrusting(), we check whether the spaceship exceeds its maximum speed:
 	
 	\begin{codebox}
-		if self.speed.length_squared() > cfg.MAX_SPEED ** 2:
+    if self.speed.length_squared() > cfg.MAX_SPEED ** 2:
 	\end{codebox}
 	
 	Normally, the length of a velocity vector is calculated like this:
@@ -883,15 +918,24 @@ Keep in mind that this method does not automatically enforce a maximum speed. It
 	|\vec{v}| = \sqrt{v_x^2 + v_y^2}
 	\]
 	
-	\texttt{length\_squared()}, on the other hand, directly returns the squared length, $v^2_x + v_y^2$. \textbf{This saves us from calculating the square root}. To keep the comparison valid, we also need to square the maximum allowed speed.
+	\texttt{length\_squared()}, on the other hand, directly returns the squared length, $v^2_x + v_y^2$. \textbf{This saves us from calculating the square root}. To keep the comparison valid, we also need to square the maximum allowed speed.\pygindex{math!Vector2!length\_squared()|underline}
 \end{hintbox}
 
+After this \emph{enlightening} derivation, we can thankfully take a shortcut. \texttt{Vector2} already comes with a method for limiting its length, saving us from writing the check shown in \zeiref{asteroid0510} and the following lines. \pygindex{math!Vector2!clamp\_magnitude\_ip()}\randnotiz{clamp\-\_magnitude\-\_ip()}
+
+\begin{codebox}
+    self.speed.clamp_magnitude_ip(cfg.MAX_SPEED)
+\end{codebox}
+
+\begin{youtubebox}[Vectors: bullets and maximum speed, \texttt{v05/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=LMaXJH7ezwo5aUmb&t=194}
+\end{youtubebox}
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Marking Target}\label{secVectorSpaceshipMarkingTarget}
+\subsection{Marking Target}\label{secVectorSpaceshipMarkingTarget}\index{Vector!aiming}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v06}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v06}
 \end{diskbox}
 
 \br{Marking a target}{reqVectorSpaceshipMarkingTarget}
@@ -915,7 +959,7 @@ We add the two required color definitions to \texttt{config.py}, in the last two
 
 In \texttt{watch\_for\_events()}, we detect a right-click and call \texttt{select\_asteroid()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{295}{296}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{290}{291}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.watch\_for\_events()}}{srcVectorGameWatch06}
 
 The \texttt{select\_asteroid()} method checks whether there is an asteroid at the given mouse position and selects it as the spaceship's target. Clicking anywhere inside the asteroid's shape should count as a hit. Clicking a transparent area outside that shape should not, even if the click is still inside the surrounding rectangle.
 
@@ -935,7 +979,7 @@ The second loop checks the asteroids for a hit. First,\pygindex{FRect!collidepoi
 \end{codebox}
 checks whether the clicked point lies inside the surrounding rectangle. This check is simple and fast, but it does not yet account for the asteroid's actual shape: the transparent corners of its image are also part of this rectangle.
 
-For a more precise check, we use the \texttt{selection\_mask} created in the constructor. Think of this mask as a grid that stores just one of two values for each pixel: 1 means the pixel belongs to the selectable area, and 0 means it does not.
+For a more precise check, we use the \texttt{selection\_mask} created in \texttt{\_\_init\_\_()}. Think of this mask as a grid that stores just one of two values for each pixel: 1 means the pixel belongs to the selectable area, and 0 means it does not.
 
 The mask is created from the selection image using
 \begin{codebox}
@@ -951,7 +995,7 @@ Before we can query the mask, we need to convert the mouse position to local ima
 
 For example, if this corner is at $(300,200)$ and the mouse is at $(320,215)$, we get the local position $(20,15)$. We therefore need to check the pixel located~\SI{20}{\pixel} to the right and~\SI{15}{\pixel} below the top-left corner of the asteroid image. The following calls to \texttt{int()} convert the components to integer pixel coordinates.
 
-This is exactly the pixel queried by\pygindex{mask!Mask.get\_at()}\randnotiz{get\_at()}
+This is exactly the pixel queried by\pygindex{mask!Mask!get\_at()}\randnotiz{get\_at()}
 \begin{codebox}
 	asteroid.selection_mask.get_at(pixel)
 \end{codebox}
@@ -963,11 +1007,11 @@ If we find a hit, we store the asteroid in \texttt{spaceship.target}. We also ca
 \end{codebox}
 and make the selection visible using \texttt{asteroid.selected\_image}. The following \texttt{break} ends the search. If several asteroids overlap at the clicked position, we therefore select the first matching asteroid in the group's order. If none is hit, the target stays set to \texttt{None}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{303}{317}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.select\_target()}}{srcVectorGameSelectTarget06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{298}{312}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.select\_target()}}{srcVectorGameSelectTarget06}
 
 In \zeiref{asteroid0603}, we add a call to \texttt{draw\_target()} in \texttt{draw()}. This method draws the line between the spaceship and its target.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{325}{336}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.draw()()}}{srcVectorGameDraw06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{320}{331}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.draw()()}}{srcVectorGameDraw06}
 
 The \texttt{draw\_target()} method draws a line from the spaceship's tip to the center of the selected target asteroid. This makes it clear which target the spaceship is currently tracking. The check \texttt{spaceship.target is not None} ensures that a target has actually been selected. Without a target, no line is drawn.
 
@@ -975,19 +1019,19 @@ To find the line's starting point, we need the position of the spaceship's tip. 
 
 In our spaceship model, the tip is \SI{18}{\pixel} from the center. So we multiply \texttt{direction} by~18 and add this offset to the center position, \texttt{spaceship.rect.center}. We store the result in \texttt{tip}. This makes the connecting line start at the spaceship's tip rather than its center.
 
-Finally, \texttt{pygame.draw.line()} draws the line on \texttt{self.screen}. We use the configuration entry \texttt{cfg.MYCOLORS["target\_line"]} for its color. The starting point is \texttt{tip}, and the endpoint is the center of the target asteroid. The final argument,~2, sets the line width to two pixels.
+Finally, \texttt{pygame.draw.line()} draws the line on \texttt{self.screen}. We use the configuration entry \texttt{cfg.MYCOLORS["target\_line"]} for its color. The starting point is \texttt{tip}, and the endpoint is the center of the target asteroid. The final argument,~2, sets the line width to two pixels.\pygindex{draw!line()|underline}
 
 The line shows the connection to the target, whether or not the spaceship is already facing it. The method does not change the spaceship's orientation or movement; it simply makes the current target selection visible.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{352}{359}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.draw\_target()()}}{srcVectorGameDrawTarget06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{347}{352}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Game.draw\_target()}}{srcVectorGameDrawTarget06}
 
-What happens inside the spaceship? First, we define the \texttt{self.target} attribute in the constructor. This stores the selected target -- an asteroid -- if there is one.
+What happens inside the spaceship? First, we define the \texttt{self.target} attribute in \texttt{\_\_init\_\_()}. This stores the selected target -- an asteroid -- if there is one.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{128}{128}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{124}{124}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.\_\_init\_\_()}}{srcVectorSpaceshipInit06}
 
 We extend \texttt{move()} so the spaceship either turns in response to keyboard input or turns to face its target. The latter task is handled by \texttt{aim\_at\_target()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{159}{169}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{155}{165}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.move()}}{srcVectorSpaceshipMove06}
 
 The \texttt{aim\_at\_target()} method turns the spaceship towards the selected asteroid. Rather than instantly snapping to face the target, it should turn at the specified rotation speed. The \texttt{pygame.math.Vector2}\pygindex{math!Vector2} class handles much of the calculation for us.
 
@@ -1015,7 +1059,7 @@ to check whether the direction vector has a length greater than~0. The method \t
 |\overrightarrow{offset}|^2 = offset_x^2 + offset_y^2.
 \]
 
-Unlike \texttt{length()}\pygindex{math!Vector2!length()}\randnotiz{length()}, it does not calculate a square root. That extra calculation is unnecessary when we only want to know whether the vector's length is greater than~0. If the two centers are at exactly the same position, we get the zero vector $(0,0)$. Since it has no defined direction, we do not calculate a new target direction in that case.
+Unlike \texttt{length()}\pygindex{math!Vector2!length()|underline}\randnotiz{length()}, it does not calculate a square root. That extra calculation is unnecessary when we only want to know whether the vector's length is greater than~0. If the two centers are at exactly the same position, we get the zero vector $(0,0)$. Since it has no defined direction, we do not calculate a new target direction in that case.
 
 For a nonzero vector, we then calculate the target angle:
 \begin{codebox}
@@ -1060,11 +1104,11 @@ we therefore need to update the image too. In the corrected version, we do this 
 
 The target direction is recalculated from the current positions on every call. This allows the spaceship to track a moving asteroid. However, the method only changes its orientation. Its velocity remains unchanged for now: without extra thrust, the spaceship can keep drifting in one direction while its nose already points towards the target.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{213}{226}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.aim\_at\_target()}}{srcVectorSpaceshipAimAtTarget06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{208}{221}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Spaceship.aim\_at\_target()}}{srcVectorSpaceshipAimAtTarget06}
 
-We add the asteroid's second color variant in the constructor.
+We add the asteroid's second color variant in \texttt{\_\_init\_\_()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{24}{38}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit06}
+\lstsource{src/01 Techniques/05 Working with Vectors/v06/asteroids.py}{23}{37}{python}{Asteroids (\reqref{reqVectorSpaceshipMarkingTarget}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit06}
 
 \begin{longtable}{>{\ttfamily}l>{\ttfamily}lp{8.5cm}}
 	\caption{Control the spaceship using the keyboard and mouse events (2)}
@@ -1146,14 +1190,16 @@ We add the asteroid's second color variant in the constructor.
 	
 \end{longtable}
 
-
+\begin{youtubebox}[Vectors: marking a target, \texttt{v06/asteroids.py}]
+\url{https://youtu.be/IOa2BacOVWk?si=Fa0B4yn3l5r9QTTR&t=259}
+\end{youtubebox}
 
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Collision Warning}\label{secVectorCollisionWarning}
+\subsection{Collision Warning}\label{secVectorCollisionWarning}\index{Collision!warning}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v07}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v07}
 \end{diskbox}
 
 \br{Collision Warning}{reqVectorCollisionWarning}
@@ -1164,22 +1210,21 @@ We add the asteroid's second color variant in the constructor.
 \end{enumerate}
 \er
 
-First things first: in config.py, we set \texttt{COLLISION\_WARNING\_TIME} to \SI{2}{\second} in \zeiref{asteroid0701} and define the warning color in \zeiref{asteroid0702}.
+First things first: in \texttt{config.py}, we set \texttt{COLLISION\_WARNING\_TIME} to \SI{2}{\second} in \zeiref{asteroid0701} and define the warning color in \zeiref{asteroid0702}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v07/config.py}{01}{99}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{config.py}}{srcVectorConfig07}
+\lstsource{src/01 Techniques/05 Working with Vectors/v07/config.py}{11}{99}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{config.py}}{srcVectorConfig07}
 
-\newpage
-We now prepare a third image in the asteroid's constructor (\zeiref{asteroid0703} to~\ref{asteroid0704}).
+We now prepare a third image in the asteroid's \texttt{\_\_init\_\_()} (\zeiref{asteroid0703} to~\ref{asteroid0704}).
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{27}{36}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit07}
+\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{23}{40}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Asteroid.\_\_init\_\_()}}{srcVectorAsteroidInit07}
 
 In \zeiref{asteroid0705}, we add a call to \texttt{update\_collision\_warnings()} in \texttt{update()}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{322}{327}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update()}}{srcVectorAsteroidUpdate07}
+\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{317}{322}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update()}}{srcVectorAsteroidUpdate07}
 
 \texttt{update\_collision\_warnings()} only handles how the asteroids are colored. The actual collision prediction happens in \texttt{collision\_expected()}, which is called in \zeiref{asteroid0706}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{329}{337}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update\_collision\_warnings()}}{srcVectorAsteroidCollWarning07}
+\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{324}{332}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update\_collision\_warnings()}}{srcVectorAsteroidCollWarning07}
 
 The \texttt{collision\_expected()} method checks whether an asteroid and the spaceship would touch within the next \texttt{COLLISION\_WARNING\_TIME} seconds. We assume that both keep their current speed and direction of movement. This simplified version does not account for objects wrapping around to the opposite edge of the screen.
 
@@ -1187,7 +1232,6 @@ The \texttt{collision\_expected()} method checks whether an asteroid and the spa
 	To keep the calculation straightforward, we approximate both objects as circles. We are therefore not checking for a pixel-perfect collision between the triangle and the asteroid polygon. Instead, we check whether the distance between their centers becomes less than or equal to the sum of their radii at any point.
 \end{hintbox}
 
-\newpage
 First, the method calculates the vector from the spaceship to the asteroid:
 \begin{codebox}
 	offset = pygame.Vector2(asteroid.rect.center) - pygame.Vector2(spaceship.rect.center)
@@ -1340,14 +1384,19 @@ We compare the squared values on both sides, so we do not need a square root to 
 
 You can see the result in \abbref[vref]{picVector06}. As the spaceship approaches from the top right, collisions with two asteroids are predicted. These asteroids are highlighted in the warning color.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{339}{349}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update\_collision\_expected()}}{srcVectorAsteroidCollExpected07}
+\newpage
+\lstsource{src/01 Techniques/05 Working with Vectors/v07/asteroids.py}{334}{344}{python}{Asteroids (\reqref{reqVectorCollisionWarning}) -- \texttt{Game.update\_collision\_expected()}}{srcVectorAsteroidCollExpected07}
+
+\begin{youtubebox}[Vectors: collision warning, \texttt{v07/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=ZwcmtgLQl6c_n6SU&t=343}
+\end{youtubebox}
 
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Collision Prediction}\label{secVectorCollisionPrediction}
+\subsection{Collision Prediction}\label{secVectorCollisionPrediction}\index{Collision!prediction}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v08}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v08}
 \end{diskbox}
 
 \br{Collision Prediction}{reqVectorCollisionPrediction}
@@ -1365,7 +1414,7 @@ As we have done several times before, we add the color to the \texttt{MYCOLORS} 
 
 We can implement this fairly easily using the logic we already have. The basic idea is to add a new method, \texttt{collision\_positions()}, that not only detects a possible collision but also calculates the predicted positions of both objects. Then \texttt{collision\_expected()} only needs to check whether these positions were returned:
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{339}{340}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.collision\_expected()}}{srcVectorGameCollisionExpected08}
+\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{334}{335}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.collision\_expected()}}{srcVectorGameCollisionExpected08}
 
 Let's now take a look at \texttt{collision\_positions()}. It is essentially a slightly adapted and extended version of \srcref[vref]{srcVectorAsteroidCollExpected07}. From \zeiref{asteroid0802} onwards, we simply reuse the results of the earlier calculations.
 
@@ -1384,7 +1433,7 @@ Once again, this shows how useful \texttt{Vector2} is: multiplication by time an
 
 In \zeiref{asteroid0804}, the two positions are returned together as a tuple. These are the center positions of both objects at the same point in time. They do not have to be identical: our collision check accounts for the objects' sizes, so a sufficiently small distance between their centers already counts as a possible collision.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{342}{358}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.collision\_positions()}}{srcVectorGameCollisionPositions08}
+\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{337}{353}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.collision\_positions()}}{srcVectorGameCollisionPositions08}
 
 For the display, we use \texttt{draw\_collision\_prediction()}. It first calls \texttt{collision\_pos\-itions()}. If this method returns \texttt{None}, no collision is expected within the prediction window, so \texttt{return} immediately exits the drawing method.
 
@@ -1399,11 +1448,11 @@ To place a shared marker, we then calculate the midpoint between the two predict
 	+ \vec p_{\mathrm{spaceship}}}{2}.
 \]
 
-This calculation is also straightforward with \texttt{Vector2}: we add the two position vectors and divide the result by~2. At this point, \texttt{pygame.draw.circle()} draws a filled magenta circle with a radius of~\SI{5}{\pixel}.
+This calculation is also straightforward with \texttt{Vector2}: we add the two position vectors and divide the result by~2. At this point, \texttt{pygame.draw.circle()} draws a filled magenta circle with a radius of~\SI{5}{\pixel}.\pygindex{draw!circle()}
 
 This marker helps us visualize the predicted collision location. However, it is not an exactly calculated contact point between the polygon outlines. It shows the midpoint between the object centers at the time of closest approach, which is not necessarily the time of first contact.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{377}{386}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.draw\_collision\_predictions()}}{srcVectorGameDrawCollisionPrediction08}
+\lstsource{src/01 Techniques/05 Working with Vectors/v08/asteroids.py}{372}{381}{python}{Asteroids (\reqref{reqVectorCollisionPrediction}) -- \texttt{Game.draw\_collision\_predictions()}}{srcVectorGameDrawCollisionPrediction08}
 
 In \texttt{draw()}, this visual aid is only called when \texttt{SHOW\_VELOCITY} is \texttt{True}. Each asteroid is then checked for a possible collision with the spaceship, and the prediction is drawn if needed.
 
@@ -1411,12 +1460,16 @@ You can see this in \abbref[vref]{picVector07}. The spaceship approaches from th
 
 \myezweihbild{vector06}{0.3}{Vectors -- warning}{picVector06}{vector07}{0.3}{Vectors -- prediction}{picVector07}
 
+\begin{youtubebox}[Vectors: collision prediction, \texttt{v08/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=EDWuNcJs1v-vY2nS&t=451}
+\end{youtubebox}
+
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Reflection}\label{secVectorReflection}
+\subsection{Reflection}\label{secVectorReflection}\index{Vector!reflection}
 
 \begin{diskbox}
-	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Vector/v09}
+	\url{https://github.com/adamsralf/pygame_book/tree/main/src/01%20Techniques/05%20Working%20with%20Vectors/v09}
 \end{diskbox}
 
 \br{Reflection}{reqVectorReflection}
@@ -1472,15 +1525,15 @@ In \texttt{config.py}, we define four walls in \texttt{WALL\_SEGMENTS} in \zeire
 
 Starting at \zeiref{asteroid0901}, we add the color values from \tabref[vref]{tabAsteroidsReflectionColors} to \texttt{MYCOLORS}.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/config.py}{1}{99}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{config.py}}{srcVectorConfig08}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/config.py}{1}{99}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{config.py}}{srcVectorConfig09}
 
 I will also explain this feature using a top-down approach. In \texttt{Game}, we create the four wall segments in \zeiref{asteroid0904} and store them in a list. abgespeichert.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{307}{309}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{302}{304}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.\_\_init\_\_()}}{srcVectorGameInit09}
 
-The constructor of \texttt{Wall} takes the start and end points and uses them to calculate the edge vector (\texttt{edge}), its length (\texttt{length}), a unit vector along the edge (\texttt{tangent}), and the edge's \gls{normalvector} (\texttt{normal}). I will explain what we need these for later.
+\texttt{\_\_init\_\_()} in \texttt{Wall} takes the start and end points and uses them to calculate the edge vector (\texttt{edge}), its length (\texttt{length}), a unit vector along the edge (\texttt{tangent}), and the edge's \gls{normalvector} (\texttt{normal}). I will explain what we need these for later.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{94}{102}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.\_\_init\_\_()}}{srcVectorWallInit09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{90}{98}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.\_\_init\_\_()}}{srcVectorWallInit09}
 
 The \texttt{draw()} method displays the wall on the surface passed to it:
 \begin{codebox}
@@ -1512,7 +1565,7 @@ This line helps us see the wall's normal direction. It is a visual aid only: cha
 	Which side of the wall it points towards depends on the order of the wall's endpoints. Reversing the endpoints reverses the normal. For our reflection and contact-time calculations, either orientation works.
 \end{hintbox}
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{118}{123}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.draw()}}{srcVectorWallDraw09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{114}{119}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.draw()}}{srcVectorWallDraw09}
 
 We have seen how \texttt{Bullet.update()} asks each wall whether a contact will occur during the remaining frame time. The actual calculation takes place in \texttt{Wall.hit\_time()}.
 
@@ -1601,14 +1654,14 @@ If the contact lies within these limits, the method returns its time. Otherwise,
 
 The calculation therefore has three main steps: find when the projectile reaches the wall's line, check whether that time is within the available period, and check whether the contact lies on the actual segment. \texttt{Bullet.update()} then uses the returned times to choose the earliest contact.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{104}{116}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.hit\_time()}}{srcVectorHitTimeDraw09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{100}{112}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Wall.hit\_time()}}{srcVectorHitTimeDraw09}
 
 We only need to adjust \texttt{update()} in \texttt{Game} so that, in \zeiref{asteroid0905}, the walls are passed as an argument to the \texttt{Bullet} class's \texttt{update()} method.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{383}{388}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.update()}}{srcVectorGameUpdate09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{378}{383}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.update()}}{srcVectorGameUpdate09}
 
 The \texttt{Bullet.update()} method moves a projectile across the playing field. If it hits a wall, its direction changes so that it bounces off. The method also handles multiple wall contacts within a single frame.
-The \texttt{pygame.Vector2} class makes these calculations much easier. Instead of handling the x- and y-coordinates separately, we can work with complete vectors.
+The \texttt{pygame.Vector2} class makes these calculations much easier. Instead of handling the x- and y-coordinates separately, we can work with complete vectors.\pygindex{math!Vector2}
 
 At the start of the method, we store the projectile's current position as a vector. \texttt{position} holds this position as a two-dimensional vector. \texttt{remaining} tells us how much time is still available for movement in the current frame.
 \begin{codebox}
@@ -1706,7 +1759,7 @@ If there is no further contact, the projectile continues moving at its new veloc
 
 The last two lines stay unchanged and remove bullets that leave the playing field.
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{137}{166}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Bullet.update()}}{srcVectorBulletUpdate09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{133}{162}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Bullet.update()}}{srcVectorBulletUpdate09}
 
 \begin{figure}[htbp]
 	\centering
@@ -1785,7 +1838,7 @@ So let's take a closer look at this method -- we do not actually need it for the
 
 But first, let me point out that the method is called from \texttt{draw()} in \zeiref{asteroid0913}:
 
-\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{421}{439}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.draw()}}{srcVectorGameDraw09}
+\lstsource{src/01 Techniques/05 Working with Vectors/v09/asteroids.py}{416}{434}{python}{Asteroids (\reqref{reqVectorReflection}) -- \texttt{Game.draw()}}{srcVectorGameDraw09}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Which Bullets Have a Visible Reflection?}
@@ -2026,7 +2079,7 @@ pygame.draw.polygon(
 )
 \end{codebox}
 
-The three positions passed in are exactly the corner points we calculated earlier. Since no line width is specified, \texttt{pygame.draw.polygon()} fills the triangle completely. The line and triangle share the same color and together form the visible vector arrow.
+The three positions passed in are exactly the corner points we calculated earlier. Since no line width is specified, \texttt{pygame.draw.polygon()} fills the triangle completely. The line and triangle share the same color and together form the visible vector arrow.\pygindex{draw!polygon()}
 
 \subsubsection*{Reading the Displayed Vectors}
 
@@ -2070,13 +2123,17 @@ When another bounce occurs, the stored values are replaced and the display timer
 
 Since the method loops through \texttt{self.bullets}, the visual aid also disappears when the corresponding bullet is removed from the group, even if its display time has not yet run out.
 
+\myebild{vector08}{0.5}{Vectors -- reflection at slanted walls}{picVector08}
+
 \begin{hintbox}[Vector2 as a Drawing Tool]
 	\texttt{draw\_bounce\_vectors()} shows us that vectors are useful for more than just game physics. The same operations can also build visual aids: a velocity vector defines the arrow shaft, a normalized vector gives the arrowhead's direction, and a vector rotated by \SI{90}{\degree} determines its sideways extent.
 	
 	The entire arrow geometry is built using scaling, addition, subtraction, normalization, and rotation.
 \end{hintbox}
 
-\myebild{vector08}{0.7}{Vectors -- reflection at slanted walls}{picVector08}
+\begin{youtubebox}[Vectors: reflection, \texttt{v09/asteroids.py}]
+	\url{https://youtu.be/IOa2BacOVWk?si=_NFzas_DG4tkvUkj&t=521}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Summary}\label{secVectorSummary}
@@ -2085,7 +2142,6 @@ In this chapter, we expanded a simple Asteroids example step by step. Starting w
 
 The common tool behind all these additions is \texttt{pygame.math.Vector2}. This class combines two components into one object and provides useful arithmetic operations and methods. This lets us work directly with positions, directions, and velocities in our code.
 
-\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Position, Direction and Velocity}
 
@@ -2128,7 +2184,7 @@ A \texttt{Vector2} object\pygindex{math!Vector2} stores an x-component and a y-c
 	
 \end{longtable}
 
-The constructor accepts either individual components or an existing pair of coordinates:
+\texttt{Vector2()} accepts either individual components or an existing pair of coordinates:
 
 \begin{codebox}
 position = pygame.Vector2(self.rect.center)
@@ -2144,7 +2200,6 @@ In screen coordinates, the x-coordinate increases to the right and the y-coordin
 	The direction the spaceship faces and the direction it travels are two different things. \texttt{direction} describes where the spaceship is pointing and which way its thrust acts. \texttt{self.speed}, on the other hand, describes its actual movement. Turning the spaceship therefore does not automatically change its flight path.
 \end{hintbox}
 
-\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Calculating with Complete Vectors}
 
@@ -2314,8 +2369,9 @@ firing_speed = direction * cfg.BULLET_SPEED
 
 The same direction vector therefore determines the position of the spaceship's tip, the direction of thrust, and the firing direction.
 
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection*{Acceleration, Braking and Maximum Speed}
+\subsubsection*{Acceleration, Braking and Maximum Speed}\index{Vector!acceleration}\index{Speed limit}
 
 Thrust changes the existing velocity:
 \[
@@ -2371,7 +2427,6 @@ particle_position = center - direction * 15
 
 The offsets automatically rotate with the direction the spaceship is facing. We do not need separate calculations for the horizontal and vertical distances.
 
-\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Aiming at a Target}
 
@@ -2403,6 +2458,7 @@ local_position = pygame.Vector2(position) - pygame.Vector2(asteroid.rect.topleft
 
 After converting this local position to integer pixel coordinates, we can use it to query the mask.
 
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Predicting Collisions}
 
@@ -2470,7 +2526,6 @@ marker = (asteroid_pos + spaceship_pos) / 2
 	The objects are approximated as circles. The marker between the predicted centers illustrates the situation at the time of closest approach. It is not an exactly calculated contact point between the polygon outlines and does not necessarily mark	the first contact.
 \end{hintbox}
 
-\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Reflection at Walls}
 
@@ -2519,7 +2574,6 @@ After the reflection, we subtract the time already used:
 
 The remaining time is available for movement at the new velocity and any further wall contacts. \texttt{reflect()} calculates the new velocity; our program logic handles finding the contact point and keeping track of the remaining time.
 
-\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Important Rules}
 
@@ -2534,7 +2588,7 @@ The remaining time is available for movement at the new velocity and any further
 	
 	\item \texttt{Vector2} objects are mutable. A simple assignment does not create an independent copy. For that, we use \texttt{copy()}.
 	
-	\item \texttt{Vector2.rotate()} and \texttt{pygame.transform.rotate()} use different signs for the visible direction of rotation. In our spaceship example, we therefore rotate the image using the negative direction angle.
+	\item \texttt{Vector2.rotate()} and \texttt{pygame.transform.rotate()} use different signs for the visible direction of rotation. In our spaceship example, we therefore rotate the image using the negative direction angle.\pygindex{transform!rotate()}
 \end{itemize}
 
 \begin{hintbox}[What Does Vector2 Handle for Us?]

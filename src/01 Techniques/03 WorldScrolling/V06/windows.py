@@ -1,7 +1,6 @@
-from typing import Union
+import pygame
 
 import config as cfg
-import pygame
 
 
 class WindowPlain:
@@ -56,7 +55,7 @@ class WindowBirdEyeView:
                 pygame.draw.rect(self.screen, item["color"], self.zoom_rect(item["rect"]), 2)
         self.window.flip()
 
-    def zoom_rect(self, rect: Union[pygame.Rect, pygame.FRect]) -> pygame.FRect:
+    def zoom_rect(self, rect: pygame.Rect | pygame.FRect) -> pygame.FRect:
         x = rect.x * self.zoom.x
         y = rect.y * self.zoom.y
         w = rect.w * self.zoom.x
@@ -73,7 +72,7 @@ class WindowCenteredCamera:
         self.tiles = tiles
         self.mobs = mobs
         self.player = player
-        self.offset = pygame.Vector2(0, 0) #
+        self.offset = pygame.Vector2(0, 0)
         self.window = pygame.Window(size=cfg.WINDOW.size)
         self.window.position = (2 * (cfg.WINDOW.width + 60), 
                                 0 * (cfg.WINDOW.height) + 30)
@@ -98,11 +97,9 @@ class WindowCenteredCamera:
         # Clamp left/top so we do not scroll past the world edges
         self.offset.x = max(0, self.player.rect.x - self.rect.width / 2)
         self.offset.y = max(0, self.player.rect.y - self.rect.height / 2)
-
         # Clamp right/bottom so we do not scroll past the world edges
         self.offset.x = min(cfg.WORLD.right - self.rect.width, self.offset.x)
         self.offset.y = min(cfg.WORLD.bottom - self.rect.height, self.offset.y)
-
         self.rect.topleft = self.offset
 
     def world2camera(self, rect: pygame.FRect) -> pygame.FRect:

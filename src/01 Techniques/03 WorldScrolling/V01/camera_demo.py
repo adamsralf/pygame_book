@@ -1,7 +1,8 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 from objects import Mob, Player, Tile
 from windows import WindowPlain
 
@@ -52,7 +53,6 @@ class Game:
                     self.player.update(move="right")
                 elif event.key == pygame.K_s:
                     self.save()
-
             elif event.type == pygame.KEYUP:
                 if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
                     self.player.update(move="stop")

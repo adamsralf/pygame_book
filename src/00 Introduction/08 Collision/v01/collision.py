@@ -1,7 +1,8 @@
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Obstacle(pygame.sprite.Sprite):
@@ -10,15 +11,15 @@ class Obstacle(pygame.sprite.Sprite):
         super().__init__()
         self.image_normal = pygame.image.load(cfg.imagepath(filename1)).convert_alpha()
         self.image_hit = pygame.image.load(cfg.imagepath(filename2)).convert_alpha()
-        self.image = self.image_normal
-        self.rect: pygame.Rect = self.image.get_rect()      # Bounding rectangle§\label{srcCollision01}§
-        self.mask = pygame.mask.from_surface(self.image)    # Pixel mask§\label{srcCollision02}§
-        self.radius = self.rect.width // 2                  # Bounding circle§\label{srcCollision03}§
+        self.image : pygame.Surface = self.image_normal
+        self.rect: pygame.Rect = self.image.get_rect()              # Bounding rectangle§\label{srcCollision01}§
+        self.mask = pygame.mask.from_surface(self.image)            # Pixel mask§\label{srcCollision02}§
+        self.radius : int = min(self.rect.width, self.rect.height) // 2   # Bounding circle§\label{srcCollision03}§
         self.rect.centery = cfg.WINDOW.centery
         self.hit = False
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "hit" in kwargs.keys():
+        if "hit" in kwargs:
             self.hit = kwargs["hit"]
         self.image = self.image_hit if (self.hit) else self.image_normal
 
@@ -28,8 +29,8 @@ class Bullet(pygame.sprite.Sprite):
     def __init__(self, picturefile: str) -> None:
         super().__init__()
         self.image = pygame.image.load(cfg.imagepath(picturefile)).convert_alpha()
-        self.rect = self.image.get_rect()
-        self.radius = self.rect.centery
+        self.rect : pygame.Rect = self.image.get_rect()
+        self.radius : int = min(self.rect.width, self.rect.height) // 2  
         self.mask = pygame.mask.from_surface(self.image)
         self.rect.center = (10, 10)
         self.directions = {"stop": (0, 0), "down": (0, 1), "up": (0, -1), 
@@ -37,17 +38,17 @@ class Bullet(pygame.sprite.Sprite):
         self.set_direction("stop")
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "move":
                 self.rect.move_ip(self.speed)
-        elif "direction" in kwargs.keys():
+        elif "direction" in kwargs:
             self.set_direction(kwargs["direction"])
 
     def set_direction(self, direction: str) -> None:
         self.speed = self.directions[direction]
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()
@@ -74,6 +75,7 @@ class Game(object):
         pygame.quit()
 
     def watch_for_events(self) -> None:
+        bullet : Bullet = self.bullet.sprite
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
@@ -81,13 +83,13 @@ class Game(object):
                 if event.key == pygame.K_ESCAPE:
                     self.running = False
                 elif event.key == pygame.K_DOWN:
-                    self.bullet.sprite.update(direction="down")
+                    bullet.update(direction="down")
                 elif event.key == pygame.K_UP:
-                    self.bullet.sprite.update(direction="up")
+                    bullet.update(direction="up")
                 elif event.key == pygame.K_LEFT:
-                    self.bullet.sprite.update(direction="left")
+                    bullet.update(direction="left")
                 elif event.key == pygame.K_RIGHT:
-                    self.bullet.sprite.update(direction="right")
+                    bullet.update(direction="right")
                 elif event.key == pygame.K_r:
                     cfg.MODE = "rect"
                 elif event.key == pygame.K_c:
@@ -95,7 +97,7 @@ class Game(object):
                 elif event.key == pygame.K_m:
                     cfg.MODE = "mask"
             elif event.type == pygame.KEYUP:
-                self.bullet.sprite.update(direction="stop")
+                bullet.update(direction="stop")
 
     def update(self) -> None:
         self.check_for_collision()
@@ -103,9 +105,31 @@ class Game(object):
         self.all_obstacles.update()
 
     def draw(self) -> None:
+        bullet : Bullet = self.bullet.sprite
         self.screen.fill("white")
         self.all_obstacles.draw(self.screen)
         self.bullet.draw(self.screen)
+        if cfg.MODE == "rect": 
+            for obstacle in self.all_obstacles: 
+                if obstacle.hit: 
+                    pygame.draw.rect(self.screen, cfg.BOUNDCOLOR, bullet.rect, 2) 
+                    pygame.draw.rect(self.screen, cfg.BOUNDCOLOR, obstacle.rect, 2) 
+        elif cfg.MODE == "circle": 
+            for obstacle in self.all_obstacles: 
+                if obstacle.hit: 
+                    pygame.draw.circle(self.screen, cfg.BOUNDCOLOR, bullet.rect.center, bullet.radius, 2) 
+                    pygame.draw.circle(self.screen, cfg.BOUNDCOLOR, obstacle.rect.center, obstacle.radius, 2) 
+        elif cfg.MODE == "mask": 
+            for obstacle in self.all_obstacles: 
+                if obstacle.hit: 
+                    bullet_outline = bullet.mask.outline() 
+                    bullet_points = [(point[0] + bullet.rect.left, point[1] + bullet.rect.top) for point in bullet_outline] 
+                    obstacle_outline = obstacle.mask.outline() 
+                    obstacle_points = [(point[0] + obstacle.rect.left, point[1] + obstacle.rect.top) for point in obstacle_outline] 
+                    if len(bullet_points) > 1: 
+                        pygame.draw.lines(self.screen, cfg.BOUNDCOLOR, True, bullet_points, 2) 
+                    if len(obstacle_points) > 1: 
+                        pygame.draw.lines(self.screen, cfg.BOUNDCOLOR, True, obstacle_points, 2) 
         text_surface_modus = self.font.render(f"Mode: {cfg.MODE}", True, "blue")
         self.screen.blit(text_surface_modus, dest=(10, cfg.WINDOW.bottom - 30))
         self.window.flip()
@@ -122,15 +146,16 @@ class Game(object):
                 self.all_obstacles.sprites()[i].rect.left = self.all_obstacles.sprites()[i - 1].rect.right + padding
 
     def check_for_collision(self) -> None:
+        bullet : Bullet = self.bullet.sprite
         if cfg.MODE == "circle":
             for s in self.all_obstacles:
-                s.update(hit=pygame.sprite.collide_circle(self.bullet.sprite, s))
+                s.update(hit=pygame.sprite.collide_circle(bullet, s))
         elif cfg.MODE == "mask":
             for s in self.all_obstacles:
-                s.update(hit=pygame.sprite.collide_mask(self.bullet.sprite, s))
+                s.update(hit=pygame.sprite.collide_mask(bullet, s))
         else:
             for s in self.all_obstacles:
-                s.update(hit=pygame.sprite.collide_rect(self.bullet.sprite, s))
+                s.update(hit=pygame.sprite.collide_rect(bullet, s))
 
 
 def main():

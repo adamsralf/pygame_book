@@ -6,6 +6,7 @@ import config as cfg
 
 
 class KeySprite(pygame.sprite.Sprite):
+    
     def __init__(self, label: str, key: int, left: int, top: int) -> None:
         super().__init__()
         self.font = pygame.font.SysFont(None, 20)
@@ -25,7 +26,7 @@ class KeySprite(pygame.sprite.Sprite):
             factor_width = 1.0
         factor_spacing = ceil(factor_width - 1)         # Used space§\label{keyboard0202}§ 
         width = int(factor_width * cfg.KEY['width'] + (factor_spacing * cfg.KEY['spacing']))
-        self.image = pygame.Surface((width, cfg.KEY['height']))
+        self.image : pygame.Surface = pygame.Surface((width, cfg.KEY['height']))
         self.pressed = False
         self.rect = self.image.get_rect(topleft=(left, top))
         self.txt_surf = self.font.render(label, True, (255, 255, 255))
@@ -42,7 +43,7 @@ class KeySprite(pygame.sprite.Sprite):
             self.image.blit(self.txt_surf, self.txt_rect)
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()

@@ -1,8 +1,8 @@
 import sys
 
-import pygame
+from pygame import Rect
 
-WINDOW = pygame.Rect(0, 0, 600, 800)
+WINDOW = Rect(0, 0, 600, 800)
 FPS = 60
 DELTATIME = 1.0 / FPS 
 HORIZONT = 50

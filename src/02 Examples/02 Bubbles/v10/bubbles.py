@@ -1,13 +1,15 @@
 from math import sqrt
 from random import randint
 from time import time
-from typing import Any, Dict, Tuple
+from typing import Any
+
+import pygame
 
 import config as cfg
-import pygame
 
 
 class Timer:
+
     def __init__(self, duration: int, with_start: bool = True) -> None:
         self.duration = duration
         if with_start:
@@ -16,25 +18,25 @@ class Timer:
             self.next = pygame.time.get_ticks() + self.duration
 
     def is_next_stop_reached(self) -> bool:
-        if pygame.time.get_ticks() > self.next:
+        if pygame.time.get_ticks() >= self.next:
             self.next = pygame.time.get_ticks() + self.duration
             return True
         return False
 
 
 class Background(pygame.sprite.Sprite):
+
     def __init__(self) -> None:
         super().__init__()
-        imagename = cfg.get_image("aquarium.png")
-        self.image: pygame.Surface = pygame.image.load(imagename).convert()
+        self.image: pygame.Surface = pygame.image.load(cfg.imagepath("aquarium.png")).convert()
         self.image = pygame.transform.scale(self.image, cfg.WINDOW.size)
         self.rect = self.image.get_rect()
 
 
 class BubbleContainer:
+
     def __init__(self, filename: str) -> None:      # Now with filename§\label{srcBubble1002}§
-        imagename = cfg.get_image(filename)
-        image: pygame.Surface = pygame.image.load(imagename).convert_alpha()
+        image: pygame.Surface = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
         self.images = {i: pygame.transform.scale(image, (i * 2, i * 2)) for i in range(cfg.RADIUS["min"], cfg.RADIUS["max"] + 1)}
 
     def get(self, radius: int) -> pygame.Surface:
@@ -44,6 +46,7 @@ class BubbleContainer:
 
 
 class Bubble(pygame.sprite.Sprite):
+
     def __init__(self, speed: int) -> None:
         super().__init__()
         self.mode = "blue"                          # Color mode§\label{srcBubble1005}§
@@ -54,7 +57,7 @@ class Bubble(pygame.sprite.Sprite):
         self.speed = speed
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "grow":
                 self.fradius += self.speed * cfg.DELTATIME
                 self.fradius = min(self.fradius, cfg.RADIUS["max"])
@@ -65,7 +68,7 @@ class Bubble(pygame.sprite.Sprite):
                 self.rect.center = center
             elif kwargs["action"] == "sting":
                 self.stung()
-        elif "mode" in kwargs.keys():
+        elif "mode" in kwargs:
             self.set_mode(kwargs["mode"])
 
     def set_mode(self, mode: str) -> None:
@@ -85,6 +88,7 @@ class Bubble(pygame.sprite.Sprite):
 
 
 class Points(pygame.sprite.Sprite):
+
     def __init__(self) -> None:
         super().__init__()
         self.font = pygame.font.Font(pygame.font.get_default_font(), 18)
@@ -99,7 +103,8 @@ class Points(pygame.sprite.Sprite):
 
 
 class Game:
-    BUBBLE_CONTAINER: Dict[str, BubbleContainer] = {}  # Now mor than one§\label{srcBubble1001}§
+    
+    BUBBLE_CONTAINER: dict[str, BubbleContainer] = {}  # Now mor than one§\label{srcBubble1001}§
 
     def __init__(self) -> None:
         pygame.init()
@@ -156,7 +161,7 @@ class Game:
                         self.all_sprites.add(b)
                         break
 
-    def collidepoint(self, point: Tuple[int, int], sprite: pygame.sprite.Sprite) -> bool:
+    def collidepoint(self, point: tuple[int, int], sprite: pygame.sprite.Sprite) -> bool:
         if hasattr(sprite, "radius"):
             deltax = point[0] - sprite.rect.centerx
             deltay = point[1] - sprite.rect.centery
@@ -175,13 +180,13 @@ class Game:
         else:
             pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_CROSSHAIR)
 
-    def sting(self, mousepos: Tuple[int, int]) -> None:
+    def sting(self, mousepos: tuple[int, int]) -> None:
         for bubble in self.all_sprites:
             if self.collidepoint(mousepos, bubble):
                 bubble.update(action="sting")
 
     def check_bubblecollision(self) -> bool:
-        for index1 in range(0, len(self.all_sprites) - 1):
+        for index1 in range(len(self.all_sprites) - 1):
             for index2 in range(index1 + 1, len(self.all_sprites)):
                 bubble1 = self.all_sprites.sprites()[index1]
                 bubble2 = self.all_sprites.sprites()[index2]

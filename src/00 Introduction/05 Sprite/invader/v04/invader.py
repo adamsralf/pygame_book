@@ -8,7 +8,7 @@ class Defender(pygame.sprite.Sprite):
 
     def __init__(self) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/defender01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("defender01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (30, 30))
         self.rect = pygame.FRect(self.image.get_rect())
         self.rect.centerx = cfg.WINDOW.centerx
@@ -26,7 +26,7 @@ class Border(pygame.sprite.Sprite):
 
     def __init__(self, leftright: str) -> None:
         super().__init__()
-        self.image = pygame.image.load("images/brick01.png").convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath("brick01.png")).convert_alpha()
         self.image = pygame.transform.scale(self.image, (35, cfg.WINDOW.height))
         self.rect = self.image.get_rect()
         if leftright == "right":

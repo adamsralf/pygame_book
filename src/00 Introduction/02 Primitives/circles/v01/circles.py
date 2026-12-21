@@ -19,7 +19,6 @@ def main():
                             title = "Particle swarm", 
                             position = (10, 50))         
     screen = window.get_surface()                   
-
     clock = pygame.time.Clock()
     circles = []                                    # Container for circles§\label{srcCircles0104}§
 

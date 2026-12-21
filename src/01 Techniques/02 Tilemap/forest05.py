@@ -1,33 +1,37 @@
 import csv
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Spritelib:
+
     def __init__(self, filename: str) -> None:
-        self.image = pygame.image.load(filename).convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
 
     def subsurface(self, tilenumber: int) -> pygame.Surface:
-        left = (tilenumber % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x # 
-        top = (tilenumber // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y # 
+        left = (tilenumber % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x
+        top = (tilenumber // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y
         tile_rect = pygame.Rect((left, top), cfg.TILESIZE)
         return self.image.subsurface(tile_rect)
 
 
 class Map:
-    def __init__(self, levels:int) -> None:
-        self.level_data = []
-        for level in range(levels):
-            self.level_data.append([])
-            with open(f'levels/level_{level}.csv', 'r') as datei:
+
+    def __init__(self, layers:int) -> None:
+        self.layer_data = []
+        for layer in range(layers):
+            self.layer_data.append([])
+            with open(f'layers/layer_{layer}.csv', 'r') as datei:
                 csvReader = csv.reader(datei, delimiter=',')
                 for row in csvReader:
-                    self.level_data[level].append([int(tile) for tile in row])
+                    self.layer_data[layer].append([int(tile) for tile in row])
 
-    def get_level_data(self, level_index: int) -> list[list[int]]:
-        return self.level_data[level_index]
+    def get_layer_data(self, layer_index: int) -> list[list[int]]:
+        return self.layer_data[layer_index]
+
 
 class WindowGame:
 
@@ -37,13 +41,13 @@ class WindowGame:
         self.rect = self.screen.get_frect()
         self.window.title = "Tilemap Example"
         self.clock = pygame.time.Clock()
-        self.spritelib = Spritelib("images/forest_tiles.png")
+        self.spritelib = Spritelib("forest_tiles.png")
         self.map = Map(3)
 
     def draw(self) -> None:
         self.screen.fill("black")
-        for level_index in range(3):
-            tiles = self.map.get_level_data(level_index)
+        for layer_index in range(3):
+            tiles = self.map.get_layer_data(layer_index)
             for row in range(cfg.TILEMAP_NOF_ROWS):
                 for col in range(cfg.TILEMAP_NOF_COLS):
                     index = tiles[row][col]                

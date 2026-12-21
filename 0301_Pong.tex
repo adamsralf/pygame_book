@@ -6,8 +6,6 @@ The ultimate beginner classic. This game has been played in countless variations
 
 We will develop this game step by step in a systematic way, assuming that the techniques from \kapref{secBasics} are already familiar. I will deliberately omit docstring comments in the source code, since everything is explained in the text and including them here would only make the listings unnecessarily long.  They are, of course, included in the final version.
 
-%Note: At the very beginning, I once asked \glslink{chatgpt}{ChatGPT} to generate a Pong game for me. It was quite impressive to see that it produced a fully working game.
-
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{req0201Standard}: Standards}
@@ -28,7 +26,7 @@ And off we go. Here, the \texttt{config.py}. I assume that you have sufficient P
 \lstsource{SRC/02 Examples/01 Pong/v01/config.py}{1}{10}{python}{Pong (\Reqref{req0201Standard}) -- \texttt{config.py}}
 {srcPong01a}
 
-
+\newpage
 \begin{wrapfigure}[9]{r}{6.5cm}%
 	\begin{center}%
 		\vspace{-1em}%
@@ -39,18 +37,13 @@ The background is not loaded from a bitmap this time, but created on the fly. Th
 
 To do this, a \texttt{Surface} object with the size of the screen is created first. It is then filled with a dark red color, meant to resemble a clay court. In \texttt{paint\_net()}, starting at \zeiref{srcPong0101}, the net is drawn as a sequence of small white rectangles.
 
-\lstsource{SRC/02 Examples/01 Pong/v01/pong01.py}{8}{23}{python}{Pong (\Reqref{req0201Standard}) -- the class \texttt{Background}}
+\lstsource{SRC/02 Examples/01 Pong/v01/pong01.py}{7}{23}{python}{Pong (\Reqref{req0201Standard}) -- the class \texttt{Background}}
 {srcPong01b}
 
 The class \texttt{Game} consists of the basic building blocks that we have already seen in \kapref{secBasics}. In \texttt{\_\_init\_\_()}, Pygame is initialized, the window and the clock are created, and the control flag for the main game loop is set up. The background is stored in a \texttt{Group\-Single} object\pygindex{sprite!GroupSingle}. The remaining methods should be fairly self-explanatory.
 
-\lstsource{SRC/02 Examples/01 Pong/v01/pong01.py}{26}{60}{python}{Pong (\Reqref{req0201Standard}) -- the class \texttt{Game}}
+\lstsource{SRC/02 Examples/01 Pong/v01/pong01.py}{26}{63}{python}{Pong (\Reqref{req0201Standard}) -- the class \texttt{Game}}
 {srcPong01c}
-
-%For the sake of completeness:
-%
-%\lstsource{SRC/02 Examples/01 Pong/v01/pong01.py}{63}{999}{python}{Pong (\Reqref{req0201Standard}) -- the class \texttt{Game}}
-%{srcPong01d}
 
 At this point, the application is not functional yet, but it already displays the background as you can see in \abbref[vref]{picPong00}.
 
@@ -65,7 +58,7 @@ At this point, the application is not functional yet, but it already displays th
 	\item There is one rectangular paddle on the left side and one on the right side.\label{req0201SchlägerZwei}
 	\item The paddles have a width of \SI{15}{px} and a height of one tenth of the screen height.\label{req0201SchlägerGröße}
 	\item The paddles have a speed of $\frac{\text{screen height}}{2}~px/s$.\label{req0201SchlägerGeschwindigkeit}
-	\item Each paddle is positioned at a distance of \SI{50}{px} from the left or right edge, measured from its center.\label{req0201SchlägerOrt}
+	\item Each paddle is positioned at a distance of \SI{50}{px} from the left or right edge, measured from its left or right edge.\label{req0201SchlägerOrt}
 	\item The left paddle is moved upward using \keys{w} and downward using \keys{s}.\label{req0201SchlägerTastenLinks}
 	\item The right paddle is moved upward using \keys{\arrowkeyup} and downward using  \keys{\arrowkeydown}.\label{req0201SchlägerTastenRechts}
 	\item The paddles cannot leave the playing field.\label{req0201SchlägerGefangen}
@@ -78,46 +71,50 @@ In \zeiref{srcPong0201}, the size of the paddle is calculated (requirements~\ref
 The paddle speed is set in \zeiref{srcPong0206} according to requirement~\ref{req0201Schläger}.\ref{req0201SchlägerGeschwindigkeit}.  
 Just like the background, this bitmap is not loaded from a file but created directly in the code (\zeiref{srcPong0203}) and filled with a bright yellow color.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{26}{42}{python}{Pong (\Reqref{req0201Schläger}) -- The constructor of \texttt{Paddle}}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{27}{44}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Paddle.\_\_init\_\_()}}
 {srcPong02a}
 
 The method \texttt{update()} is responsible for distributing the tasks. With regard to movement, the attribute \texttt{self.direction} is adjusted accordingly (starting at \zeiref{srcPong0205}). If the paddle is supposed to change its position, the method \texttt{move()} is called in \zeiref{srcPong0204}.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{44}{50}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Paddle.update()}}{srcPong02b}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{46}{52}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Paddle.update()}}{srcPong02b}
 
 
 All that remains is the method \texttt{move()}. It looks more complicated than it actually is. After checking whether there is anything to do at all, the new vertical position is calculated in \zeiref{srcPong0207} (the horizontal position remains unchanged). After that, it is checked whether the paddle has left the playing field. If so, the paddle is moved back to the top or bottom edge accordingly.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{52}{58}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Paddle.move()}}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{54}{60}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Paddle.move()}}
 {srcPong02c}
 
-Now the paddles need to be integrated into the \texttt{Game} class. In \zeiref{srcPong0208}, a sprite group\pygindex{sprite!Group} is created first, which will hold all sprites except the background. After that, the two paddles are created and immediately added to the sprite group via constructor arguments.
+Now the paddles need to be integrated into the \texttt{Game} class. In \zeiref{srcPong0208}, a sprite group\pygindex{sprite!Group} is created first, which will hold all sprites except the background. After that, the two paddles are created and immediately added to the sprite group by passing the group when creating them.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{61}{72}{python}{Pong (\Reqref{req0201Schläger}) -- Constructor of \texttt{Game}}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{63}{77}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Game.\_\_init\_\_()}}
 {srcPong02d}
 
 In \texttt{update()} and \texttt{draw()}, the only thing that happens is the corresponding method call on the sprite group and now the paddles finally show up on screen.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{86}{92}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Game.update()} and \texttt{Game.draw()}}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{91}{97}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Game.update()} and \texttt{Game.draw()}}
 {srcPong02e}
 
 And now the keyboard events are handled. Pressing a key triggers a movement (starting at \zeiref{srcPong0211}), while releasing the key causes the corresponding paddle to stop (starting at \zeiref{srcPong0212}).
 
 In each case, the method \texttt{Paddle.update()} is called with an appropriate parameter:  for movement with \verb+action="up"+ or \verb+action="down"+, and for stopping with \verb+action="halt"+.
 
-\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{94}{113}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Game.watch\_for\_events()}
+\lstsource{SRC/02 Examples/01 Pong/v02/pong02.py}{99}{118}{python}{Pong (\Reqref{req0201Schläger}) -- \texttt{Game.watch\_for\_events()}
 }{srcPong02f}
 
+\begin{youtubebox}[Pong: paddles, \texttt{v02/pong02.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=X0GcUFwHYMgGwweV&t=8}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{req0201Ball}: The Ball}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/01%20Pong/v03}
 \end{diskbox}
+
 \br{Ball}{req0201Ball}
 \begin{enumerate}
 	\item The ball is a circle with a radius of \SI{10}{px}.\label{req0201BallGröße}
-	\item Its speed is $\frac{\text{screen width}}{3}~px/s$.\label{req0201BallGeschwindigkeit}
+	\item Its horizontal and vertical speed are $\frac{\text{screen width}}{3}~px/s$.\label{req0201BallGeschwindigkeit}
 	\item It starts in the center of the screen with a random horizontal and vertical direction.\label{req0201BallStart}
 	\item It bounces off the top and bottom edges of the screen.\label{req0201BallObenUnten}
 	\item When it touches the left edge, it is reset to the center. The same happens when it touches the right edge.\label{req0201BallRechtsLinks}
@@ -132,13 +129,12 @@ Since we need to keep track of the players’ scores according to requirement~\r
 
 In accordance with requirements~\ref{req0201Ball}.\ref{req0201BallGröße} and~\ref{req0201Ball}.\ref{req0201BallGeschwindigkeit}, the size and speed of the ball are defined in \zeiref{srcPong0301} and \zeiref{srcPong0302}. Since the ball needs to be restarted frequently, the initialization of its starting position and direction is moved into the separate method \texttt{service()} (\zeiref{srcPong0303}).
 
-\newpage
-\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{62}{71}{python}{Pong (\Reqref{req0201Ball}) -- Constructor of \texttt{Ball}}
+\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{64}{74}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.\_\_init\_\_()}}
 {srcPong03a}
 
 In \texttt{update()}, the responsibilities are distributed.
 
-\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{73}{79}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.update()}}
+\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{76}{82}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.update()}}
 {srcPong03b}
 
 Let us now take a closer look at the helper methods, one by one. We start with \texttt{move()}. As expected, the position is updated using the velocity values. After that, starting at \zeiref{srcPong0304}, it is checked whether the ball has reached any of the four edges of the screen.
@@ -147,17 +143,23 @@ If the top or bottom edge is hit (requirement~\ref{req0201Ball}.\ref{req0201Ball
 
 Things are different when the ball reaches the left or right edge. In that case, the ball is served again according to requirement~\ref{req0201Ball}.\ref{req0201BallRechtsLinks} (see \srcref[vref]{srcPong03d}), and -- as specified in requirement~\ref{req0201Ball}.\ref{req0201BallPunkt} -- the appropriate player’s score is increased.
 
-\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{81}{94}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.move()}}
+\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{84}{97}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.move()}}
 {srcPong03c}
 
 When serving, the center of the ball is set to the center of the screen (requirement~\ref{req0201Ball}.\ref{req0201BallStart}). After that, the signs of the two velocity components are chosen randomly, which determines the direction of movement (left or right, and up or down). Since we do not have a score display yet, a temporary console output is implemented in \zeiref{srcPong0305}.
 
-\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{96}{99}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.service()}}{srcPong03d}
+\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{99}{102}{python}{Pong (\Reqref{req0201Ball}) -- \texttt{Ball.service()}}{srcPong03d}
 
 The direction change is simply a sign flip. The method \texttt{flip\_hori\-zon\-tal()} is not used yet, but we will need it later when we want the ball to bounce off the paddle.
 
-\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{101}{105}{python}{Pong (\Reqref{req0201Ball}) -- The flip methods of \texttt{Ball}}{srcPong03e}
+\lstsource{SRC/02 Examples/01 Pong/v03/pong03.py}{104}{108}{python}{Pong (\Reqref{req0201Ball}) -- The flip methods of \texttt{Ball}}{srcPong03e}
 
+
+\begin{youtubebox}[Pong: ball, \texttt{v03/pong03.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=kJXw3DFkIWhnhq9u&t=28}
+\end{youtubebox}
+
+\newpage
 
 \begin{warningbox}[\hspace{1cm}Typical reflection pitfalls when handling the ball]
 
@@ -178,15 +180,15 @@ The direction change is simply a sign flip. The method \texttt{flip\_hori\-zon\-
 	Be consistent: either check collisions exclusively using \texttt{rect.*},  
 	or use \texttt{center} together with \texttt{$\pm$ radius} -- but do not mix both approaches.
 	
-	\item \textbf{Flipping the wrong axis}  
-	
-	A classic error: when hitting the top or bottom wall, \texttt{speed.x} is inverted instead of \texttt{speed.y} (or the other way around).
-	
-	\emph{Fix:}
-	\begin{itemize}
-		\item Top / bottom collision: \texttt{speed.y *= -1}
-		\item Left / right collision: \texttt{x *= -1} (or trigger a service/reset)
-	\end{itemize}
+%	\item \textbf{Flipping the wrong axis}  
+%	
+%	A classic error: when hitting the top or bottom wall, \texttt{speed.x} is inverted instead of \texttt{speed.y} (or the other way around).
+%	
+%	\emph{Fix:}
+%	\begin{itemize}
+%		\item Top / bottom collision: \texttt{speed.y *= -1}
+%		\item Left / right collision: \texttt{x *= -1} (or trigger a service/reset)
+%	\end{itemize}
 	
 	\item \textbf{Tunneling at high speed}  
 	
@@ -216,8 +218,7 @@ The direction change is simply a sign flip. The method \texttt{flip\_hori\-zon\-
 \end{warningbox}
 
 
-
-
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{req0201Punkte}: Scoring}
 \begin{diskbox}
@@ -231,8 +232,7 @@ The direction change is simply a sign flip. The method \texttt{flip\_hori\-zon\-
 
 For displaying the score, the class \texttt{Score} is used. In the end, it is just another sprite—but one that needs to be recreated from time to time, namely whenever the score changes. Since the current score is now stored in \zeiref{srcPong0405}, it can be removed from \texttt{config.py}.
 
-\newpage
-\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{114}{122}{python}{Pong (\Reqref{req0201Punkte}) -- Constructor of \texttt{Score}}
+\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{116}{122}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Score.\_\_init\_\_()}}
 {srcPong04a}
 
 In this method, the current score is rendered using a font object and then positioned accordingly.
@@ -245,19 +245,23 @@ In \texttt{update()}, the appropriate score value is updated and \texttt{render(
 \lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{124}{128}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Score.update()}}
 {srcPong04c}
 
-What is still missing is a trigger for updating the score display. This is a perfect opportunity to introduce a user-defined event. Starting at \zeiref{srcPong0400}, everything required for such a user event is implemented. First, an event ID is defined, followed by the corresponding \texttt{pygame.e\-vent\-.E\-vent} object\pygindex{event!Event()}.
+What is still missing is a trigger for updating the score display. This is a perfect opportunity to introduce a user-defined event. Starting at \zeiref{srcPong0400}, everything required for such a user event is implemented. First, an event ID is defined, followed by the corresponding \texttt{pygame.e\-vent\-.E\-vent} object\pygindex{event!Event}.
 
 \lstsource{SRC/02 Examples/01 Pong/v04/config.py}{1}{99}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{MyEvent}}{srcPong04d}
 
 Now the \texttt{Ball} class only has to trigger the appropriate event, and \texttt{Game} needs to handle it. Here are the required changes in \texttt{Ball}. Inside the method \texttt{move()}, the relevant code sections are replaced. For example, in \zeiref{srcPong0402} the number of the player who scores the point is packed into the event, and in \zeiref{srcPong0403} the event is dispatched.
 
-\newpage
-\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{86}{101}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Ball.move()}}{srcPong04g}
+\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{88}{103}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Ball.move()}}{srcPong04g}
 
 Now all that remains is to catch the user-defined event inside \texttt{watch\_for\_events()} (starting at \zeiref{srcPong0404}).
 
-\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{189}{190}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Ball.watch\_for\_events()}}{srcPong04h}
+\lstsource{SRC/02 Examples/01 Pong/v04/pong04.py}{191}{192}{python}{Pong (\Reqref{req0201Punkte}) -- \texttt{Ball.watch\_for\_events()}}{srcPong04h}
 
+\begin{youtubebox}[Pong: score, \texttt{v04/pong04.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=Z5jpuvRac3sKgKRg&t=48}
+\end{youtubebox}
+
+\newpage
 \begin{hintbox}[Why is a user-defined event more elegant than direct access?]
 \begin{itemize}
 	\item \textbf{No direct access from the ball to the score:} 
@@ -278,9 +282,9 @@ Now all that remains is to catch the user-defined event inside \texttt{watch\_fo
 
 The ball reports what happened and the game decides what to do about it.
 
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newpage
-\subsection{\Reqref{req0201Schlag}: Paddle hit}
+\subsection{\Reqref{req0201Schlag}: Paddle hit}\index{Collision!paddle bounce}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/01%20Pong/v05}
 \end{diskbox}
@@ -299,18 +303,21 @@ To achieve this, we add the method \texttt{check\_collision()} to the \texttt{Ga
 
 If a collision is detected, the previously unused method \texttt{horizontal\_flip()} (see \srcref[vref]{srcPong03e}) is triggered via \texttt{update()}. Afterwards, the positions are adjusted so that the ball and the paddle no longer overlap. In addition, the method \texttt{respeed()} is called via \texttt{update()} to fulfill requirement~\ref{req0201Schlag}.\ref{req0201SchlagGeschwindigkeit}.
 
-\lstsource{SRC/02 Examples/01 Pong/v05/pong05.py}{199}{205}{python}{Pong (\Reqref{req0201Schlag}) -- \texttt{Game.check\_collision()}}
+\lstsource{SRC/02 Examples/01 Pong/v05/pong05.py}{201}{207}{python}{Pong (\Reqref{req0201Schlag}) -- \texttt{Game.check\_collision()}}
 {srcPong05a}
 
 In \texttt{respeed()}, small random values are added to the velocity components. Via the attribute \texttt{speed}, this variation is indirectly tied to the screen size.
 
-\lstsource{SRC/02 Examples/01 Pong/v05/pong05.py}{114}{116}{python}{Pong (\Reqref{req0201Schlag}) -- \texttt{Ball.respeed()}}
+\lstsource{SRC/02 Examples/01 Pong/v05/pong05.py}{117}{119}{python}{Pong (\Reqref{req0201Schlag}) -- \texttt{Ball.respeed()}}
 {srcPong05b}
 
 Now the game finally becomes playable.
 
+\begin{youtubebox}[Pong: paddle hit, \texttt{v05/pong05.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=hlF7xJDLfyMXO31C&t=79}
+\end{youtubebox}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{\Reqref{req0201Computer}: Computer-controlled player}
+\subsection{\Reqref{req0201Computer}: Computer-controlled player}\index{Autopilot}\index{Pong!computer player}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/01%20Pong/v06}
 \end{diskbox}
@@ -333,7 +340,7 @@ In \texttt{config.py}, a dictionary of flags is defined in \zeiref{srcPong0602}.
 In the \texttt{update()} method, starting at \zeiref{srcPong0603}, the flags are checked to determine whether a paddle is controlled by the computer.  
 If so, a corresponding controller method is called.
 
-\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{185}{190}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.update()}}{srcPong06b}
+\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{187}{192}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.update()}}{srcPong06b}
 
 Let us now take a look at the controller method. The basic idea is simple: the paddle moves upward as long as the center of the ball is above the center of the paddle, and it moves downward as long as the ball’s center is below the paddle’s center.  
 
@@ -351,7 +358,7 @@ Finally, stopping the paddle slightly before reaching the exact ball position is
 
 In short: For simple games like Pong, a straightforward \emph{follow the ball}\randnotiz{follow the ball} strategy is often more than sufficient -- and a great example of how simple rules can lead to convincing behavior.
  
-\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{242}{248}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.paddlecontroler()}}{srcPong06c}
+\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{244}{250}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.paddlecontroler()}}{srcPong06c}
 
 In \texttt{watch\_for\_events()}, more extensive changes are required. First, manual control for a paddle must be disabled whenever that paddle is set to computer control. So, before calling the corresponding \texttt{update()} method, we first check whether the computer player currently has control. An example can be found in \zeiref{srcPong0604}.
 
@@ -359,8 +366,12 @@ In \texttt{watch\_for\_events()}, more extensive changes are required. First, ma
 
 One remaining detail is requirement~\ref{req0201Computer}.\ref{req0201ComputerHalt}. For this, the corresponding flag is checked as shown in \zeiref{srcPong0605}, and the paddle is sent a halt signal.
 
-\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{197}{232}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.watch\_for\_events()}}{srcPong06d}
+\lstsource{SRC/02 Examples/01 Pong/v06/pong06.py}{203}{234}{python}{Pong (\Reqref{req0201Computer}) -- \texttt{Game.watch\_for\_events()}}{srcPong06d}
 
+\begin{youtubebox}[Pong: computer player, \texttt{v06/pong06.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=W3TbcDqLRHQzd3JO&t=97}
+\end{youtubebox}
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{\Reqref{req0201Sound}: Sound}
 \begin{diskbox}
@@ -382,26 +393,31 @@ As a first step, we extend \texttt{Settings} by adding the flag \texttt{SOUNDFLA
 
 \lstsource{SRC/02 Examples/01 Pong/v07/config.py}{1}{99}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{config.py}}{srcPong07a}
 
-The actual sound playback is implemented in the \texttt{Ball} class. In the constructor, starting at \zeiref{srcPong0702}, the sound effects are loaded and a channel is selected through which the sounds will be played.
+The actual sound playback is implemented in the \texttt{Ball} class. In \texttt{\_\_init\_\_()}, starting at \zeiref{srcPong0702}, the sound effects are loaded and a channel is selected through which the sounds will be played.
 
-\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{81}{95}{python}{Pong (\Reqref{req0201Sound}) -- Constructor of \texttt{Ball}}{srcPong07b}
+\newpage
+\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{83}{98}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.\_\_init\_\_()}}{srcPong07b}
 
  The first sound effect is implemented for paddle collisions in \texttt{horizontal\_flip()}. After checking whether sound output is enabled at all, it is determined whether the ball is bouncing off the left or the right paddle. This is done indirectly by checking the current horizontal direction of the ball (\zeiref{srcPong0703}). Based on this information\randnotiz{stereo panning}\index{stereo panning} (see \secref[vref]{secStereo}, the volume of the sound is adjusted so that it creates the impression that the bounce happens to the left or right of the listener.
 
-\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{130}{139}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.horizontal\_flip()}}{srcPong07d}
+\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{133}{142}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.horizontal\_flip()}}{srcPong07d}
 
 This sound effect becomes a bit more dynamic in \texttt{vertical\_flip()}. In \zeiref{srcPong0704}, the relative horizontal position of the ball is calculated. If the center of the ball is on the left side, \texttt{rel\_pos} will be close to~0; if the ball is far to the right, the value will be close to~1.  
 
 These values can then be used directly as the left and right volume levels when calling \texttt{set\_volume()}, creating a simple but effective stereo panning effect.
 
-\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{141}{146}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.vertical\_flip()}}{srcPong07e}
+\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{144}{149}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.vertical\_flip()}}{srcPong07e}
 
 All that remains is toggling sound output on and off inside \texttt{watch\_for\_events()} in \zeiref{srcPong0705} using the function key \keys{F2}.
 
-\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{213}{227}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Ball.watch\_for\_events()}}{srcPong07f}
+\lstsource{SRC/02 Examples/01 Pong/v07/pong07.py}{216}{230}{python}{Pong (\Reqref{req0201Sound}) -- \texttt{Game.watch\_for\_events()}}{srcPong07f}
+
+\begin{youtubebox}[Pong: sound, \texttt{v07/pong07.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=kaLfJZQnJm-ReulO&t=134}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{\Reqref{req0201PauseHelp}: Pause and Help Screen}
+\subsection{\Reqref{req0201PauseHelp}: Pause and Help Screen}\index{Game!pause and help|underline}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/02%20Examples/01%20Pong/v08}
 \end{diskbox}
@@ -415,27 +431,36 @@ All that remains is toggling sound output on and off inside \texttt{watch\_for\_
 \end{enumerate}
 \er
 
-For the pause functionality, we create a separate class—perhaps a bit overengineered, but nicely self-contained. The essential part can be found in \zeiref{srcPong0801}. There, a semi-transparent gray overlay is created using a \texttt{Surface} object with the same size as the screen. The surface is filled with a gray color whose alpha channel\index{Alpha channel} is set to~200, allowing the background to shine through.
+For the pause functionality, we create a separate class—perhaps a bit overengineered, but nicely self-contained. The essential part can be found in \zeiref{srcPong0801}. There, a semi-transparent gray overlay is created using a \texttt{Surface} object with the same size as the screen. The surface is filled with a gray color whose alpha channel\index{Alpha channel|underline} is set to~200, allowing the background to shine through.
 
-\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{28}{33}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Pause}}{srcPong08a}
+\newpage
+\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{29}{35}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Pause}}{srcPong08a}
 
 The help screen is implemented in an analogous way. The only difference is that an additional text is blitted onto the surface. The text is split into a left and a right column to improve readability.
 
-\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{36}{50}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Help}}{srcPong08b}
+\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{38}{53}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Help}}{srcPong08b}
 
-In the constructor of \texttt{Game}, two flags now need to be created to represent the respective modes (\zeiref{srcPong0803} and \zeiref{srcPong0804}). After that, the two overlay objects are created and assigned to a \texttt{pygame.Group.Single} object.
+In \texttt{\_\_init\_\_()} in \texttt{Game}, two flags now need to be created to represent the respective modes (\zeiref{srcPong0803} and \zeiref{srcPong0804}). After that, the two overlay objects are created and assigned to a \texttt{pygame.sprite.GroupSingle} object.\pygindex{sprite!GroupSingle}
 
-\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{199}{216}{python}{Pong (\Reqref{req0201PauseHelp}) -- Constructor of \texttt{Game}}{srcPong08c}
+\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{202}{222}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Game.\_\_init\_\_()}}{srcPong08c}
 
 Once everything is prepared, the \texttt{update()} method is modified so that the actual game logic is only executed when neither pause mode nor help mode is active (\zeiref{srcPong0805}). If one of these modes is enabled, the game state is effectively frozen: positions, movements, and collisions are no longer updated, while the current screen remains visible.
 
-\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{230}{236}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Game.update()}}{srcPong08d}
+\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{236}{242}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Game.update()}}{srcPong08d}
 
 In \texttt{draw()}, the currently active mode is checked as well. If the game is paused or the help screen is active, the corresponding sprite is rendered on top of the game scene. Otherwise, only the current game state is rendered as usual.
 
-\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{238}{245}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Game.draw()}}{srcPong08e}
+\lstsource{SRC/02 Examples/01 Pong/v08/pong08.py}{244}{251}{python}{Pong (\Reqref{req0201PauseHelp}) -- \texttt{Game.draw()}}{srcPong08e}
 
 \myebild{pong03.png}{0.3}{Pong -- help screen}{picPong03}
+
+\begin{youtubebox}[Pong: pause and help, \texttt{v08/pong08.py}]
+	\url{https://youtu.be/5zPytq-9q28?si=7aV1YEBL7EgY2gZx&t=170}
+\end{youtubebox}
+
+\begin{hintbox}[Better use state machines]
+	For more complex games a state machine approach is much more efficient. For more see \kapref[vref]{secStateMachine}
+\end{hintbox}
 
 \subsubsection*{Pause vs.\ Help -- what happens technically?}
 
@@ -459,5 +484,7 @@ The crucial point is that in both modes the method \texttt{update()} does not mo
 \end{itemize}
 
 Rule of thumb: Pausing does not mean drawing nothing -- it means changing nothing.
+
 \end{hintbox}
+
 

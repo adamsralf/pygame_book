@@ -1,7 +1,7 @@
-from typing import Union
 
-import config as xfg
 import pygame
+
+import config as cfg
 
 
 class WindowPlain:
@@ -9,9 +9,9 @@ class WindowPlain:
     def __init__(self, tiles:pygame.sprite.Group, mobs:pygame.sprite.Group) -> None:
         self.tiles = tiles
         self.mobs = mobs
-        self.window = pygame.Window(size=xfg.WINDOW.size)
-        self.window.position = (0 * (xfg.WINDOW.width + 60), 
-                                0 * (xfg.WINDOW.height) + 30)
+        self.window = pygame.Window(size=cfg.WINDOW.size)
+        self.window.position = (0 * (cfg.WINDOW.width + 60), 
+                                0 * (cfg.WINDOW.height) + 30)
         self.screen : pygame.Surface = self.window.get_surface()
         self.rect = self.screen.get_frect()
         self.window.title = f"Plain Window (size={self.rect.size})"
@@ -19,10 +19,10 @@ class WindowPlain:
 
     def draw(self):
         self.screen.fill("Black")
-        a = [r for r in self.tiles.sprites() if xfg.WINDOW.colliderect(r.rect)]
+        a = [r for r in self.tiles.sprites() if cfg.WINDOW.colliderect(r.rect)]
         for sprite in a:
             self.screen.blit(sprite.image, sprite.rect) 
-        a = [r for r in self.mobs.sprites() if xfg.WINDOW.colliderect(r.rect)]
+        a = [r for r in self.mobs.sprites() if cfg.WINDOW.colliderect(r.rect)]
         for sprite in a:
             self.screen.blit(sprite.image, sprite.rect) 
         self.window.flip()
@@ -37,10 +37,10 @@ class WindowBirdEyeView:
         self.tiles = tiles
         self.mobs = mobs
 
-        self.zoom = xfg.ZOOM_BIRDEYE                       
-        self.window = pygame.Window(size=xfg.WINDOW.size)
-        self.window.position = (1 * (xfg.WINDOW.width + 60), 
-                                0 * (xfg.WINDOW.height) + 30)
+        self.zoom = cfg.ZOOM_BIRDEYE                       
+        self.window = pygame.Window(size=cfg.WINDOW.size)
+        self.window.position = (1 * (cfg.WINDOW.width + 60), 
+                                0 * (cfg.WINDOW.height) + 30)
         self.screen : pygame.Surface = self.window.get_surface()
         self.rect = self.screen.get_frect()
         self.window.title = f"Birdeye (zoom=({self.zoom.x:0.2f}, {self.zoom.y:0.2f})"
@@ -56,7 +56,7 @@ class WindowBirdEyeView:
                 pygame.draw.rect(self.screen, item["color"], self.zoom_rect(item["rect"]), 2)
         self.window.flip()
 
-    def zoom_rect(self, rect: Union[pygame.Rect, pygame.FRect]) -> pygame.FRect:
+    def zoom_rect(self, rect: pygame.Rect | pygame.FRect) -> pygame.FRect:
         x = rect.x * self.zoom.x
         y = rect.y * self.zoom.y
         w = rect.w * self.zoom.x

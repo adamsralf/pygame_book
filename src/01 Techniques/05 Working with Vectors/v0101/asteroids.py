@@ -1,9 +1,8 @@
 from time import time
 from typing import Any
 
-import pygame
-
 import config as cfg
+import pygame
 
 
 class Asteroid(pygame.sprite.Sprite):

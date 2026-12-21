@@ -19,61 +19,84 @@ While many games are controlled using the keyboard or a controller, the mouse is
 	\item Clicking the mouse wheel terminates the application.
 \end{itemize}
 
-\myebild{mouse00.png}{0.5}{Example of actions with a mouse}{picMaus00}
+%\myebild{mouse00.png}{0.5}{Example of actions with a mouse}{picMaus00}
 
-The main action takes place in the \texttt{Game} class, since this is where the mouse actions are processed. Instead of using a separate \texttt{config.py} file, I~implemented here static variables and methods in the \texttt{Game} class -- that works as well.  In the constructor, the usual suspects are initialized, and in \zeiref{srcMaus0001} the \texttt{Ball} object is created.
+The main action takes place in the \texttt{Game} class, since this is where the mouse actions are processed. Instead of using a separate \texttt{config.py} file, I~implemented here static variables and methods in the \texttt{Game} class -- that works as well.  In \texttt{\_\_init\_\_()}, the usual suspects are initialized, and in \zeiref{srcMaus0001} the \texttt{Ball} object is created.
 
-\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{55}{68}{python}{Mouse actions: statics and constructor of \texttt{Game}}{srcMaus00a}
+\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{60}{74}{python}{Mouse actions: statics and \texttt{\_\_init\_\_()} in \texttt{Game}}{srcMaus00a}
 
+\newpage
 The \texttt{run()} method also holds no surprises.
-
-\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{70}{80}{python}{Mouse actions -- \texttt{Game.run()}}{srcMaus00b} 
+\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{76}{86}{python}{Mouse actions -- \texttt{Game.run()}}{srcMaus00b} 
 
 In \texttt{watch\_for\_events()}, we encounter the first interesting parts. Just as \texttt{KEYDOWN} and \texttt{KEYUP} mark the pressing and releasing of keys, there are corresponding events for the mouse as well: \randnotiz{MOUSEBUTTONDOWN} \randnotiz{MOUSEBUTTONUP}\texttt{MOUSEBUTTONDOWN}\pygindex{MOUSEBUTTONDOWN|underline} and \texttt{MOUSEBUTTONUP}\pygindex{MOUSEBUTTONUP|underline}.  
 
+\begin{wrapfigure}[16]{r}{7.0cm}%
+	\begin{center}%
+		\vspace{-2.0em}%
+		\myfigure{mouse00.png}{0.4}{Mouse action}{picMaus00}%
+	\end{center}%
+\end{wrapfigure}%
 In \zeiref{srcMaus0002}, the value of \texttt{event.type} is checked and then it is determined which mouse button was pressed.
 
-For this purpose, these two mouse events provide two attributes: \texttt{event.button} and \texttt{event.pos}. The numeric codes of \texttt{event.button}\pygindex{event!button|underline}\randnotiz{event.button} are shown in \tabref[vref]{tabMousebutton}. Interestingly, there are no predefined constants here, unlike with keyboard input. After the check, the corresponding messages are sent to the \texttt{Ball} object.
+For this purpose, these two mouse events provide two attributes: \texttt{event.button} and \texttt{event.pos}. The numeric codes and the name of the Pygame constants of \texttt{event.button}\pygindex{event!Event!button|underline}\randnotiz{event.button} are shown in \tabref[vref]{tabMousebutton}. After the check, the corresponding messages are sent to the \texttt{Ball} object.
 
 If the left mouse button is pressed (\zeiref{srcMaus0004}), a message is sent to the ball to rotate by  \SI{90}{\degree} to the left, and if the right mouse button is pressed, to rotate by \SI{90}{\degree} to the right (hence  \SI{-90}{\degree}, see \zeiref{srcMaus0006}).  
 
 The mouse wheel\index{mouse wheel} is also handled like a mouse button. Depending on the direction of rotation, a different numeric code is returned (see \zeiref{srcMaus0007} and \zeiref{srcMaus0008}). If the mouse wheel is pressed -- that is, clicked -- the game should terminate. This is checked and implemented in \zeiref{srcMaus0005}.
 
-Using \texttt{event.pos}\pygindex{event!pos}, one could immediately query the mouse position of this very moment -- which we do not do here.\randnotiz{event.pos}
+Using \texttt{event.pos}\pygindex{event!Event!pos}, one could immediately query the mouse position of this very moment -- which we do not do here.\randnotiz{event.pos}
 
-\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{82}{99}{python}{Mouse actions -- \texttt{Game.watch\_for\_events()}}{srcMaus00c} 
+\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{88}{105}{python}{Mouse actions -- \texttt{Game.watch\_for\_events()}}{srcMaus00c} 
+
+Alternatively, we can use the \texttt{MOUSEWHEEL}\index{MOUSEWHEEL}\randnotiz{MOUSEWHEEL} event instead of \texttt{MOUSEBUTTONDOWN}. Its \texttt{event.y} attribute tells us whether the wheel was scrolled up (positive) or down (negative). A~value of~0 means there was no vertical scrolling, but the event may still have been triggered by horizontal scrolling. Here is an example implementation:
+
+\begin{codebox}
+for event in pygame.event.get():
+    if event.type in (pygame.QUIT, pygame.WINDOWCLOSE):
+        running = False
+    elif event.type == pygame.MOUSEWHEEL:
+        if event.y > 0:
+            print("Scroll up:", event.y)
+        elif event.y < 0:
+            print("Scroll down:", abs(event.y))
+\end{codebox}
 
 One requirement was that the system mouse cursor should only be visible outside the inner rectangle. Inside the rectangle, the ball is supposed to act as the mouse cursor. In \zeiref{srcMaus0003}, this is achieved using the method \texttt{pygame.mouse.set\_visible()}\randnotiz{set\_visible()}\pygindex{mouse!set\_visible()|underline}. This method controls whether the system mouse cursor -- in whatever visual form -- is shown or hidden.
 
 The decision is based on whether the current mouse position lies inside the inner rectangle. The method \texttt{pygame.mouse.get\_pos()}\randnotiz{get\_pos()}\pygindex{mouse!get\_pos()|underline} returns the current mouse position. This position is then simply passed into an already familiar collision test: \texttt{pygame\-.Rect\-.col\-lide\-point()}\randnotiz{collidepoint()}\pygindex{Rect!collidepoint()|underline}. If the mouse position is inside the rectangle, this method returns \true; otherwise, it returns \false.
 %; daher muss der Wahrheitswert noch mit \texttt{not} negiert werden.
 
-\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{101}{114}{python}{Mouse actions -- \texttt{Game.update()} and \texttt{Game.draw()}}{srcMaus00d} 
+\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{107}{120}{python}{Mouse actions -- \texttt{Game.update()} and \texttt{Game.draw()}}{srcMaus00d} 
 
-The only class left is \texttt{Ball}. Although it no longer contains any direct mouse actions, the \texttt{update()} method now looks quite different from what we have seen in the previous examples.  
+The only class left is \texttt{Ball}. %Although it no longer contains any direct mouse actions, the \texttt{update()} method now looks quite different from what we have seen in the previous examples.  
 
-\begin{warningbox}[And again: LSP]
-	In earlier examples, methods such as \texttt{rotate()} or \texttt{resize()} were called directly from \texttt{watch\_for\_events()} or comparable methods of the \texttt{Game} class. This is perfectly fine in principle. However, problems arise once such subclasses of \texttt{pygame.sprite.Sprite} are added to a \texttt{pygame.sprite.Group} or a \texttt{pygame.sprite.GroupSingle}. These classes expect only \texttt{Sprite} objects as elements. Therefore, in terms of object-oriented programming, one should only use methods and attributes that are known to the parent class \texttt{pygame.sprite.Sprite} -- for example, \texttt{update()}.  Methods such as \texttt{rotate()} would be unknown to the sprite group.
-\end{warningbox}
+%\begin{warningbox}[And again: LSP]
+%	In earlier examples, methods such as \texttt{rotate()} or \texttt{resize()} were called directly from \texttt{watch\_for\_events()} or comparable methods of the \texttt{Game} class. This is perfectly fine in principle. However, problems arise once such subclasses of \texttt{pygame.sprite.Sprite} are added to a \texttt{pygame.sprite.Group} or a \texttt{pygame.sprite.GroupSingle}. These classes expect only \texttt{Sprite} objects as elements. Therefore, in terms of object-oriented programming, one should only use methods and attributes that are known to the parent class \texttt{pygame.sprite.Sprite} -- for example, \texttt{update()}.  Methods such as \texttt{rotate()} would be unknown to the sprite group.
+%\end{warningbox}
 
-Consider, for example, \zeiref{srcInvader06d01} in \srcref[vref]{srcInvader06d}. The method \texttt{change\-\_di\-rec\-tion()} is completely unknown to the \texttt{GroupSingle} object \texttt{defender}, because it expects a \texttt{Sprite} and not a \texttt{Defender} object. Syntax checkers such as \gls{pylance} will report errors here.
+%Consider, for example, \zeiref{srcInvader06d01} in \srcref[vref]{srcInvader06d}. The method \texttt{change\-\_di\-rec\-tion()} is completely unknown to the \texttt{GroupSingle} object \texttt{defender}, because it expects a \texttt{Sprite} and not a \texttt{Defender} object. Syntax checkers such as \gls{pylance} will report errors here.
+%
+%\begin{hintbox}[Dispatching hub]
+%	One way to work around this problem is to use \texttt{update()} as a dispatching hub\index{dispatching hub}. In the class 		\texttt{pygame.sprite.Sprite}, this method is defined with the following signature:
+%\begin{codebox}
+%update(self, *args: Any, **kwargs: Any) -> None
+%\end{codebox}
+%\end{hintbox}
 
 
-\begin{hintbox}[Dispatching hub]
-	One way to work around this problem is to use \texttt{update()} as a dispatching hub\index{dispatching hub}. In the class 		\texttt{pygame.sprite.Sprite}, this method is defined with the following signature:
-
-	\verb+update(self, *args: Any, **kwargs: Any) -> None+
-\end{hintbox}
-
-
-In other words, any number of freely definable parameters can be passed to this method. This is exactly what happens in our \texttt{update()} method. For rotation, the parameter \texttt{rotate} is passed with the corresponding angle; for scaling, the parameter \texttt{scale}; and in \texttt{update()} of \texttt{Game}, the parameter \texttt{go} is passed with the value \true. 
+%In other words, any number of freely definable parameters can be passed to this method. This is exactly what happens in our \texttt{update()} method. 
+For rotation, the parameter \texttt{rotate} is passed with the corresponding angle; for scaling, the parameter \texttt{scale}; and in \texttt{update()} of \texttt{Game}, the parameter \texttt{go} is passed with the value \true. 
  
 Each caller can therefore define its own parameters spontaneously and assign values to them. The \texttt{update()} method in the subclass -- here \texttt{Ball} -- only needs to check for these parameters.
 
 In the first step, it is checked whether a parameter was provided, as shown in \zeiref{srcMaus0009}, \zeiref{srcMaus0010}, \zeiref{srcMaus0011}, and \zeiref{srcMaus0012}. Afterwards, the parameter value is forwarded to the corresponding method of the subclass. This way, the sprite group does not need to access methods of the subclass directly, but can rely on the method provided by the parent class.
 
-\newpage
-\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{9}{52}{python}{Mouse actions -- \texttt{Ball}}{srcMaus00e} 
+\lstsource{SRC/00 Introduction/10 Mouse/example01/mouse.py}{19}{57}{python}{Mouse actions -- \texttt{Ball}}{srcMaus00e} 
+
+\begin{youtubebox}[Mouse, \texttt{example01/mouse.py}]
+\url{https://youtu.be/zwEUySLpaEw?si=ebogj7P-JhbeKZ-3&t=8}
+\end{youtubebox}
 
 \begin{warningbox}[Two final notes on \texttt{pygame.transform.rotate()}\pygindex{transform!rotate()|underline}]
 \begin{itemize}
@@ -85,70 +108,100 @@ In the first step, it is checked whether a parameter was provided, as shown in \
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{More Input}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{In Which Window Took the Mouse Action Place?}
+\subsubsection{In Which Window Did the Mouse Action Occur?}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/10%20Mouse/example02}
 \end{diskbox}
 
-Completely analogous to the example and explanation in \secref[vref]{secMultipleWindowKeyboard},\texttt{id}\randnotiz{Window.id}\pygindex{Window!id} it is also possible to determine in which window a mouse action occurred.\randnotiz{event.window}\pygindex{Window}
+Completely analogous to the example and explanation in \secref[vref]{secMultipleWindowKeyboard},\texttt{id}\randnotiz{Window.id}\pygindex{Window!id|underline} it is also possible to determine in which window a mouse action occurred.\randnotiz{event.window}\pygindex{Window}
 
 \lstsource{SRC/00 Introduction/10 Mouse/example02/mouse.py}{4}{43}{python}{In which window took the mouse action place?}{srcMouse01a}
 
 Running the program produces the following console output when the corresponding keys are pressed:
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
+\begin{codebox}
 ID 1: Main Window (Mouse Pressed: '1' at (55, 25))
 ID 1: Main Window (Mouse Pressed: '3' at (101, 27))
 ID 1: Main Window (Mouse Pressed: '2' at (171, 23))
 ID 2: Side Window (Mouse Pressed: '1' at (74, 12))
 ID 2: Side Window (Mouse Pressed: '2' at (123, 25))
 ID 2: Side Window (Mouse Pressed: '3' at (224, 25))
-\end{lstlisting}
+\end{codebox}
+
+\begin{youtubebox}[Mouse, \texttt{example02/mouse.py}]
+	\url{https://youtu.be/zwEUySLpaEw?si=KiQeYnDi8ZAin1If&t=48}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Surprise: No Double Click}
+\subsubsection{Surprise: No Double Click -- or Is There?}\index{Double click}\index{Mouse!double-click detection}
 
 \begin{warningbox}
-	In Pygame, there is no built-in event for a mouse double click. Unlike classic desktop GUI frameworks, pygame only reports individual mouse button presses.
+	In Pygame, there is no built-in event for a mouse double click. Unlike classic desktop GUI frameworks, pygame only reports individual mouse button presses. 
+	
+	\emph{But}, since Pygame-ce~{2.5.7}, however, \texttt{MOUSEBUTTONDOWN} and \texttt{MOUSEBUTTONUP} events have an \texttt{event.clicks} attribute. The \texttt{clicks} attribute tells us how many clicks have occurred in quick succession: 1~for a single click, 2~for a double click, and so on. But here is the catch: a double click does not replace the individual clicks. You still receive \texttt{MOUSEBUTTONDOWN} and \texttt{MOUSEBUTTONUP} events for each click -- first with \texttt{clicks = 1}, then with \texttt{clicks = 2}. The same idea applies to triple clicks and beyond.
 \end{warningbox}
+	
+Here a short code example:
+\begin{codebox}
+import pygame
+
+pygame.init()
+window = pygame.Window(
+    size=(500, 300),
+    title="Single or double click?"
+)
+screen = window.get_surface()clock = pygame.time.Clock()
+running = True
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == pygame.BUTTON_LEFT:
+                if event.clicks == 1:
+                    print("Single click at", event.pos)
+                elif event.clicks == 2:
+                    print("Double click at", event.pos)
+
+    screen.fill("navy")
+    window.flip()
+    clock.tick(60)
+
+pygame.quit()	
+\end{codebox}
+
+
 
 This means you cannot ask directly whether a double click happened. Instead, you have to detect it yourself.
 
-The usual approach is to measure the time between two mouse clicks. If the same mouse button is pressed twice within a short time window, it is treated as a double click. Optionally, the mouse position can also be checked to make sure the cursor has not moved too far between clicks.
-
-This may sound a bit low-level at first, but it is actually very common in game programming. Many higher-level interactions are built by combining simple events with a bit of timing logic.
-
-Once implemented, this technique works reliably and gives you full control over what \emph{double click} really means in your game or tool.
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
-import pygame
-import time
-
-DOUBLE_CLICK_TIME = 400  # ms
-
-last_click_time = 0
-last_button = None
-
-for event in pygame.event.get():
-	if event.type == pygame.MOUSEBUTTONDOWN:
-		now = pygame.time.get_ticks()
-
-		if (event.button == last_button and now - last_click_time < DOUBLE_CLICK_TIME):
-			print("Double click detected!")
-
-		last_click_time = now
-		last_button = event.button
-\end{lstlisting}
-
-\begin{hintbox}[Options]
-\begin{itemize}
-	\item A \texttt{DOUBLE\_CLICK\_TIME} between 250 and \SI{300}{ms} feels very snappy.
-	\item A \texttt{DOUBLE\_CLICK\_TIME} between 400 and \SI{500}{ms} is easier for beginners.
-	\item In addition, you can check the distance between the \texttt{event.pos} values of both clicks.
-\end{itemize}
-\end{hintbox}
+%The usual approach is to measure the time between two mouse clicks. If the same mouse button is pressed twice within a short time window, it is treated as a double click. Optionally, the mouse position can also be checked to make sure the cursor has not moved too far between clicks.
+%
+%This may sound a bit low-level at first, but it is actually very common in game programming. Many higher-level interactions are built by combining simple events with a bit of timing logic.
+%
+%Once implemented, this technique works reliably and gives you full control over what \emph{double click} really means in your game or tool.
+%
+%\begin{codebox}
+%DOUBLE_CLICK_TIME = 400  # ms
+%
+%last_click_time = 0
+%last_button = None
+%
+%for event in pygame.event.get():
+%    if event.type == pygame.MOUSEBUTTONDOWN:
+%        now = pygame.time.get_ticks()
+%        if (event.button == last_button and now - last_click_time < DOUBLE_CLICK_TIME):
+%            print("Double click detected!")
+%        last_click_time = now
+%        last_button = event.button
+%\end{codebox}
+%
+%\begin{hintbox}[Options]
+%\begin{itemize}
+%	\item A \texttt{DOUBLE\_CLICK\_TIME} between 250 and \SI{300}{ms} feels very snappy.
+%	\item A \texttt{DOUBLE\_CLICK\_TIME} between 400 and \SI{500}{ms} is easier for beginners.
+%	\item In addition, you can check the distance between the \texttt{event.pos} values of both clicks.
+%\end{itemize}
+%\end{hintbox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection{Not by Event, but by Function}
@@ -159,6 +212,26 @@ The function returns a tuple of boolean values that indicate whether the left, m
 This approach is particularly useful when mouse buttons should influence behaviour as long as they are held down, for example for dragging objects or continuous actions.
 
 A completely analogous discussion can be found in \secref[vref]{secKeyPressed}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Drag \& Drop}\index{Drag \& drop}\index{Mouse!drag and drop}
+
+Let us move an object with the mouse: click the rectangle, keep the left mouse button pressed, drag it around, and release the button to drop it at its new position.
+
+The action starts with a \texttt{MOUSEBUTTONDOWN} event in \zeiref{srcMouse0301}. We first check whether the left mouse button was pressed and whether \texttt{event.pos} lies inside the rectangle. Clicking somewhere else should not pick it up! If both checks succeed, we set the flag in \zeiref{srcMouse0302} \texttt{dragging} to \true.
+
+There is one small detail that makes dragging feel much better: \texttt{drag\_offset}. It stores the distance between the mouse pointer and the rectangle's top-left corner when we pick it up. Without this offset, the corner would suddenly jump to the mouse position. With it, the rectangle stays exactly where we grabbed it.
+
+While dragging is active, each \texttt{MOUSEMOTION} event calls in \zeiref{srcMouse0303} \texttt{move\_to()}. This method subtracts the stored offset from the event's mouse position to calculate the rectangle's new position. We use \texttt{event.pos} so that each movement is handled with the coordinates belonging to that particular event.
+
+Releasing the left mouse button produces a \texttt{MOUSEBUTTONUP} event (\zeiref{srcMouse0304}). We apply the final position and switch dragging off. The rectangle changes from orange back to blue and stays where we dropped it. Losing window focus also cancels dragging, so the rectangle does not remain attached to the pointer when we return.
+
+\lstsource{SRC/00 Introduction/10 Mouse/example03/mouse.py}{4}{60}{python}{Mouse actions -- Drag \& drop}{srcMaus00f}
+
+\begin{youtubebox}[Mouse, \texttt{example03/mouse.py}]
+	\url{https://youtu.be/zwEUySLpaEw?si=sVBRPWGlSyGdQ25J&t=80}
+\end{youtubebox}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{What was new?}
@@ -172,10 +245,18 @@ A completely analogous discussion can be found in \secref[vref]{secKeyPressed}.
 	\pygindex{constants}\\ 
 	\url{https://pyga.me/docs/ref/locals.html}
 	
+	\item \texttt{pygame.BUTTON\_LEFT}, \texttt{pygame.BUTTON\_MIDDLE}, \texttt{pygame.BUTTON\_RIGHT}:
+	\pygindex{BUTTON\_LEFT}\pygindex{BUTTON\_MIDDLE}\pygindex{BUTTON\_RIGHT}\\ 
+	\emph{undocumented}
+
+	\item \texttt{pygame.BUTTON\_WHEELDOWN}, \texttt{pygame.BUTTON\_WHEELUP}:
+	\pygindex{BUTTON\_WHEELUP}\pygindex{BUTTON\_WHEELDOWN}\\ 
+	\emph{undocumented}
+
 	\item \texttt{pygame.mouse.get\_pressed()}
 	\pygindex{mouse!get\_pressed()}\\ \url{https://pyga.me/docs/ref/mouse.html#pygame.mouse.get_pressed}
 	
-	\item \texttt{pygame.MOUSEBUTTONDOWN}, \texttt{pygame.MOUSEBUTTONDOWN}:
+	\item \texttt{pygame.MOUSEBUTTONDOWN}, \texttt{pygame.MOUSEBUTTONUP}:
 	\pygindex{MOUSEBUTTONDOWN}\pygindex{MOUSEBUTTONUP}\\ \url{https://pyga.me/docs/ref/event.html}
 	
 	\item List of mouse events: \tabref[vref]{tabMousebutton}
@@ -194,18 +275,18 @@ A completely analogous discussion can be found in \secref[vref]{secKeyPressed}.
 \end{itemize}
 \end{pygbox}
 
-\begin{longtable}{ll}
-	\caption{List of mouse events}\label{tabMousebutton}\pygindex{event!button} \\
+\begin{longtable}{lll}
+	\caption{List of mouse events}\label{tabMousebutton}\pygindex{event!Event!button} \\
 	% Definition des Tabellenkopfes auf der ersten Seite
 	\toprule
-	Constant & Description \\
+	Constant & Name \texttt{pygame.} & Description \\
 	\midrule
 	\endfirsthead % Erster Kopf zu Ende
 	
 	% Definition des Tabellenkopfes auf den folgenden Seiten
 	\caption{List of mouse events (continued)}\\
 	\toprule
-	Constant & Description \\
+	Constant & Name \texttt{pygame.} & Description \\
 	\midrule
 	\endhead % Zweiter Kopf ist zu Ende
 	
@@ -218,12 +299,12 @@ A completely analogous discussion can be found in \secref[vref]{secKeyPressed}.
 
 
 	% Ab hier kommt der Inhalt der Tabelle
-	\texttt{0} &  undefined \\ 
-	\texttt{1} &  left mouse button\index{mouse!left button}\\ 
-	\texttt{2} &  middle mouse button/mouse wheel\index{mouse!middle button}\index{mouse!wheel}\\ 
-	\texttt{3} &  right mouse button\index{mouse!right button}\\ 
-	\texttt{4} &  scroll the mouse wheel up\index{mouse!wheel up}\\ 
-	\texttt{5} &  Scroll the mouse wheel down\index{mouse!wheel down}\\ 
+	\texttt{0} & - & undefined \\ 
+	\texttt{1} &  \texttt{BUTTON\_LEFT} & left mouse button\index{mouse!left button}\\ 
+	\texttt{2} &  \texttt{BUTTON\_MIDDLE} & middle mouse button/mouse wheel\index{mouse!middle button}\index{mouse!wheel}\\ 
+	\texttt{3} &  \texttt{BUTTON\_RIGHT} & right mouse button\index{mouse!right button}\\ 
+	\texttt{4} & \texttt{BUTTON\_WHEELUP} & scroll the mouse wheel up\index{mouse!wheel up}\\ 
+	\texttt{5} & \texttt{BUTTON\_WHEELDOWN} & Scroll the mouse wheel down\index{mouse!wheel down}\\ 
 \end{longtable} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

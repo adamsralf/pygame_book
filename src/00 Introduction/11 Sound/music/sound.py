@@ -1,8 +1,9 @@
 from typing import Any
 
-import config as cfg
 import pygame
 from pygame.constants import K_ESCAPE, KEYDOWN, KEYUP, QUIT, K_f, K_j, K_p
+
+import config as cfg
 
 
 class Game:
@@ -41,11 +42,10 @@ class Game:
                 elif event.button == 5:  # down
                     self.volume_alter(-cfg.VOLUME_STEP)
 
-
     def music_start_stop(self, **kwargs: Any) -> None:
-        if "fadeout" in kwargs.keys():
+        if "fadeout" in kwargs:
             pygame.mixer.music.fadeout(kwargs["fadeout"])   # §\label{srcSound0006}§
-        if "loop" in kwargs.keys():
+        if "loop" in kwargs:
             pygame.mixer.music.play(kwargs["loop"], 0.0)    # §\label{srcSound0007}§
 
     def pause_alter(self) -> None:

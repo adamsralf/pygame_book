@@ -1,21 +1,24 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 
 
 class Spritelib:
+
     def __init__(self, filename: str) -> None:
-        self.image = pygame.image.load(filename).convert_alpha()
+        self.image = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
 
     def subsurface(self, tilenumber: int) -> pygame.Surface:
-        left = (tilenumber % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x # 
-        top = (tilenumber // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y # 
+        left = (tilenumber % cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.x
+        top = (tilenumber // cfg.TILEMAP_NOF_COLS) * cfg.TILESIZE.y
         tile_rect = pygame.Rect((left, top), cfg.TILESIZE)
         return self.image.subsurface(tile_rect)
 
 
 class Map:
+    
     def __init__(self) -> None:
         self.layer_data = []
         self.layer_data.append([])
@@ -69,7 +72,7 @@ class WindowGame:
         self.rect = self.screen.get_frect()
         self.window.title = "Tilemap Example"
         self.clock = pygame.time.Clock()
-        self.spritelib = Spritelib("images/forest_tiles.png")
+        self.spritelib = Spritelib("forest_tiles.png")
         self.map = Map()
 
     def draw(self) -> None:

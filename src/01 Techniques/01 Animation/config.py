@@ -8,12 +8,11 @@ DELTATIME = 1.0 / FPS
 TITLE = "Animation"
 PATH: dict[str, str] = {}
 PATH["file"] = path.dirname(path.abspath(__file__))
-PATH["image"] = path.join(PATH["file"], "images")
+PATH["assets"] = path.join(PATH["file"], "assets")
+PATH["image"] = path.join(PATH["assets"], "images")
 
-@staticmethod
 def filepath(name: str) -> str:
     return path.join(PATH["file"], name)
 
-@staticmethod
 def imagepath(name: str) -> str:
     return path.join(PATH["image"], name)

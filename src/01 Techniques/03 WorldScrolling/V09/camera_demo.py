@@ -1,10 +1,16 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 from objects import Mob, Player, Tile
-from windows import (WindowAuto, WindowBirdEyeView, WindowCenteredCamera,
-                     WindowPagewise, WindowPlain)
+from windows import (
+    WindowAuto,
+    WindowBirdEyeView,
+    WindowCenteredCamera,
+    WindowPagewise,
+    WindowPlain,
+)
 
 
 class Game:
@@ -56,7 +62,6 @@ class Game:
                     self.player.update(move="right")
                 elif event.key == pygame.K_s:
                     self.save()
-
             elif event.type == pygame.KEYUP:
                 if event.key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
                     self.player.update(move="stop")
@@ -71,17 +76,13 @@ class Game:
     def draw(self) -> None:
         self.window_plain.draw()
         self.window_plain.window.title = f"Plain Window (size={self.window_plain.rect.size}, fps={self.clock.get_fps():.0f})"
-
         self.window_pagewise.draw()
         xy = int(self.window_pagewise.offset.x), int(self.window_pagewise.offset.y)
         self.window_pagewise.window.title = f"Pagewise Window (offset={xy})"
-
         self.window_centered.draw()
         self.window_centered.window.title = f"Centered Window (offset={self.window_centered.offset})"
-
         self.window_auto.window.title = f"Auto Window (offset={self.window_auto.offset})"
         self.window_auto.draw()
-
         inner = self.window_pagewise.camera2world(self.window_pagewise.inner_rect)
         auto = self.window_auto.camera2world(self.window_auto.rect)
         self.window_birdeye.draw([{"rect":self.window_plain.rect, "color":"blue"},
@@ -113,11 +114,6 @@ class Game:
    
 def main() -> None:
     game = Game()
-    game.run()
-
-
-if __name__ == "__main__":
-    main()
     game.run()
 
 

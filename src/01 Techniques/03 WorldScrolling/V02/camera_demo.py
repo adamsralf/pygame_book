@@ -1,7 +1,8 @@
 from time import time
 
-import config as cfg
 import pygame
+
+import config as cfg
 from objects import Mob, Player, Tile
 from windows import WindowPlain
 

@@ -1,8 +1,9 @@
 from time import time
 
-import config as cfg
 import pygame
 from pygame.constants import K_ESCAPE, KEYDOWN, QUIT
+
+import config as cfg
 
 
 class Game:

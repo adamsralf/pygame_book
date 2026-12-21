@@ -1,7 +1,7 @@
 % !TeX spellcheck = en_US
 \newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Events}\label{secEvents}\index{Event}
+\section{Events}\label{secEvents}\index{event}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Introduction}
 We have already used events (\gls{event}) in two places without examining them in more detail.  On the one hand, this happened when we talked about the keyboard in \kapref[vref]{secTastatur}, and on the other hand when we discussed the mouse in \kapref[vref]{secMaus}. 
@@ -22,14 +22,17 @@ We have already used events (\gls{event}) in two places without examining them i
 \end{diskbox}
 The program shown in \srcref[vref]{srcEvent00a} simply creates a gray window and prints the event to the console using \texttt{print()} in \zeiref{srcEvents0001}.
 
-\lstsource{SRC/00 Introduction/12 Events/event00/events.py}{29}{36}{python}{Events -- outputting information}{srcEvent00a} 
+\lstsource{SRC/00 Introduction/12 Events/event00/events.py}{30}{37}{python}{Events -- outputting information}{srcEvent00a} 
+
+\begin{youtubebox}[Event information, \texttt{event00/events.py}]
+	\url{https://youtu.be/SroJTvIRxTw?si=9i2vTh-MsiP4bx-s&t=8}
+\end{youtubebox}
 
 If you now move the mouse back and forth, press a few keys, or close the application, something like the following will appear in the console. Many redundant lines have been removed here:
 
-\newpage
 \lstsource{console00.txt}{1}{999}{python}{Events -- console output}{srcConsole00a} 
 
-At first, it becomes apparent that the event information is provided in the form of a dictionary. The first entry (the number with a hyphen followed by a name) can be accessed via \texttt{event.type}\pygindex{Event!type}. So that you do not have to memorize these numbers, Pygame provides corresponding constants; an overview for the keyboard can be found in \tabref[vref]{tabKey}, and for the mouse in \tabref[vref]{tabMousebutton}.
+At first, it becomes apparent that the event information is provided in the form of a dictionary (but as matter of fact it is a object with a type and attributes and methods). The first entry (the number with a hyphen followed by a name) can be accessed via \texttt{event.type}\pygindex{event!Event!type}. So that you do not have to memorize these numbers, Pygame provides corresponding constants; an overview for the keyboard can be found in \tabref[vref]{tabKey}, and for the mouse in \tabref[vref]{tabMousebutton}.
 
 The key/value pairs inside the curly braces contain the information associated with the event.  For keyboard events, this includes, for example, the representation as a Unicode character or its Unicode number. Mouse events are sensibly provided with the position and the button number. Clicking the \emph{window close} button in the upper right corner triggers several events; the last four of the list are shown here.
 
@@ -37,7 +40,7 @@ We will soon see that, for user-defined events, this information can be defined 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{How can I Create and Use User-defined Events?}
+\subsubsection{How can I Create and Use User-defined Events?}\index{Event!custom events}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/12%20Events/event01}
 \end{diskbox}
@@ -64,25 +67,26 @@ The \texttt{Button} class should also be understandable for the most part. The f
 
 Afterwards, in \zeiref{srcEvent0104}, the event is dispatched using \texttt{pygame.event.post()}\randnotiz{post()}\pygindex{event!post()|underline}.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{12}{27}{python}{Events (2) -- Class \texttt{Button}}{srcEvent01b}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{18}{33}{python}{Events (2) -- Class \texttt{Button}}{srcEvent01b}
 
 The \texttt{Particle} class consists of a lot of source code with little that is new. Particles of random size, color, direction, and speed move across the screen and may bounce off the edges. They do not contain any event-specific functionality. The attribute \texttt{halted} is used to stop the particle or let it move again after the buttons have been pressed.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{30}{61}{python}{Events (2) -- Class \texttt{Particle}}{srcEvent01c}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{36}{67}{python}{Events (2) -- Class \texttt{Particle}}{srcEvent01c}
 
 With \texttt{Box}, a kind of digit box is implemented. The constructor receives a position and an index as parameters. The meaning of the parameter \texttt{position} should be clear. Using \texttt{index}, it can later be determined which box caused an overflow to the next higher power of ten.
 
 In \texttt{update()}, the internal counter \texttt{count} is increased by~1 each time. If the value~10 is reached (\zeiref{srcEvent0105}), an event is generated and the index is passed as event data. This allows the main program to determine which box now needs to receive an \texttt{update()} call.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{64}{89}{python}{Events (2) -- Klasse \texttt{Box}}{srcEvent01d}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{70}{95}{python}{Events (2) -- Klasse \texttt{Box}}{srcEvent01d}
 
 And now the main program: In the constructor, the buttons, boxes, and particles are created and assigned to sprite groups.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{92}{108}{python}{Events (2) --  Constructor of \texttt{Game}}{srcEvent01e}
+\newpage
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{98}{114}{python}{Events (2) --  \texttt{Game.\_\_init\_\_()}}{srcEvent01e}
 
 The \texttt{run()} method is almost boring.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{110}{120}{python}{Events (2) --  \texttt{Game.run()}}{srcEvent01f}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{116}{126}{python}{Events (2) --  \texttt{Game.run()}}{srcEvent01f}
 
 \begin{hintbox}
 	User-defined events are handled in exactly the same way as predefined ones. 
@@ -90,11 +94,11 @@ The \texttt{run()} method is almost boring.
 
 First, you check the \texttt{type}, and then you process the event data. In \zeiref{srcEvent0106}, it is checked whether one of the two buttons was pressed. Afterwards, the message is forwarded to the particles via the event field \texttt{text}, telling them whether they should stop or keep moving. The same idea is used starting at \zeiref{srcEvent0107}. First, it is checked whether a box has overflowed, and then the next box is informed -- using the event field \texttt{index} -- that it has to increase by~1.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{122}{136}{python}{Events (2) --  \texttt{Game.watch\_for\_events()}}{srcEvent01g}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{128}{142}{python}{Events (2) --  \texttt{Game.watch\_for\_events()}}{srcEvent01g}
 
 The rest is shown here for completeness.
 
-\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{138}{164}{python}{Events (2) --  The Rest of \texttt{Game}}{srcEvent01h}
+\lstsource{SRC/00 Introduction/12 Events/event01/events.py}{144}{170}{python}{Events (2) --  The Rest of \texttt{Game}}{srcEvent01h}
 
 Finally, I would like to briefly explain the whole mechanism of the counter again using \abbref[vref]{picCounter01}, in order to make it clearer how the event \texttt{MyEvent.OVER\-FLOW} works in this context.
 
@@ -160,14 +164,21 @@ Finally, I would like to briefly explain the whole mechanism of the counter agai
 	\end{center}
 \end{figure}
 
+\begin{youtubebox}[User defined events, \texttt{event01/events.py}]
+	\url{https://youtu.be/SroJTvIRxTw?si=BSYNqAcoiIAZDFbM&t=50}
+\end{youtubebox}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{More Input}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{How can periodic events be generated?}\label{eventtime}
+\subsubsection{How can periodic events be generated?}\label{eventtime}\index{Event!periodic events}
 \begin{diskbox}
 	\url{https://github.com/adamsralf/pygame_book/tree/main/src/00%20Introduction/12%20Events/event02}
 \end{diskbox}
+
+\begin{youtubebox}[Periodic events, \texttt{event02/events.py}]
+	\url{https://youtu.be/SroJTvIRxTw?si=t5oPjqgSjp9OQdLU&t=71}
+\end{youtubebox}
 
 This is actually quite simple. The previous example is extended so that new particles are created at intervals of \SI{500}{ms}. To achieve this, a new ID \texttt{NEWPARTICLES} is first defined for the user event.
 
@@ -175,11 +186,11 @@ This is actually quite simple. The previous example is extended so that new part
 
 In the constructor of \texttt{Game}, a periodic timer is set in \zeiref{srcEvent0201} using \texttt{pygame.time.set\-\_timer()}\randnotiz{set\_timer()}\pygindex{time!set\_timer()|underline}. This timer fires the corresponding event ID every~\SI{500}{ms}.
 
-\lstsource{SRC/00 Introduction/12 Events/event02/events.py}{122}{124}{python}{Events (3) -- \texttt{Timer} in the constructor of \texttt{Game}}{srcEvent02b}
+\lstsource{SRC/00 Introduction/12 Events/event02/events.py}{123}{125}{python}{Events (3) -- \texttt{Timer} in \texttt{Game.\_\_init\_\_()}}{srcEvent02b}
 
 Like the other events, this one is caught in \texttt{watch\_for\_event()} (\zeiref{srcEvent0202}) and processed. In this case, this is done by calling the method \texttt{generate\_particles()}.
 
-\lstsource{SRC/00 Introduction/12 Events/event02/events.py}{153}{154}{python}{Events (3) -- Catching a periodical event}{srcEvent02c}
+\lstsource{SRC/00 Introduction/12 Events/event02/events.py}{154}{155}{python}{Events (3) -- Catching a periodical event}{srcEvent02c}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -195,35 +206,34 @@ In each frame, the event loop should follow a clear and consistent structure:
 \end{enumerate}
 \end{hintbox}
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
+\begin{codebox}
 ...
-	for event in pygame.event.get():
-		if event.type == pygame.QUIT:
-			running = False
-	handle_event(event)
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        handle_event(event)
 ...
-	update()
-	draw()
-\end{lstlisting}
+    update()
+    draw()
+\end{codebox}
 
 \begin{warningbox}[Common mistakes]
 	\begin{itemize}
 		\item Failing to regularly process events can cause the application window to become unresponsive.
 		\item Forgetting to call \texttt{pygame.event.get()} or processing events only sporadically.\pygindex{event!get()}
-		\item  Using \texttt{event.wait()} in the main loop, which can block rendering and updates.\pygindex{event!wait()}
+		\item  Using \texttt{event.wait()} in the main loop, which can block rendering and updates.
 	\end{itemize}
 \end{warningbox}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Choosing the Right Event Retrieval Method}
+\subsubsection{Choosing the Right Event Retrieval Method}\index{Event!retrieval}
 
 \begin{hintbox}[Pygame provides different ways to access events:]
 \begin{itemize}
 	\item \texttt{pygame.event.get()}\pygindex{event!get()} retrieves all pending events (standard choice for games)
-	\item \texttt{pygame.event.poll()}\pygindex{event!poll()} retrieves a single event
-	\item \texttt{pygame.event.wait()}\pygindex{event!wait()} blocks until an event occurs
+	\item \texttt{pygame.event.poll()}\pygindex{event!poll()|underline} retrieves a single event
+	\item \texttt{pygame.event.wait()}\pygindex{event!wait()|underline} blocks until an event occurs
 \end{itemize}
 \end{hintbox}
 
@@ -235,12 +245,11 @@ In each frame, the event loop should follow a clear and consistent structure:
 \end{warningbox}
 
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	if not was_pressed and is_pressed:
-		pygame.event.post(pygame.event.Event(MyEvents.FIRE))
-		was_pressed = is_pressed
-\end{lstlisting}
+\begin{codebox}
+if not was_pressed and is_pressed:
+    pygame.event.post(pygame.event.Event(MyEvents.FIRE))
+was_pressed = is_pressed
+\end{codebox}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -248,43 +257,39 @@ In each frame, the event loop should follow a clear and consistent structure:
 
 When creating custom events, meaningful and consistent event data should be attached.
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	pygame.event.post(pygame.event.Event(MyEvents.BUTTON, {"action": "start"}))
-\end{lstlisting}
+\begin{codebox}
+pygame.event.post(pygame.event.Event(MyEvents.BUTTON, {"action": "start"}))
+\end{codebox}
 
 Use clear, descriptive keys (e.g. action, index, pos) and stick to a consistent naming scheme (snake\_case). Using inconsistent field names across different events, making event handling error-prone.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\newpage
 \subsubsection{Managing User-Defined Event IDs}
 
 \begin{hintbox}[Best practice]
 	Define all custom event IDs centrally, for example in a configuration file.\pygindex{event!custom\_type()}
 \end{hintbox}
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
+\begin{codebox}
 BUTTON_EVENT   = pygame.event.custom_type()
 OVERFLOW_EVENT = pygame.event.custom_type()
 NEWPARTICLES   = pygame.event.custom_type()
-\end{lstlisting}
+\end{codebox}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection{Avoid Manually Set Event IDs}
 
 \begin{warningbox}[Bad practice]
-	If you use the method shown below, event IDs may be assigned multiple times when they are defined across different source files. It is therefore preferable to use \texttt{pygame.event.custom\_type()} instead.\pygindex{USEREVENT}
+	If you use the method shown below, event IDs may be assigned multiple times when they are defined across different source files. It is therefore preferable to use \texttt{pygame.event.custom\_type()} instead.\pygindex{USEREVENT}\pygindex{event!custom\_type()}
 
 \end{warningbox}
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	BUTTON_EVENT   = pygame.USEREVENT + 1
-	OVERFLOW_EVENT = pygame.USEREVENT + 2
-	NEWPARTICLES   = pygame.USEREVENT + 3
-\end{lstlisting}
+\begin{codebox}
+BUTTON_EVENT   = pygame.USEREVENT + 1
+OVERFLOW_EVENT = pygame.USEREVENT + 2
+NEWPARTICLES   = pygame.USEREVENT + 3
+\end{codebox}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -293,30 +298,28 @@ NEWPARTICLES   = pygame.event.custom_type()
 	Set timers only once (e.g. in the constructor) and disable timers when they are no longer needed\pygindex{time!set\_timer()}.
 \end{hintbox}
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	pygame.time.set_timer(NEWPARTICLES, 0)
-\end{lstlisting}
+\begin{codebox}
+pygame.time.set_timer(NEWPARTICLES, 0)
+\end{codebox}
 
 Setting the same timer multiple times and forgetting to disable timers when restarting a game or switching scenes.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Filtering Events for Performance}
+\subsubsection{Filtering Events for Performance}\index{Event!filtering}\pygindex{event!set\_allowed()|underline}\pygindex{event!set\_blocked()}
 
 In event-heavy applications, it may be useful to restrict which events are allowed.
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
-    pygame.event.set_allowed([pygame.QUIT, 
-                              pygame.KEYDOWN, 
-                              pygame.MOUSEBUTTONDOWN, 
-                              NEWPARTICLES])
-\end{lstlisting} 
+\begin{codebox}
+pygame.event.set_blocked(None)
+pygame.event.set_allowed([pygame.QUIT, 
+                          pygame.KEYDOWN, 
+                          pygame.MOUSEBUTTONDOWN, 
+                          NEWPARTICLES])
+\end{codebox} 
 
 Use event filtering sparingly and only when necessary. Blocking too many events can accidentally preventing essential input from being processed.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsubsection{Event-Based Input vs. State-Based Input}
+\subsubsection{Event-Based Input vs. State-Based Input}\index{Input!events and polling}
 
 There are two complementary approaches to input handling:
 \begin{enumerate}
@@ -327,6 +330,7 @@ There are two complementary approaches to input handling:
 
 Combine both approaches appropriately. 
 
+\newpage
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection{Window Focus and Application State}
 
@@ -338,13 +342,11 @@ Combine both approaches appropriately.
 \subsubsection{Debugging Events Effectively}
 
 Printing events to the console is useful during development but should be done selectively.
-
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	for event in pygame.event.get():
-		if event.type != pygame.MOUSEMOTION:
-			print(event)
-\end{lstlisting}			
+\begin{codebox}
+for event in pygame.event.get():
+    if event.type != pygame.MOUSEMOTION:
+        print(event)
+\end{codebox}			
 
 \begin{warningbox}[Common mistake]
 	Logging every mouse movement event, which can overwhelm the console and reduce performance.
@@ -358,26 +360,25 @@ Printing events to the console is useful during development but should be done s
 	As projects grow, large if–elif blocks become hard to maintain. Use handler functions or dispatch tables.
 \end{hintbox}
 
-\lstset{firstnumber=1}
-\begin{lstlisting}
-	handlers = {
-		pygame.KEYDOWN: handle_keydown,
-		pygame.MOUSEBUTTONDOWN: handle_mouse,
-		NEWPARTICLES: handle_newparticles,
-	}
+\begin{codebox}
+handlers = {
+   pygame.KEYDOWN: handle_keydown,
+   pygame.MOUSEBUTTONDOWN: handle_mouse,
+   NEWPARTICLES: handle_newparticles,
+}
 
-	for event in pygame.event.get():
-		handlers.get(event.type, handle_default)(event)
-\end{lstlisting}
+for event in pygame.event.get():
+    handlers.get(event.type, handle_default)(event)
+\end{codebox}
 
 This approach improves readability and scalability.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{What was new?}
 \begin{hintbox}
-The advantage of user-defined events becomes very clear here. If this were implemented in a different way, the objects would have to know about each other. For example, all boxes would have to know their predecessor or successor via references in order to report an overflow. While this can also be a valid approach, using events decouples the classes, and the main program can control and organize the forwarding of information via the event data.
+	The advantage of user-defined events becomes very clear here. If this were implemented in a different way, the objects would have to know about each other. For example, all boxes would have to know their predecessor or successor via references in order to report an overflow. While this can also be a valid approach, using events decouples the classes, and the main program can control and organize the forwarding of information via the event data.
 
-In particular, clicking on the buttons can be implemented very easily using events.
+	In particular, clicking on the buttons can be implemented very easily using events.
 \end{hintbox}
 
 \begin{pygbox}
@@ -415,7 +416,7 @@ In particular, clicking on the buttons can be implemented very easily using even
 	\url{https://pyga.me/docs/ref/event.html#pygame.event.wait}
 
 	\item \texttt{pygame.time.set\_allowed()}:
-	\pygindex{time!set\_allowed()}\\
+	\pygindex{event!set\_allowed()}\\
 	\url{https://pyga.me/docs/ref/time.html#pygame.time.set_allowed}
 
 	\item \texttt{pygame.time.set\_timer()}:

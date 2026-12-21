@@ -2,8 +2,9 @@ from random import randint
 from time import time
 from typing import Any
 
-import config as cfg
 import pygame
+
+import config as cfg
 from continent_polygons import continent_polygons
 
 
@@ -12,8 +13,8 @@ class MyEvents:
     CRASHED = pygame.event.custom_type()
 
 
-
 class Sky:
+
     def __init__(self, screen:pygame.Surface, star_count: int=200) -> None:
         top = 0 
         left = 0
@@ -42,7 +43,9 @@ class Sky:
         for star in self.stars:
             pygame.draw.circle(self.screen, (255,255,star["color"]), star["pos"], star["size"])
 
+
 class Moon:
+
     def __init__(self, screen: pygame.Surface, layer_count:int=5, peaks: int=35):
         self.screen = screen
         self.surface = pygame.Surface((cfg.WINDOW.width, 
@@ -53,7 +56,6 @@ class Moon:
         self.rect.bottom = cfg.WINDOW.bottom
         landingarea = pygame.Rect(0, self.rect.height - cfg.HORIZONT, 
                                      cfg.WINDOW.width, cfg.HORIZONT) 
-
         layers = []
         for layer_index in range(layer_count):
             mypeaks = randint(peaks//2, peaks)
@@ -67,7 +69,6 @@ class Moon:
                 x += dist                      
             lofPeaks.append((landingarea.right, y)) 
             lofPeaks.append((landingarea.right, landingarea.top)) 
-
             poly = []                          
             for index in range(len(lofPeaks)-1):
                 p1 = lofPeaks[index]
@@ -78,7 +79,6 @@ class Moon:
                 c =  [mc +  r for mc in (mycolor, mycolor, mycolor)]
                 poly.append({"points":(p1, p2, p3, p4), "color":c})
             layers.append(poly)
-
         pygame.draw.rect(self.surface, (230, 230, 230), landingarea)
         for layer in reversed(layers):
             for poly in layer:
@@ -89,8 +89,10 @@ class Moon:
 
     def draw(self):
         self.screen.blit(self.surface, self.rect.topleft)
+
  
 class Earth:
+
     def __init__(self, screen:pygame.Surface) -> None:
         self.radius = 80
         d = 2*self.radius
@@ -99,7 +101,6 @@ class Earth:
         self.rect.left = cfg.WINDOW.right - 200
         self.rect.top = cfg.WINDOW.top + 50
         self.screen = screen
-
         for a in range(20, 1, -1):
             pygame.draw.circle(self.surface, 
                                (135, 206, 250, 210-a*10),    
@@ -109,16 +110,16 @@ class Earth:
                            (30, 144, 255), 
                            (self.radius, self.radius), 
                            self.radius-20)
-        
         for continent in continent_polygons:
             poly = [(self.radius + (0.5*x), self.radius + (0.5*y)) for (x, y) in continent]
             pygame.draw.polygon(self.surface, (181, 150, 116), poly)
 
-
     def draw(self) -> None:
         self.screen.blit(self.surface, self.rect.topleft)
 
+
 class Lander:
+
     def __init__(self, window: pygame.window.Window) -> None: 
         self.screen = window.get_surface()
         self.surface = pygame.Surface((90,81), pygame.SRCALPHA)
@@ -143,11 +144,9 @@ class Lander:
         cy = self.rect.height //2
         s = self.rect.width // 2
         sur = self.surface
-
         # Antenna
         pygame.draw.line(sur, (220, 220, 220), (cx, cy - s//2), (cx, cy - s//1.2), 2)
         pygame.draw.circle(sur, (255, 255, 255), (cx, cy - s//1.2), 3)
-
         # Upper crew module (narrower)
         pygame.draw.polygon(
             sur, (160, 160, 160),
@@ -156,13 +155,11 @@ class Lander:
              (cx + s//6, cy - s//3),
              (cx + s//4, cy - s//2)]
         )
-
         # Connector between base and crew module
         conn_color = (160, 160, 160)
         pygame.draw.line(sur, conn_color, (cx - s//3, cy), (cx - s//6, cy - s//3), 2)
         pygame.draw.line(sur, conn_color, (cx, cy), (cx, cy - s//3), 2)
         pygame.draw.line(sur, conn_color, (cx + s//3, cy), (cx + s//6, cy - s//3), 2)
-
         # Module base (central capsule, light gray)
         pygame.draw.polygon(
             sur, (200, 200, 200),
@@ -171,21 +168,18 @@ class Lander:
              (cx + s//2, cy + s//2),
              (cx + s//3, cy)]
         )
-
         # Windows in module
         r = 5
         window_color = (50, 50, 50)
         pygame.draw.circle(sur, window_color, (cx, cy+(s//4)), r)
         pygame.draw.circle(sur, window_color, (cx-(s//4), cy+(s//4)), r)
         pygame.draw.circle(sur, window_color, (cx+(s//4), cy+(s//4)), r)
-
         # Landing legs
         leg_color = (100, 100, 100)
         pygame.draw.line(sur, leg_color, (cx - s//2, cy + s//2), (cx - s, cy + s), 3)
         pygame.draw.line(sur, leg_color, (cx + s//2, cy + s//2), (cx + s, cy + s), 3)
         pygame.draw.line(sur, leg_color, (cx - s//4, cy + s//2), (cx - s//3, cy + s), 3)
         pygame.draw.line(sur, leg_color, (cx + s//4, cy + s//2), (cx + s//3, cy + s), 3)
-
         # Feet
         feet_color = (150, 150, 150)
         pygame.draw.circle(sur, feet_color, (cx - s + (r+2), cy + s - (r+2)), r-1)
@@ -199,7 +193,6 @@ class Lander:
         cy = self.rect.height //2
         s = self.rect.width // 2
         sur = self.surface
-
         # Thruster exhaust
         self.surface_thrusting.blit(sur, (0,0))
         pygame.draw.polygon(self.surface_thrusting, (255, 140, 0), [
@@ -216,7 +209,7 @@ class Lander:
         self.status_window.position = (left, top)
 
     def update(self, *args: Any, **kwargs: Any) -> None:
-        if "action" in kwargs.keys():
+        if "action" in kwargs:
             if kwargs["action"] == "thrust":
                 self.thrust(True)
             elif kwargs["action"] == "unthrust":
@@ -230,7 +223,7 @@ class Lander:
                     if self.ai > 0:                     # AI active?§\label{moonlander0902}§
                         self.controller()
                     self.move()
-        if "mode" in kwargs.keys():                 
+        if "mode" in kwargs:                 
             self.mode = kwargs["mode"]
             if self.mode in ("landed", "crashed"):
                 self.thrust(False)
@@ -239,13 +232,11 @@ class Lander:
         if self.mode in ("landed", "crashed"):          # Landing finished?§\label{moonlander0903}§
             self.thrust(False)
             return
-
         acc = -1 * (cfg.THRUST + cfg.GRAVITY)           # Net acceleration§\label{moonlander0904}§
         v_save = cfg.SAVE_SPEED_LANDING * 0.5           # 50% buffer
         if self.velocity <= v_save:                     # Already slow?§\label{moonlander0905}§
             self.thrust(False)
             return
-
         brake_distance = self.velocity ** 2 / (2 * acc)
         ground_distance = (cfg.WINDOW.height - 50) - self.rect.bottom
         self.thrust(ground_distance <= brake_distance)  # Required braking distance >= remaining height?§\label{moonlander0906}§
@@ -265,7 +256,6 @@ class Lander:
             self.status_screen.fill("darkgrey")
         else:
             self.status_screen.fill("black")
-
         # Text output 
         h = -1*(self.rect.bottom - (cfg.WINDOW.bottom - cfg.HORIZONT))
         font = pygame.font.SysFont("Consolas", 14, bold=True)
@@ -288,7 +278,6 @@ class Lander:
         self.status_screen.blit(text_labels, (5, 10))
         self.status_screen.blit(text_values, (230, 10))
         self.status_screen.blit(text_mode, text_mode_rect.topleft)
-
         # Bar display 
         if self.thrusting:
             pygame.draw.rect(self.status_screen, (255, 140, 0), (5, 90, 290, 20))
@@ -306,8 +295,7 @@ class Lander:
                 self.fuel = 0
         self.velocity += cfg.GRAVITY * cfg.DELTATIME
         self.rect.top += self.velocity * cfg.DELTATIME
-        if self.rect.bottom >= cfg.WINDOW.bottom - cfg.HORIZONT:
-            self.rect.bottom = cfg.WINDOW.bottom -cfg.HORIZONT
+        self.rect.bottom = min(cfg.WINDOW.bottom - cfg.HORIZONT, self.rect.bottom)
             
     def get_velocity(self) -> float:
         return self.velocity
@@ -315,7 +303,9 @@ class Lander:
     def is_landed(self) -> bool:
         return self.rect.bottom >= cfg.WINDOW.bottom - cfg.HORIZONT
 
+
 class Question:
+
     def __init__(self, screen:pygame.Surface) -> None:
         self.font = pygame.font.Font(None, 24)
         self.screen = screen
@@ -327,7 +317,9 @@ class Question:
     def draw(self) -> None:
         self.screen.blit(self.surface, self.rect.topleft)
 
+
 class Game:
+
     def __init__(self) -> None:
         pygame.init()
         self.window = pygame.Window(size=cfg.WINDOW.size, title="MyMoonlander", position=pygame.WINDOWPOS_CENTERED)

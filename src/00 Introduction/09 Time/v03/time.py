@@ -1,8 +1,9 @@
 from time import time
-from typing import Any, Tuple
+from typing import Any
+
+import pygame
 
 import config as cfg
-import pygame
 
 
 class Enemy(pygame.sprite.Sprite):
@@ -10,7 +11,7 @@ class Enemy(pygame.sprite.Sprite):
     def __init__(self, filename: str) -> None:
         super().__init__()
         self.image = pygame.image.load(cfg.imagepath(filename)).convert_alpha()
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.topleft = (10, 10)
         self.direction = 1
         self.speed = pygame.math.Vector2(150, 0)
@@ -25,10 +26,10 @@ class Enemy(pygame.sprite.Sprite):
 
 class Bullet(pygame.sprite.Sprite):
 
-    def __init__(self, picturefile: str, startpos: Tuple[int, int]) -> None:
+    def __init__(self, picturefile: str, startpos: tuple[int, int]) -> None:
         super().__init__()
         self.image = pygame.image.load(cfg.imagepath(picturefile)).convert_alpha()
-        self.rect = pygame.FRect(self.image.get_rect())
+        self.rect : pygame.FRect = pygame.FRect(self.image.get_rect())
         self.rect.center = startpos
         self.direction = 1
         self.speed = pygame.math.Vector2(0, 100)
@@ -39,7 +40,7 @@ class Bullet(pygame.sprite.Sprite):
             self.kill()
 
 
-class Game(object):
+class Game:
 
     def __init__(self) -> None:
         pygame.init()
